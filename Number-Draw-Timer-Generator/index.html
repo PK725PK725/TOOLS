@@ -23,6 +23,16 @@ dialog{border:1px solid #dce4f1;border-radius:20px;padding:0;width:min(600px,cal
 /* 背景寬於文字：位置由 100% 移至 0%，亮帶實際上會由左向右移動。 */
 @keyframes title-shine{from{background-position:100% 50%}to{background-position:0% 50%}}
 .number-stepper{position:relative;min-width:0;width:100%}
+/* 四個工具的簡易／進階模式：清楚區分目前選取與可切換狀態。 */
+.segmented[aria-label$="介面模式"]{padding:6px;gap:8px;border:1px solid #afc5ee;border-radius:15px;background:linear-gradient(135deg,#e2ecff,#edf3ff);box-shadow:0 3px 9px #244b9612}
+.segmented button[data-mode]{min-width:90px;min-height:48px;padding:10px 20px;border:2px solid #b2c8ee;border-radius:10px;background:#fff;color:#2351a2;font-size:1rem;font-weight:750;box-shadow:0 2px 3px #2047800a;transition:background .16s,border-color .16s,box-shadow .16s,transform .16s}
+.segmented button[data-mode]:hover{background:#edf4ff;border-color:#5683d5;box-shadow:0 3px 8px #1e4f9e22;transform:translateY(-1px)}
+.segmented button[data-mode][aria-pressed=true]{background:linear-gradient(135deg,#2868ed,#1d4ed8);border-color:#1d4ed8;color:#fff;box-shadow:0 4px 10px #2159d745,inset 0 1px 0 #ffffff3b}
+.segmented button[data-mode][aria-pressed=true]:hover{background:linear-gradient(135deg,#3476f8,#214fd0);border-color:#1b49c6}
+.segmented button[data-mode]:focus-visible{outline:3px solid #e5ae18;outline-offset:3px}
+.segmented button[data-mode]:active{transform:translateY(0)}
+@media(max-width:400px){.segmented button[data-mode]{min-width:82px;padding:10px 15px}}
+@media(prefers-reduced-motion:reduce){.segmented button[data-mode]{transition:none}.segmented button[data-mode]:hover{transform:none}}
 #random-result .number-grid{display:grid;grid-template-columns:repeat(var(--result-columns,1),minmax(0,1fr));gap:12px;max-height:480px;overflow-y:auto;overflow-x:hidden;padding:4px;width:100%;align-items:stretch}
 #random-result .number-pill{display:flex;justify-content:center;align-items:center;min-width:0;max-width:100%;padding:var(--result-pad-y,12px) 12px;font-size:var(--result-font-size,2rem);font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums;color:#184dbb;background:linear-gradient(135deg,#fff4a8 0%,#ffe166 50%,#ffc934 100%);border:1px solid #efbc36;border-radius:14px;box-shadow:inset 0 1px 0 #ffffff80,0 5px 12px #b77b171c;text-shadow:0 1px 0 #ffffff66}
 #random-result .number-value{white-space:nowrap;max-width:100%}
@@ -34,10 +44,55 @@ dialog{border:1px solid #dce4f1;border-radius:20px;padding:0;width:min(600px,cal
 .wheel-wrap{width:100%;min-width:400px;margin:0 auto}
 .presenting .wheel-viewport,:fullscreen .wheel-viewport{width:min(100%,650px)}
 .presenting .wheel-viewport .wheel-wrap,:fullscreen .wheel-viewport .wheel-wrap{width:100%}
+/* 彩光慶典 × 極光霓虹：全部以內嵌向量與漸層繪製，裝飾不參與抽籤計算。 */
+.wheel-stage{background:radial-gradient(ellipse at 25% 25%,#dcfaff80,transparent 55%),radial-gradient(ellipse at 80% 65%,#eedfff80,transparent 58%),linear-gradient(145deg,#f6fcff,#fbf8ff);border-color:#dce9fa}
+.wheel-scroll{padding-top:12px;padding-bottom:14px;scrollbar-color:#b7a0f2 #eff4ff}
+.wheel-wrap{position:relative;isolation:isolate}
+.wheel-wrap>svg{filter:drop-shadow(0 8px 12px #6659b329)}
+.wheel-pointer{top:-1.5%;width:5%;height:6%;min-width:20px;min-height:24px;border:0;z-index:3;filter:drop-shadow(0 2px 2px #74510955)}
+.wheel-pointer:before{content:"";position:absolute;inset:0;clip-path:polygon(0 0,100% 0,50% 100%);background:linear-gradient(110deg,#fffac3 0%,#fff18b 12%,#e6a015 29%,#ffe977 50%,#ffc72d 72%,#b77406 100%)}
+.wheel-pointer:after{content:"";position:absolute;inset:4% 8% 9%;clip-path:polygon(0 0,52% 14%,50% 100%,46% 16%,100% 0);background:#fff6bd}
+.wheel-center{display:flex;justify-content:center;align-items:center;width:16%;height:16%;aspect-ratio:1;border:2px solid #dc9e12;outline:2px solid #fff1a8;background:radial-gradient(circle at 31% 24%,#fff7a8 0%,#ffe06a 27%,#ffc42e 52%,#e9a10b 76%,#ffe480 100%);color:#fff9dd;box-shadow:inset 0 0 0 4px #fff0a3,inset 0 -7px 11px #bb76043b,0 4px 9px #65420d40;z-index:2}
+.wheel-center .ico{width:57%;height:57%;fill:#fff6c9;stroke:#fffef0;stroke-width:1;filter:drop-shadow(0 2px 3px #b97c04aa)}
+.wheel-center{pointer-events:auto;cursor:pointer;padding:0}
+.wheel-center:hover:not(:disabled){filter:brightness(1.07)}
+.wheel-center:active:not(:disabled){transform:translate(-50%,-50%) scale(.96)}
+.wheel-center:focus-visible{outline:3px solid #245ed5;outline-offset:5px}
+.wheel-center:disabled{cursor:default;opacity:.8}
+.wheel-center:after{content:attr(data-tooltip);position:absolute;bottom:calc(100% + 13px);left:50%;transform:translateX(-50%);width:max-content;max-width:min(260px,60vw);padding:9px 13px;border-radius:10px;background:#193966;color:#fff;font-size:.875rem;font-weight:650;line-height:1.6;box-shadow:0 4px 15px #19396633;pointer-events:none;opacity:0;visibility:hidden;z-index:5}
+.wheel-center:hover:after,.wheel-center:focus-visible:after{opacity:1;visibility:visible}
+.wheel-center-hint{width:100%;max-width:640px;margin:14px auto 0;padding:12px 16px;border:1px solid #e5c65e;border-left:4px solid #e1ab17;border-radius:11px;background:linear-gradient(110deg,#fff4b5,#fffbee);color:#174da8;font-size:1rem;line-height:1.65}
+.wheel-center-hint strong{font-weight:750}.wheel-center-hint small{display:block;margin-top:3px;font-size:.8125rem;color:#665b38}
+.wheel-catalog{margin:0 0 20px;padding-bottom:18px;border-bottom:1px solid #e2e9f5}
+.catalog-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;color:#2b4771}.catalog-heading>strong{font-size:.9375rem}
+.catalog-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.catalog-quick{min-width:0;min-height:67px;padding:10px 11px;text-align:left;border:1px solid #ccd9ef;border-radius:10px;background:#f5f8ff;color:#194e9a;line-height:1.5;overflow-wrap:anywhere}
+.catalog-quick strong{display:block;font-size:.875rem;font-weight:750}.catalog-quick small{display:block;font-size:.8125rem;color:#5b6e8b;margin-top:4px}
+.catalog-quick:hover:not(:disabled){border-color:#668ee4;background:#eaf2ff;box-shadow:0 3px 8px #2854a414}
+.catalog-quick[aria-pressed=true]{background:linear-gradient(135deg,#e0edff,#eef4ff);border-color:#4478d5;box-shadow:inset 0 0 0 1px #4478d5}
+/* 中獎標示依候選 ID 套用；白邊先畫、紅字後畫，保留小字筆畫。 */
+.wheel-choice.is-winner .wheel-label,.wheel-choice.is-winner .wheel-number-label{fill:#ed1238;stroke:#fff;stroke-width:2px;stroke-linejoin:round;paint-order:stroke fill;filter:drop-shadow(0 0 2px #ff1744aa) drop-shadow(0 0 5px #ff174466)}
+@media print{.wheel-choice.is-winner .wheel-label,.wheel-choice.is-winner .wheel-number-label{filter:none}}
+.wheel-orbit{transform-origin:200px 200px;animation:wheel-halo-orbit 18s linear infinite}
+.wheel-confetti{animation:wheel-confetti-float 4s ease-in-out infinite alternate;transform-origin:center}
+@keyframes wheel-halo-orbit{to{transform:rotate(360deg)}}
+@keyframes wheel-confetti-float{to{transform:translateY(2px)}}
+@media(prefers-reduced-motion:reduce){.wheel-orbit,.wheel-confetti{animation:none}}
+@media print{.wheel-orbit,.wheel-confetti{animation:none}.wheel-wrap>svg{filter:none}}
 .team{padding:0 15px 15px;overflow:hidden;border-top:1px solid #dbe8e7}
 .team-head{background:#08796f;color:#fff;margin:0 -15px 10px;padding:12px 15px;align-items:center}
 .team-head h3{color:#fff;min-width:0}
 .team-head .tag{color:#ffe665;background:#ffffff1f;border-color:#ffffff5c;flex:none;font-weight:700}
+.team-title{display:flex;align-items:center;gap:9px;flex:1;min-width:0;flex-wrap:wrap}.team-title h3{flex:none;white-space:nowrap}
+.team-custom-name{min-width:0;flex:1;font-size:.875rem;font-weight:650;color:#fff;overflow-wrap:anywhere}
+#group-result .group-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.team-name-field{position:relative;flex:1 1 120px;min-width:0}
+.team-head input.team-name-input{min-height:38px;padding:6px 9px;background:#ffffff1c;border:1px solid #ffffff73;color:#fff;font-size:.875rem;font-weight:650;border-radius:8px}
+.team-name-input::placeholder{color:#e5fff5;opacity:.9}.team-head input.team-name-input:focus{background:#fff;color:#086759;border-color:#ffe181}
+.team-name-tooltip{position:absolute;top:calc(100% + 6px);left:0;right:0;background:#193966;color:#fff;padding:9px 10px;font-size:.8125rem;line-height:1.6;font-weight:500;border-radius:8px;box-shadow:0 4px 12px #19396633;z-index:5;visibility:hidden;opacity:0;pointer-events:none;overflow-wrap:anywhere}
+.team-name-field:hover .team-name-tooltip,.team-name-field:focus-within .team-name-tooltip{visibility:visible;opacity:1}
+.group-name-hint{margin-top:15px;padding:10px 13px;border:1px solid #b7e1d4;background:#effbf5;border-radius:10px;color:#12664e;font-size:.875rem}
+@media print{.team-name-tooltip,.group-name-hint{display:none}.team-head input.team-name-input{border:0;background:transparent;color:#17243b}}
 .wheel-label{white-space:pre;pointer-events:none}
 .wheel-choice{cursor:pointer;outline:none}
 .wheel-choice:focus-visible>path,.wheel-choice:focus-visible>circle,.wheel-choice.is-inspected>path,.wheel-choice.is-inspected>circle{stroke:#2456d9;stroke-width:4}
@@ -114,6 +169,62 @@ textarea.roster-input{min-height:380px}
 @media(max-height:560px) and (min-width:600px){#timer-display.presenting .stage,#timer-display:fullscreen .stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr auto;align-items:center;justify-items:center;padding:12px 16px}#timer-display.presenting .timer-scene-caption,#timer-display:fullscreen .timer-scene-caption{grid-column:1/-1;margin-bottom:6px;font-size:.8125rem}#timer-display.presenting .timer-ring,#timer-display:fullscreen .timer-ring{grid-column:1;grid-row:2/4;width:min(52dvh,300px,calc(45vw - 40px))}#timer-display.presenting .timer-stage-controls,#timer-display:fullscreen .timer-stage-controls{grid-column:2;grid-row:2;margin-top:0}#timer-display.presenting .timer-display-actions,#timer-display:fullscreen .timer-display-actions{grid-column:2;grid-row:3;margin-top:7px}#timer-display.presenting .timer-sub,#timer-display:fullscreen .timer-sub{font-size:.75rem;margin-top:4px}#timer-display.presenting .timer-state,#timer-display:fullscreen .timer-state{font-size:.8125rem;margin-bottom:4px}}
 @media(prefers-reduced-motion:reduce){.hero h1,.timer-stage:before{animation:none!important;opacity:1}.hero h1{background-image:none;color:#ffe665;-webkit-text-fill-color:currentColor}}
 @media print{.hero h1{background:none;color:#6d5300;-webkit-text-fill-color:currentColor;animation:none}.step-buttons,.timer-stage-controls{display:none}.timer-stage{background:#f0f5ff}.timer-stage:before,.timer-stage:after{display:none}.timer-stage .timer-digits{color:#173b6a}}
+
+#timer-display{--timer-frame:#0d2149;--timer-scene:radial-gradient(ellipse at 13% 8%,#687cf454,transparent 54%),radial-gradient(ellipse at 90% 85%,#00c2c74d,transparent 58%),linear-gradient(145deg,#132553,#343879 55%,#0d4c68);--timer-inner:radial-gradient(ellipse at 35% 20%,#263d70,#132b50 80%);--timer-progress:#7ee6ff;--timer-track:#c8d4ff29;--timer-glow:#1ca7e326;--timer-digits:#fff7d5;--timer-muted:#c0dcf6;--timer-caption:#d8e9ff;--timer-button:#ffe074;--timer-button-hover:#ffeb9f;--timer-button-text:#203351}
+#timer-display[data-timer-theme="purple"]{--timer-frame:#201238;--timer-scene:radial-gradient(ellipse at 13% 8%,#c18cff50,transparent 54%),radial-gradient(ellipse at 90% 85%,#df6cd33d,transparent 58%),linear-gradient(145deg,#2b164b,#58286f 55%,#352064);--timer-inner:radial-gradient(ellipse at 35% 20%,#4b2869,#231237 80%);--timer-progress:#d6b5ff;--timer-track:#e0caff29;--timer-glow:#ae6cef32;--timer-digits:#fff0fd;--timer-muted:#e8d6ff;--timer-caption:#f0deff;--timer-button:#f0c4ff;--timer-button-hover:#f7dfff;--timer-button-text:#3a2055}
+#timer-display[data-timer-theme="green"]{--timer-frame:#072e28;--timer-scene:radial-gradient(ellipse at 13% 8%,#4ee4b94a,transparent 54%),radial-gradient(ellipse at 90% 85%,#9bd86634,transparent 58%),linear-gradient(145deg,#073d38,#116150 55%,#123d32);--timer-inner:radial-gradient(ellipse at 35% 20%,#185846,#0b332e 80%);--timer-progress:#71f3c6;--timer-track:#b4f9db29;--timer-glow:#38dfb338;--timer-digits:#f4ffe2;--timer-muted:#c7f8df;--timer-caption:#ddfff1;--timer-button:#b6f4d4;--timer-button-hover:#d6ffe8;--timer-button-text:#103c2d}
+#timer-display[data-timer-theme="rose"]{--timer-frame:#381326;--timer-scene:radial-gradient(ellipse at 13% 8%,#ff8fbd4a,transparent 54%),radial-gradient(ellipse at 90% 85%,#c475dc37,transparent 58%),linear-gradient(145deg,#541c3d,#812756 55%,#4d204d);--timer-inner:radial-gradient(ellipse at 35% 20%,#6c294e,#37162d 80%);--timer-progress:#ff9cbe;--timer-track:#ffd2e529;--timer-glow:#ff6ca438;--timer-digits:#fff2f6;--timer-muted:#ffd6e5;--timer-caption:#ffe5ef;--timer-button:#ffd2e2;--timer-button-hover:#ffe5ee;--timer-button-text:#5d1d3a}
+#timer-display[data-timer-theme="amber"]{--timer-frame:#30220c;--timer-scene:radial-gradient(ellipse at 13% 8%,#ffd36f45,transparent 54%),radial-gradient(ellipse at 90% 85%,#ffaf7430,transparent 58%),linear-gradient(145deg,#483314,#79511c 55%,#4b3012);--timer-inner:radial-gradient(ellipse at 35% 20%,#695021,#35260d 80%);--timer-progress:#ffe29c;--timer-track:#ffecc529;--timer-glow:#ffcf6c38;--timer-digits:#fff8d7;--timer-muted:#ffedc6;--timer-caption:#fff0cf;--timer-button:#ffdd83;--timer-button-hover:#ffe9b1;--timer-button-text:#513509}
+.timer-theme-selector{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:15px 24px 0;padding:12px 14px;background:#f5f8ff;border:1px solid #dde6f5;border-radius:14px}
+.timer-theme-label{font-size:.9rem;color:#304d76;white-space:nowrap}.timer-theme-options{display:flex;gap:7px;flex-wrap:wrap;min-width:0}
+.timer-theme-choice{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #d5dff0;border-radius:9px;background:#fff;color:#3c516f;padding:8px 10px;min-height:38px;font:inherit;font-size:.875rem;cursor:pointer}
+.timer-theme-dot{width:12px;height:12px;flex:none;border-radius:50%;box-shadow:inset 0 0 0 1px #00000012}.timer-theme-choice:hover{background:#eaf1ff;border-color:#8ca7d6}.timer-theme-choice[aria-pressed="true"]{background:#e7eeff;border-color:#436bc0;box-shadow:0 0 0 1px #436bc0;font-weight:750;color:#203f7a}.timer-theme-choice:focus-visible{outline:3px solid #99bfff;outline-offset:3px}.timer-theme-selector .timer-theme-hint{flex-basis:100%;margin:0;font-size:.8125rem}
+#timer-display .timer-stage{background:var(--timer-scene)}
+#timer-display .timer-stage .timer-ring{background:conic-gradient(from 0deg,var(--timer-progress) calc(var(--progress)*1turn),var(--timer-track) 0);box-shadow:0 0 0 1px #ffffff28,0 0 35px var(--timer-glow),0 18px 48px #04133045}
+#timer-display .timer-stage .timer-inner{background:var(--timer-inner)}
+#timer-display .timer-stage .timer-digits{color:var(--timer-digits)}
+#timer-display .timer-stage .timer-sub{color:var(--timer-muted)}
+#timer-display .timer-stage .timer-scene-caption{color:var(--timer-caption)}
+#timer-display .timer-stage-controls .btn.primary{background:var(--timer-button);border-color:var(--timer-button);color:var(--timer-button-text)}
+#timer-display .timer-stage-controls .btn.primary:hover:not(:disabled){background:var(--timer-button-hover)}
+#timer-display .timer-stage.finished .timer-ring{background:#f6d687;box-shadow:0 0 30px var(--timer-glow)}
+#timer-display .timer-stage.finished .timer-digits{color:#ffe599}
+#timer-display.presenting,#timer-display:fullscreen{background:var(--timer-frame)!important}
+#timer-display.presenting .timer-theme-selector,#timer-display:fullscreen .timer-theme-selector{margin:10px 16px 0;padding:8px 12px;background:#ffffff0b;border-color:#ffffff30}
+#timer-display.presenting .timer-theme-label,#timer-display:fullscreen .timer-theme-label{color:#f4f8ff}
+#timer-display.presenting .timer-theme-choice,#timer-display:fullscreen .timer-theme-choice{color:#f4f8ff;background:#ffffff0b;border-color:#ffffff40}
+#timer-display.presenting .timer-theme-choice[aria-pressed="true"],#timer-display:fullscreen .timer-theme-choice[aria-pressed="true"]{border-color:var(--timer-progress);background:#ffffff20;box-shadow:0 0 0 1px var(--timer-progress)}
+#timer-display.presenting .timer-theme-hint,#timer-display:fullscreen .timer-theme-hint{display:none}
+#timer-display.presenting .stage,#timer-display:fullscreen .stage{min-height:calc(100dvh - 175px)}
+@media(max-width:500px){.timer-theme-selector{margin:13px 18px 0;padding:12px;gap:8px}.timer-theme-label{flex-basis:100%}.timer-theme-options{gap:6px}.timer-theme-choice{padding:7px 9px}#timer-display.presenting .stage,#timer-display:fullscreen .stage{min-height:calc(100dvh - 240px)}}
+@media print{.timer-theme-selector{display:none!important}}
+#panel-random .range-presets .chip strong,#templates-dialog[data-template-module="random"] .template-option strong{color:#2458b4}
+#wheel-catalog .catalog-quick strong,#templates-dialog[data-template-module="wheel"] .template-option strong{color:#7132b5}
+#group-catalog .catalog-quick strong,#templates-dialog[data-template-module="group"] .template-option strong{color:#167044}
+#timer-catalog .catalog-quick strong,#templates-dialog[data-template-module="timer"] .template-option strong{color:#79502e}
+.tabs .tab strong{font-size:1.375rem;font-weight:800;line-height:1.4}
+.tabs .tab{min-height:80px}
+.tabs .tab>span:last-child{min-width:0}
+.tabs .tab-icon{flex-shrink:0}
+@media(max-width:760px){.tabs .tab strong{font-size:1.125rem}.tabs .tab{min-height:76px}}
+.catalog-heading-actions{display:flex;gap:8px;flex-wrap:wrap;max-width:100%}
+.catalog-grid{display:flex;flex-wrap:wrap;gap:8px}
+.catalog-quick{flex:1 1 var(--catalog-basis,100%);max-width:100%;min-width:0}
+.feature-box{margin:18px 0;padding:17px;border:1px solid #cad9f2;border-radius:16px;background:linear-gradient(145deg,#f7faff,#fff);min-width:0;text-align:left}
+.feature-title{display:flex;gap:9px;align-items:center;color:#174c9c;font-size:1rem;margin-bottom:9px}.feature-title .ico{width:20px;flex:none}.feature-info{margin-left:auto;cursor:help;color:#4267b3}
+.feature-description{font-size:.9rem!important;line-height:1.85;color:#465c79;margin:0 0 15px!important}.feature-box .hint{font-size:.85rem;line-height:1.8}.feature-box textarea{min-height:76px}.feature-box .field{margin-bottom:12px}.feature-box .field label{font-size:.875rem}
+.feature-box button{white-space:normal}.feature-box input,.feature-box select,.feature-box textarea{min-width:0;max-width:100%}.candidate-manager{max-height:310px;overflow:auto}.candidate-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #e4ebf5;font-size:.9rem}.candidate-row input{width:20px;height:20px;min-height:20px;flex:none}.candidate-row span{flex:1;overflow-wrap:anywhere}.candidate-row small{color:#526787;flex:none}
+.prize-row{display:grid;grid-template-columns:minmax(0,1fr) 70px 70px;gap:8px;border-bottom:1px solid #dde6f4;padding:12px 0}.prize-row>.field:first-child{grid-column:1/-1}.prize-row button{align-self:end;margin-bottom:12px}.prize-row input{padding:9px 7px}.mini-stats{display:flex;flex-wrap:wrap;gap:8px}.mini-stats span{background:#eaf1ff;border-radius:9px;padding:6px 10px;color:#1e4b91;font-weight:700}.frequency-row{display:grid;grid-template-columns:60px minmax(20px,1fr) 100px;gap:8px;align-items:center;font-size:.85rem;padding:8px 0}.frequency-row strong{overflow-wrap:anywhere}.frequency-track{background:#e6edfa;border-radius:10px;height:10px;overflow:hidden}.frequency-track i{display:block;height:100%;background:linear-gradient(90deg,#14b8a6,#2459dc);border-radius:10px}.activity-stats>input{margin-top:12px}
+#award-results-wrap{margin:20px 24px}.award-event{padding:14px 0;border-top:1px solid #d8e3f4}.award-slot{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid #dfe7f4;border-radius:12px;padding:12px;margin-top:10px;background:#fff}.award-slot p{margin:5px 0;color:#283f64;font-weight:700}.award-slot small{color:#536b8c}.award-slot.declined{background:#f1f3f7}.award-slot.declined p{text-decoration:line-through}.award-slot.promoted{border-color:#46b5a1;background:#effdf8}.award-label{display:block;font-size:.85rem;color:#245da9}.award-event details{margin-top:14px;font-size:.875rem}.award-event li{margin:7px 0;overflow-wrap:anywhere}.member-adjust{margin-left:auto;flex:none;font-size:.8rem!important;padding:4px 8px!important}.team li{flex-wrap:wrap}.manual-notice{background:#fff5cf;color:#6f5510;border-radius:10px;padding:12px;font-size:.875rem}.dialog#group-adjust-dialog{padding:24px}.reminder-row{display:grid;grid-template-columns:100px minmax(0,1fr);gap:8px;padding:13px 0;border-top:1px solid #dce5f3}.reminder-row .check{margin:0}.reminder-row .btn{justify-self:end}.reminder-row input{padding:9px}.timer-scene-caption{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;font-size:clamp(1rem,2vw,1.5rem)!important;letter-spacing:.03em!important;line-height:1.6}.timer-custom-instruction{white-space:pre-wrap;overflow-wrap:anywhere;color:#eff7ff;max-width:850px;margin:20px auto 0;font-size:clamp(1rem,2.3vw,1.6rem);line-height:1.65;text-align:center}.timer-reminder-banner{max-width:850px;margin:16px auto 0;padding:14px 20px;border:1px solid #ffe59c;border-radius:14px;background:#ffedb1;color:#543c00;font-weight:800;font-size:clamp(1.05rem,2.6vw,1.8rem);overflow-wrap:anywhere}.timer-reminder-banner.urgent{background:#ffe0ce;color:#8a260b;border-color:#ffb89d}
+#timer-display.presenting .has-custom-copy .timer-ring,#timer-display:fullscreen .has-custom-copy .timer-ring{width:min(39dvh,460px,calc(100vw - 72px))}
+#timer-display.presenting .has-custom-copy .timer-digits,#timer-display:fullscreen .has-custom-copy .timer-digits{font-size:clamp(2rem,min(10dvh,120px,calc((100vw - 72px)*.2)),7.5rem)}
+#timer-display.presenting .has-custom-copy .timer-stage-controls,#timer-display:fullscreen .has-custom-copy .timer-stage-controls{margin-top:13px}
+#timer-display.presenting .timer-custom-instruction,#timer-display:fullscreen .timer-custom-instruction{margin-top:12px;font-size:clamp(1rem,2.8dvh,1.5rem);max-height:16dvh;overflow:auto}
+#timer-display.presenting .timer-reminder-banner,#timer-display:fullscreen .timer-reminder-banner{margin-top:10px;padding:9px 15px;font-size:clamp(1rem,2.8dvh,1.6rem)}
+@media(max-height:560px) and (min-width:600px){#timer-display.presenting .timer-custom-instruction,#timer-display:fullscreen .timer-custom-instruction,#timer-display.presenting .timer-reminder-banner,#timer-display:fullscreen .timer-reminder-banner{grid-column:2;margin:5px 0;font-size:1rem}}
+@media(max-width:500px){.feature-box{padding:13px}.frequency-row{grid-template-columns:45px minmax(20px,1fr) 93px}.award-slot{align-items:flex-start;flex-direction:column}#award-results-wrap{margin:16px}.reminder-row{grid-template-columns:85px minmax(0,1fr)}}
+@media print{.feature-box input,.feature-box button,.member-adjust{display:none!important}.timer-custom-instruction{color:#173b6a}.timer-reminder-banner{color:#543c00}}
+
 </style>
 </head>
 <body>
@@ -189,7 +300,7 @@ textarea.roster-input{min-height:380px}
 <section id="panel-wheel" role="tabpanel" aria-labelledby="tab-wheel" data-module="wheel" hidden style="--accent:var(--purple)">
 <div class="module-head"><div><h2>下一個幸運選項，會是誰？</h2><p>貼上名單或選項，轉動轉盤。抽人、抽獎、決定午餐都可以。</p></div><div class="head-controls"><div class="segmented" aria-label="轉盤介面模式"><button data-mode="wheel" data-advanced="false" aria-pressed="true">簡易</button><button data-mode="wheel" data-advanced="true" aria-pressed="false">進階</button></div><button class="btn soft" data-template="wheel"><svg class="ico"><use href="#i-template"/></svg>載入範本</button></div></div>
 <div class="work-grid"><div class="card settings"><div class="card-body"><div class="card-heading"><h3 class="section-icon"><svg class="ico"><use href="#i-users"/></svg>參加名單／選項</h3><span class="tag">最多 100 筆</span></div>
-<div class="field"><div class="label-row"><label for="w-names">每行輸入一個姓名或選項</label><button class="btn ghost danger" data-clear="wheel:input">清空名單</button></div><textarea id="w-names" class="roster-input" data-config="wheel:names" rows="13" maxlength="21000" placeholder="每行一個姓名或選項"></textarea><div class="roster-count"><span id="wheel-roster-note">已載入人物預設名單</span><strong id="wheel-roster-count">12 筆</strong></div></div>
+<div class="wheel-catalog"><div class="catalog-heading"><strong>快速載入名單</strong><div class="catalog-heading-actions"><button type="button" class="btn compact soft" id="wheel-catalog-default" title="載入目前分類中標示為預設範本的名單，不會自動抽取。">載入預設範本</button><button type="button" class="btn compact soft" id="wheel-catalog-import">載入 TXT 分類</button></div><input id="wheel-catalog-file" type="file" accept=".txt,text/plain" hidden></div><p class="hint" id="wheel-catalog-info"></p><div class="catalog-grid" id="wheel-catalog" aria-label="轉盤快速載入名單"></div><p class="hint">來源：轉盤抽籤（分組項目）.txt。更新 TXT 後，可在此選取檔案載入。</p><div id="wheel-catalog-error" class="error" role="alert"></div></div><div class="field"><div class="label-row"><label for="w-names">每行輸入一個姓名或選項</label><button class="btn ghost danger" data-clear="wheel:input">清空名單</button></div><textarea id="w-names" class="roster-input" data-config="wheel:names" rows="13" maxlength="21000" placeholder="每行一個姓名或選項"></textarea><div class="roster-count"><span id="wheel-roster-note">已載入人物預設名單</span><strong id="wheel-roster-count">12 筆</strong></div></div>
 <label class="check"><input id="w-remove" data-config="wheel:remove" type="checkbox" checked><span>抽中後移除該筆候選<span class="hint">同一輪不再抽到這一筆；原始名單仍保留。</span></span></label>
 <div class="advanced" data-advanced-area="wheel" hidden><div class="form-grid"><div class="field"><label for="w-count">一次抽幾個？</label><input id="w-count" data-config="wheel:count" value="1" inputmode="numeric" maxlength="3"></div><div class="field"><label for="w-seconds">每次動畫秒數</label><select id="w-seconds" data-config="wheel:seconds"><option value="2">2 秒</option><option value="4" selected>4 秒</option><option value="6">6 秒</option></select></div></div><div class="field-label">設定權重與查看機率</div><p class="hint" style="margin-bottom:10px">權重越大，這一步抽中的機率越高。每筆為 1～1,000 的整數。</p><div class="weight-wrap" id="weight-editor"></div></div>
 <div class="sound-row"><label class="check"><input type="checkbox" id="w-sound" data-config="wheel:sound"><span>中獎提示音</span></label><button class="btn compact" data-sound-test>試聽</button></div>
@@ -197,7 +308,7 @@ textarea.roster-input{min-height:380px}
 <div class="actions"><button class="btn compact" id="wheel-restore"><svg class="ico"><use href="#i-reset"/></svg>恢復全部候選</button></div><div class="under-actions" style="justify-content:flex-end"><button class="link-btn" data-reset="wheel">恢復基本設定</button></div>
 </div></div>
 <div class="card result-card" id="wheel-display"><div class="result-top"><h3 class="section-icon"><svg class="ico"><use href="#i-wheel"/></svg>幸運轉盤</h3><div class="result-tools"><button class="btn ghost" data-copy="wheel" aria-label="複製轉盤結果"><svg class="ico"><use href="#i-copy"/></svg><span>複製</span></button><button class="btn ghost" data-download="wheel" aria-label="下載轉盤結果"><svg class="ico"><use href="#i-download"/></svg><span>下載</span></button><button class="btn ghost" data-present="wheel-display" aria-label="全螢幕轉盤"><svg class="ico"><use href="#i-expand"/></svg></button></div></div>
-<div class="stage wheel-stage"><div class="wheel-viewport" id="wheel-viewport"><div class="wheel-scroll" id="wheel-scroll" tabindex="0" role="region" aria-label="轉盤檢視區，窄螢幕可左右捲動"><div class="wheel-wrap"><div class="wheel-pointer" aria-hidden="true"></div><svg id="wheel-svg" viewBox="0 0 400 400" role="group" aria-label="尚無候選選項的轉盤"></svg><div class="wheel-center" aria-hidden="true"><svg class="ico"><use href="#i-spark"/></svg></div></div></div><div id="wheel-inspect" class="wheel-inspect" role="region" aria-label="完整選項文字" hidden><div class="wheel-inspect-head"><span id="wheel-inspect-title">完整選項</span><button class="btn" id="wheel-inspect-close">關閉</button></div><strong id="wheel-inspect-name" class="wheel-inspect-name"></strong><p id="wheel-inspect-meta" class="wheel-inspect-meta"></p></div></div><p id="wheel-reading-note" class="wheel-reading-note"></p><ol id="wheel-legend" class="wheel-legend" aria-label="轉盤完整名稱對照" hidden></ol><div id="wheel-winner" class="winner"><small>先輸入名單，或載入範本</small></div><ol id="wheel-records" class="wheel-records" aria-label="本輪抽取紀錄，最新在上方"></ol></div>
+<div class="stage wheel-stage"><div class="wheel-viewport" id="wheel-viewport"><div class="wheel-scroll" id="wheel-scroll" tabindex="0" role="region" aria-label="轉盤檢視區，窄螢幕可左右捲動"><div class="wheel-wrap"><div class="wheel-pointer" aria-hidden="true"></div><svg id="wheel-svg" viewBox="0 0 400 400" role="group" aria-label="尚無候選選項的轉盤"></svg><button type="button" class="wheel-center" id="wheel-center-start" aria-label="按轉盤中央開始轉動" aria-describedby="wheel-center-hint" data-tooltip="點擊這裡，開始轉動幸運轉盤！" disabled><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg></button></div></div><div id="wheel-inspect" class="wheel-inspect" role="region" aria-label="完整選項文字" hidden><div class="wheel-inspect-head"><span id="wheel-inspect-title">完整選項</span><button class="btn" id="wheel-inspect-close">關閉</button></div><strong id="wheel-inspect-name" class="wheel-inspect-name"></strong><p id="wheel-inspect-meta" class="wheel-inspect-meta"></p></div></div><p id="wheel-reading-note" class="wheel-reading-note"></p><p class="wheel-center-hint" id="wheel-center-hint"><strong>✦ 點擊轉盤中央的金色星形按鈕，即可開始轉動！</strong><small>也可按左側「開始轉動」；轉動期間請稍候。</small></p><ol id="wheel-legend" class="wheel-legend" aria-label="轉盤完整名稱對照" hidden></ol><div id="wheel-winner" class="winner"><small>先輸入名單，或載入範本</small></div><ol id="wheel-records" class="wheel-records" aria-label="本輪抽取紀錄，最新在上方"></ol></div>
 <div class="stats"><div class="stat"><strong id="w-stat-total">0</strong><span>原始選項</span></div><div class="stat"><strong id="w-stat-left">0</strong><span>下次候選</span></div><div class="stat"><strong id="w-stat-drawn">0</strong><span>本輪已移除</span></div></div>
 <details class="formula"><summary><svg class="ico"><use href="#i-info"/></svg>機率公式與注意事項</summary><div id="wheel-formula" class="formula-content"></div></details><div class="wheel-record-controls"><div class="wheel-record-actions"><button class="btn compact" id="wheel-clear-round">清除本輪抽取紀錄</button><button class="btn compact danger" id="wheel-clear-all">清除全部抽取紀錄</button></div><p class="hint">本輪清除會清空上方列表；全部清除會連同轉盤歷史清空。清除後由第 1 次重新編號。</p></div></div></div>
 <details class="card history"><summary><svg class="ico"><use href="#i-file"/></svg>轉盤抽取歷史 <span class="tag" id="wheel-history-count">0 筆</span></summary><div class="history-content" id="wheel-history"></div></details>
@@ -207,11 +318,11 @@ textarea.roster-input{min-height:380px}
 <div class="work-grid"><div class="card settings"><div class="card-body"><div class="card-heading"><h3 class="section-icon"><svg class="ico"><use href="#i-users"/></svg>名單與分組方式</h3><span class="tag">最多 500 筆</span></div>
 <div class="field"><div class="label-row"><label for="g-names">每行輸入一位成員</label><button class="btn ghost danger" data-clear="group:input">清空名單</button></div><textarea id="g-names" class="roster-input" data-config="group:names" rows="13" maxlength="105000" placeholder="每行一位成員"></textarea><div class="roster-count"><span id="group-roster-note">已載入人物預設名單</span><strong id="group-roster-count">12 人</strong></div></div>
 <div class="form-grid"><div class="field"><label for="g-method">分組方式</label><select id="g-method" data-config="group:method"><option value="groups">分成幾組</option><option value="capacity">每組最多幾人</option></select></div><div class="field"><label for="g-amount" id="g-amount-label">要分成幾組？</label><input id="g-amount" data-config="group:amount" value="4" inputmode="numeric" maxlength="4"></div></div>
-<div class="advanced" data-advanced-area="group" hidden><div class="field"><label for="g-teamnames">自訂組名（每行一個）</label><textarea id="g-teamnames" data-config="group:teamnames" rows="3" style="min-height:85px" maxlength="21000" placeholder="例如：&#10;探索隊&#10;創意隊"></textarea><p class="hint">不足的組名自動補為「第幾組」，多餘組名不使用。</p></div><label class="check"><input id="g-leader" data-config="group:leader" type="checkbox"><span>各組隨機選出一位組長</span></label><div class="field"><label for="g-order">組內顯示順序</label><select id="g-order" data-config="group:order"><option value="draw">隨機分配順序</option><option value="original">原始名單順序</option><option value="name">依姓名排序</option></select></div></div>
+<div class="advanced" data-advanced-area="group" hidden><div class="field-label">進階設定（即時更新結果）</div><label class="check"><input id="g-edit-names" data-config="group:editNames" type="checkbox"><span>自行更改組別名稱<span class="hint">勾選後顯示各組名稱編輯欄位；取消或切換簡易模式時隱藏欄位，保留已輸入的名稱。</span></span></label><label class="check"><input id="g-leader" data-config="group:leader" type="checkbox"><span>各組隨機選出一位組長<span class="hint">勾選後立即選出各組組長；取消勾選即移除組長標記，成員不變。</span></span></label><div class="field"><label for="g-order">組內顯示順序</label><select id="g-order" data-config="group:order"><option value="draw">隨機分配順序</option><option value="original">原始名單順序</option><option value="name">依姓名排序</option></select><p class="hint">切換後立即更新結果，不重新分組；「隨機分配順序」可回復本次分組最初順序。</p></div></div>
 <div id="group-rules" class="rules"></div><div id="group-error" class="error" role="alert"></div><button class="btn primary wide" id="group-generate"><svg class="ico"><use href="#i-users"/></svg>開始分組</button><p class="hint" id="group-disabled"></p><div class="under-actions"><button class="link-btn" data-reset="group">恢復基本設定</button></div>
 </div></div>
 <div class="card result-card" id="group-display"><div class="result-top"><h3 class="section-icon"><svg class="ico"><use href="#i-users"/></svg>分組結果</h3><div class="result-tools"><button class="btn ghost" data-copy="group" aria-label="複製分組結果"><svg class="ico"><use href="#i-copy"/></svg><span>複製</span></button><button class="btn ghost" data-download="group" aria-label="下載分組 TXT"><svg class="ico"><use href="#i-download"/></svg><span>TXT</span></button><button class="btn ghost" id="group-csv"><svg class="ico"><use href="#i-download"/></svg><span>CSV</span></button><button class="btn ghost" data-present="group-display" aria-label="放大分組結果"><svg class="ico"><use href="#i-expand"/></svg></button></div></div>
-<div id="group-result" class="stage group-stage"></div><div class="actions" style="padding:0 24px 18px" id="group-output-actions" hidden><button class="btn compact soft" id="group-to-wheel">將全部組名送到轉盤</button><button class="btn compact ghost" data-clear="group:result">清空本次結果</button></div>
+<div id="group-result" class="stage group-stage"></div><div class="actions" style="padding:0 24px 18px" id="group-output-actions" hidden><button class="btn compact soft" id="group-to-wheel">將全部組名送到轉盤</button><button class="btn compact ghost" data-clear="group:result">清空本次結果</button><button type="button" class="btn compact ghost danger" id="group-clear-teamnames" title="清空各組自訂名稱，保留組別編號、成員、組長與顯示順序。" disabled>清空自訂分組組別名稱</button></div>
 <div class="stats"><div class="stat"><strong id="g-stat-people">0 人</strong><span>名單人數</span></div><div class="stat"><strong id="g-stat-teams">—</strong><span>預計組數</span></div><div class="stat"><strong id="g-stat-sizes">—</strong><span>每組人數</span></div></div>
 <details class="formula"><summary><svg class="ico"><use href="#i-info"/></svg>分配公式與注意事項</summary><div id="group-formula" class="formula-content"></div></details></div></div>
 <details class="card history"><summary><svg class="ico"><use href="#i-file"/></svg>最近 10 次分組 <span class="tag" id="group-history-count">0 筆</span></summary><div class="history-content" id="group-history"></div></details>
@@ -222,13 +333,13 @@ textarea.roster-input{min-height:380px}
 <div class="segmented timer-modes" aria-label="計時種類"><button data-clock-mode="down" aria-pressed="true">倒數</button><button data-clock-mode="up" aria-pressed="false">正向</button><button data-clock-mode="watch" aria-pressed="false">碼表</button></div>
 <p class="hint" id="timer-mode-help" style="margin-bottom:17px"></p>
 <div id="timer-time-settings"><label class="field-label" id="timer-duration-label">設定倒數時間</label><div class="form-grid three time-inputs"><div class="field"><label for="t-hours">時</label><input id="t-hours" data-timefield="hours" value="0" inputmode="numeric" maxlength="3"></div><div class="field"><label for="t-minutes">分</label><input id="t-minutes" data-timefield="minutes" value="5" inputmode="numeric" maxlength="2"></div><div class="field"><label for="t-seconds">秒</label><input id="t-seconds" data-timefield="seconds" value="0" inputmode="numeric" maxlength="2"></div></div>
-<div class="quick-row" id="timer-quick"><button class="chip" data-time-preset="30">30秒</button><button class="chip" data-time-preset="60">1 分</button><button class="chip" data-time-preset="180">3 分</button><button class="chip" data-time-preset="300">5 分</button><button class="chip" data-time-preset="600">10 分</button><button class="chip" data-time-preset="900">15 分</button><button class="chip" data-time-preset="1200">20 分</button><button class="chip" data-time-preset="1800">30 分</button></div><label class="check" id="timer-goal-check" hidden><input type="checkbox" id="t-goal" data-timefield="goal" checked><span>設定目標，達標後繼續計時</span></label></div>
+<div class="quick-row" id="timer-quick"><button class="chip" data-time-preset="30">30秒</button><button class="chip" data-time-preset="60">1 分</button><button class="chip" data-time-preset="180">3 分</button><button class="chip" data-time-preset="300">5 分</button><button class="chip" data-time-preset="600">10 分</button><button class="chip" data-time-preset="1200">20 分</button><button class="chip" data-time-preset="1800">30 分</button></div><label class="check" id="timer-goal-check" hidden><input type="checkbox" id="t-goal" data-timefield="goal" checked><span>設定目標，達標後繼續計時</span></label></div>
 <div class="advanced" data-advanced-area="timer" hidden><div id="timer-sequence-settings"><label class="check"><input type="checkbox" id="t-sequence" data-timefield="sequence"><span>使用多階段循環倒數<span class="hint">每輪包含全部階段，也包含最後一輪的休息。</span></span></label><div id="sequence-editor" hidden><div class="stage-labels"><span>階段名稱</span><span>分鐘</span><span>秒</span></div><div id="stage-editor" class="stage-editor"></div><button class="btn compact" id="stage-add" style="margin-top:10px">新增階段</button><div class="field" style="margin-top:15px"><label for="t-cycles">完整循環次數</label><input id="t-cycles" data-timefield="cycles" value="2" inputmode="numeric" maxlength="2"><p class="hint">1～20 輪；總時長最多 7 天。</p></div></div></div><p class="hint" id="timer-advanced-help"></p></div>
 <div class="sound-row"><label class="check"><input type="checkbox" id="t-sound" checked><span>時間到提示音</span></label><input type="range" id="t-volume" min="0" max="100" value="50" aria-label="提示音音量"><button class="btn compact" data-sound-test>試聽</button></div>
 <div id="timer-rules" class="rules"></div><div id="timer-error" class="error" role="alert"></div><button class="btn primary wide" id="timer-main"><svg class="ico"><use href="#i-play"/></svg><span>開始計時</span></button><p class="hint" id="timer-disabled"></p><div class="actions"><button class="btn compact" id="timer-reset"><svg class="ico"><use href="#i-reset"/></svg>重設此計時</button><button class="btn compact danger" id="timer-stop-sound" hidden>停止提醒</button></div><div class="under-actions"><button class="link-btn" data-reset="timer">恢復基本設定</button></div>
 </div></div>
 <div class="card result-card" id="timer-display"><div class="result-top"><h3 class="section-icon"><svg class="ico"><use href="#i-timer"/></svg><span id="timer-display-title">倒數計時</span></h3><div class="result-tools"><button class="btn ghost" id="timer-copy"><svg class="ico"><use href="#i-copy"/></svg><span>複製</span></button><button class="btn ghost" data-present="timer-display" aria-label="全螢幕計時"><svg class="ico"><use href="#i-expand"/></svg></button></div></div>
-<div class="stage timer-stage" id="timer-stage"><div class="timer-scene-caption" aria-hidden="true">專注此刻，讓每一分鐘都有收穫</div><div class="timer-ring" id="timer-ring"><div class="timer-inner"><div class="timer-state" id="timer-state">準備好了</div><div id="timer-digits" class="timer-digits" role="timer" aria-live="off">05:00</div><div class="timer-sub" id="timer-sub">倒數 5 分鐘</div></div></div><div class="timer-stage-controls"><button class="btn primary" id="timer-stage-main" aria-label="展示區開始計時"><svg class="ico"><use href="#i-play"/></svg><span>開始計時</span></button><button class="btn" id="timer-stage-reset" aria-label="展示區重設計時"><svg class="ico"><use href="#i-reset"/></svg>重設</button></div><div class="timer-display-actions" id="timer-down-actions"><button class="btn compact" id="timer-minus">減少 1 分鐘</button><button class="btn compact" id="timer-plus">增加 1 分鐘</button></div><div class="timer-display-actions" id="timer-watch-actions" hidden><button class="btn soft" id="timer-lap">記錄分段</button><button class="btn compact" id="lap-copy">複製分段</button><button class="btn compact" id="lap-csv">下載 CSV</button></div></div>
+<div class="stage timer-stage" id="timer-stage"><div class="timer-scene-caption" id="timer-motivation" hidden></div><div class="timer-ring" id="timer-ring"><div class="timer-inner"><div class="timer-state" id="timer-state">準備好了</div><div id="timer-digits" class="timer-digits" role="timer" aria-live="off">05:00</div><div class="timer-sub" id="timer-sub">倒數 5 分鐘</div></div></div><div class="timer-stage-controls"><button class="btn primary" id="timer-stage-main" aria-label="展示區開始計時"><svg class="ico"><use href="#i-play"/></svg><span>開始計時</span></button><button class="btn" id="timer-stage-reset" aria-label="展示區重設計時"><svg class="ico"><use href="#i-reset"/></svg>重設</button></div><div class="timer-display-actions" id="timer-down-actions"><button class="btn compact" id="timer-minus">減少 1 分鐘</button><button class="btn compact" id="timer-plus">增加 1 分鐘</button></div><div class="timer-display-actions" id="timer-watch-actions" hidden><button class="btn soft" id="timer-lap">記錄分段</button><button class="btn compact" id="lap-copy">複製分段</button><button class="btn compact" id="lap-csv">下載 CSV</button></div></div>
 <div class="stats"><div class="stat"><strong id="t-stat-elapsed">00:00</strong><span>已經過</span></div><div class="stat"><strong id="t-stat-total">05:00</strong><span id="t-stat-label">設定時長</span></div><div class="stat"><strong id="t-stat-extra">—</strong><span id="t-stat-extra-label">預計結束</span></div></div>
 <div id="lap-results" class="lap-wrap" hidden></div>
 <details class="formula"><summary><svg class="ico"><use href="#i-info"/></svg>計時公式與注意事項</summary><div id="timer-formula" class="formula-content"></div></details></div></div>
@@ -297,6 +408,7 @@ const ToolCore = (() => {
     return formatScaled(n,d);
   }
   function numberSpec(c) {
+    if(c.source==='specified')return specifiedSpec(c);
     const d=integer(c.digits,0,3,'小數位數','r-digits'),S=10**d;
     const A=scaled(c.min,d,'最小值','r-min'),B=scaled(c.max,d,'最大值','r-max'),H=scaled(c.step,d,'步長','r-step');
     if(A>B) fail('最小值不可大於最大值。','r-min');
@@ -312,13 +424,16 @@ const ToolCore = (() => {
     const exclude=new Set();let ignored=0;
     // 內部索引 37 專門代表「00」；不可轉成數值 0，也不可直接顯示成 37。
     tokens.forEach(t=>{if(doubleZero&&t==='00'){exclude.add(rangeN0);return;}const n=scaled(t,d,'排除數字「'+t+'」','r-exclude');if(n>=A&&n<=B&&(n-A)%H===0)exclude.add((n-A)/H);else ignored++;});
-    const rule=[A,B,H,d,[...exclude].sort((a,b)=>a-b)];if(doubleZero)rule.push('double-zero');
+    const rule=[A,B,H,d,[...exclude].sort((a,b)=>a-b)];
+    const ranges=exclusionRanges(c.ranges,d);
+    if(ranges.length){rule.push(doubleZero?'double-zero':'range-blocks',ranges);for(const [a,b]of ranges){const first=Math.max(0,Math.ceil((a-A)/H)),last=Math.min(rangeN0-1,Math.floor((b-A)/H));for(let i=first;i<=last;i++)exclude.add(i);}}
+    else if(doubleZero)rule.push('double-zero');
     const key=JSON.stringify(rule);
     return {A,B,H,S,d,N0,rangeN0,doubleZero,count,pad,exclude,ignored,key,last:A+(rangeN0-1)*H};
   }
-  function numberLabel(spec,index){return spec.doubleZero&&index===spec.rangeN0?'00':formatScaled(spec.A+index*spec.H,spec.d,spec.d?0:spec.pad);}
+  function numberLabel(spec,index){if(spec.values)return formatScaled(spec.values[index],spec.d,spec.d?0:spec.pad);return spec.doubleZero&&index===spec.rangeN0?'00':formatScaled(spec.A+index*spec.H,spec.d,spec.d?0:spec.pad);}
   // 美式輪盤的顯示排序為 0、00、1…36；候選本身仍保留不同索引。
-  function numberSortValue(spec,index){return spec.doubleZero&&index===spec.rangeN0?0.5:spec.A+index*spec.H;}
+  function numberSortValue(spec,index){if(spec.values)return spec.values[index];return spec.doubleZero&&index===spec.rangeN0?0.5:spec.A+index*spec.H;}
   function numberPool(spec,used=[]) {
     const set=new Set(used),pool=[];
     for(let i=0;i<spec.N0;i++) if(!spec.exclude.has(i)&&!set.has(i))pool.push(i);
@@ -349,6 +464,53 @@ const ToolCore = (() => {
     let end=0;for(let i=0;i<items.length;i++){end+=items[i].weight;if(ticket<end)return i;}
     throw new Error('權重分配錯誤');
   }
+  const WHEEL_CATALOG_BUILTINS={
+    '六人點名':{items:['小明（範例）','小華（範例）','小美（範例）','阿傑（範例）','小芳（範例）','阿宏（範例）'],remove:true},
+    '是，還是否？':{items:['是','否'],remove:false},
+    '加權機率示範':{items:['選項 A','選項 B','選項 C'],remove:false,weights:[1,1,2]}
+  };
+  function parseWheelCatalog(text){
+    if(typeof text!=='string'||text.length>262144)fail('TXT 分類檔過大，最多 256 KB 文字。');
+    const source=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trim();
+    if(!source)fail('TXT 分類檔沒有內容。');
+    if(source.includes('\uFFFD'))fail('文字編碼無法辨識，請將 TXT 另存為 UTF-8。');
+    const groups=[];let current=null;
+    const numbered=line=>/^\d{1,3}[.．、]\s*\S/.test(line);
+    for(const block of source.split(/\n[\t ]*\n+/)){
+      const lines=block.split('\n').map(s=>s.trim()).filter(Boolean);if(!lines.length)continue;
+      // 宣告「下方說明：N項」後，下一段才能視為未編號名單，不猜測一般標題。
+      if(current?.plainCount&&!current.items.length){
+        if(lines.length!==current.plainCount)fail('分類「'+current.name+'」宣告 '+current.plainCount+' 項，但下方名單有 '+lines.length+' 行。');
+        if(lines.some(numbered)&&!lines.every(numbered))fail('同一段名單請統一使用編號或全部不編號。');
+        current.items.push(...lines);continue;
+      }
+      if(!numbered(lines[0])){
+        const title=lines.shift().replace(/^#{1,3}\s+/,'');
+        if(title.length>200)fail('分類標題最多 200 個字元。');
+        current={name:title,desc:'',items:[],isDefault:/[（(]預設範本[）)]/.test(title),plainCount:0};groups.push(current);
+      }
+      if(!current)fail('請先輸入分類標題，再列出 01.、02. 等選項。');
+      for(const line of lines){
+        if(numbered(line))current.items.push(line);
+        else if(current.items.length)fail('分類「'+current.name+'」的名單請逐行加上編號，或先用「下方說明：N項」宣告未編號名單。');
+        else{const count=line.match(/^下方說明[：:]\s*(\d+)\s*項(?:[，,、。\s]|$)/);if(count){if(current.plainCount)fail('同一分類只能宣告一次名單項目數。');current.plainCount=integer(count[1],1,100,'未編號名單項目數');}current.desc+=(current.desc?' ':'')+line;}
+      }
+    }
+    if(groups.length>50)fail('快速分類最多 50 類。');
+    const titles=new Set();let defaults=0;
+    return groups.map(g=>{
+      if(titles.has(g.name))fail('分類標題重複：「'+g.name+'」。');titles.add(g.name);
+      if(g.isDefault&&++defaults>1)fail('只能指定一個「預設範本」。');
+      const builtin=Object.hasOwn(WHEEL_CATALOG_BUILTINS,g.name)?WHEEL_CATALOG_BUILTINS[g.name]:null;
+      const items=g.items.length?names(g.items.join('\n'),100).lines:builtin?.items.slice();
+      if(!items?.length)fail('分類「'+g.name+'」沒有名單，請在標題下方加入編號選項。');
+      if(g.plainCount&&items.length!==g.plainCount)fail('分類「'+g.name+'」的項目數與宣告不一致。');
+      const result={name:g.name,desc:g.desc||items.length+' 個選項・各筆等權重',config:{names:items.join('\n'),remove:builtin?.remove??true},isDefault:g.isDefault};
+      if(builtin?.weights){if(items.length!==builtin.weights.length)fail('加權機率示範須有 3 個選項，權重為 1、1、2。');result.weights=builtin.weights.slice();}
+      return result;
+    });
+  }
+
   function wheelDraw(items,count,remove,rng=randomInt) {
     if(!items.length)fail('請先輸入至少一個有效選項。','w-names');
     integer(count,1,20,'抽取數量','w-count');
@@ -365,6 +527,15 @@ const ToolCore = (() => {
   }
   // 扇區從十二點方向順時針排列；旋轉角度抵消中點角度後，固定指針才能對齊。
   function wheelTarget(current,mid,turns=5) { return current+turns*360+((360-((current+mid)%360))%360); }
+  // 回傳抵消轉盤角度後的局部文字角度；畫面方向保持在 (-90°,90°]。
+  // 十二點的垂直字統一為 +90°（由上往下），避免浮點誤差使名稱倒轉。
+  function wheelLabelRotation(mid,angle){
+    const position=((mid+angle)%360+360)%360;
+    let upright=position-90;
+    if(upright>90)upright-=180;
+    if(upright<=-90+1e-7)upright=90;
+    return upright-angle;
+  }
   const wheelSegmenter=typeof Intl.Segmenter==='function'?new Intl.Segmenter('zh-Hant',{granularity:'grapheme'}):null;
   function wheelGraphemes(value){return wheelSegmenter?[...wheelSegmenter.segment(String(value))].map(s=>s.segment):Array.from(String(value));}
   function wrapWheelLabel(name,width,measure){
@@ -411,12 +582,24 @@ const ToolCore = (() => {
     const shuffled=shuffle(members,rng);let offset=0;
     const teams=capacities.map((capacity,i)=>{
       let list=shuffled.slice(offset,offset+capacity);offset+=capacity;
-      const leaderId=c.leader?list[rng(list.length)].id:null;
+      const drawOrder=list.map(p=>p.id),leaderId=c.leader?list[rng(list.length)].id:null;
       if(c.order==='original')list.sort((a,b)=>a.index-b.index);
       if(c.order==='name')list.sort((a,b)=>a.name.localeCompare(b.name,'zh-Hant')||a.index-b.index);
-      return {name:s.teamnames[i]||'第 '+(i+1)+' 組',members:list,leaderId};
+      return {name:'第 '+(i+1)+' 組',members:list,leaderId,drawOrder};
     });
     return {spec:s,teams};
+  }
+  // 僅更新各組內的顯示順序與組長，不重抽成員、不改組名。
+  function updateGroupPresentation(teams,c,changed,rng=randomInt){
+    return teams.map(t=>{
+      const members=t.members.slice(),drawOrder=(t.drawOrder||t.members.map(p=>p.id)).slice();
+      let leaderId=c.leader?t.leaderId:null;
+      if(c.leader&&(changed==='leader'||!members.some(p=>p.id===leaderId)))leaderId=members[rng(members.length)].id;
+      if(c.order==='original')members.sort((a,b)=>a.index-b.index);
+      else if(c.order==='name')members.sort((a,b)=>a.name.localeCompare(b.name,'zh-Hant')||a.index-b.index);
+      else{const positions=new Map(drawOrder.map((id,i)=>[id,i]));members.sort((a,b)=>positions.get(a.id)-positions.get(b.id));}
+      return {...t,members,leaderId,drawOrder};
+    });
   }
   function timeInput(c,mode) {
     if(mode==='watch')return {duration:0,plan:[],goal:0};
@@ -458,7 +641,64 @@ const ToolCore = (() => {
       return '"'+s.replace(/"/g,'""')+'"';
     }).join(',')).join('\r\n');
   }
-  return Object.freeze({InputError,fail,integer,randomInt,shuffle,scaled,formatScaled,steppedValue,numberSpec,numberLabel,numberSortValue,numberPool,drawNumbers,names,weightedIndex,wheelDraw,wheelTarget,wrapWheelLabel,wheelLabelLayout,wheelLabelLength,wheelNumberLabel,WHEEL_LABEL_REFERENCE,WHEEL_LABEL_MAX_CHARS,groupSpec,makeGroups,timeInput,elapsed,stageAt,formatTime,csv});
+  // --02：候選規則使用縮放整數；區間包含兩端，重疊排除只扣一次。
+  function exclusionRanges(text,d) {
+    const rows=String(text||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+    if(rows.length>50)fail('排除區間最多 50 行。','r-ranges');
+    return rows.map(row=>{const m=row.match(/^([+-]?\d+(?:\.\d+)?)\s*[～~]\s*([+-]?\d+(?:\.\d+)?)$/);if(!m)fail('區間「'+row+'」格式錯誤，請每行輸入 起點～終點，例如 -5～10。','r-ranges');const a=scaled(m[1],d,'區間起點','r-ranges'),b=scaled(m[2],d,'區間終點','r-ranges');if(a>b)fail('排除區間起點不可大於終點。','r-ranges');return [a,b];});
+  }
+  function specifiedSpec(c){
+    const d=integer(c.digits,0,3,'小數位數','r-digits'),pad=integer(c.pad,0,6,'補零位數','r-pad'),count=integer(c.count,1,100,'產生數量','r-count');
+    if(c.doubleZero)fail('指定數字模式請先關閉美式輪盤；獨立 00 只適用於範圍模式。','r-source');
+    const tokens=String(c.specified||'').split(/[\s,，、;；]+/).filter(Boolean);if(!tokens.length||tokens.length>5000)fail('請輸入 1～5,000 筆指定數字。','r-specified');
+    const values=[...new Set(tokens.map(v=>scaled(v,d,'指定數字','r-specified')))].sort((a,b)=>a-b),ranges=exclusionRanges(c.ranges,d),excluded=String(c.exclude||'').split(/[\s,，、;；]+/).filter(Boolean);
+    if(excluded.length>5000)fail('排除數字最多 5,000 筆。','r-exclude');
+    const exclusions=new Set(excluded.map(v=>scaled(v,d,'排除數字','r-exclude'))),exclude=new Set();values.forEach((v,i)=>{if(exclusions.has(v)||ranges.some(([a,b])=>v>=a&&v<=b))exclude.add(i);});
+    const key=JSON.stringify(['specified',d,values,[...exclude]]);
+    return {A:values[0],B:values.at(-1),H:1,S:10**d,d,N0:values.length,rangeN0:values.length,doubleZero:false,count,pad,exclude,ignored:0,key,last:values.at(-1),values};
+  }
+  function specFromKey(raw){
+    const k=JSON.parse(raw);if(!Array.isArray(k))fail('候選池規則格式錯誤。');let c;
+    if(k[0]==='specified'){
+      if(k.length!==4||!Array.isArray(k[2])||!Array.isArray(k[3])||!k[2].length||k[2].length>5000)fail('指定候選池格式錯誤。');
+      const d=integer(k[1],0,3,'精度');if(k[2].some(n=>!Number.isSafeInteger(n)))fail('指定候選值錯誤。');
+      const values=k[2],xs=k[3];if(xs.some(i=>!Number.isInteger(i)||i<0||i>=values.length))fail('排除索引錯誤。');
+      c={source:'specified',digits:String(d),specified:values.map(n=>formatScaled(n,d)).join(','),exclude:xs.map(i=>formatScaled(values[i],d)).join(','),ranges:'',pad:'0',count:'1'};
+    }else{
+      if(![5,6,7].includes(k.length)||!Array.isArray(k[4])||k[4].length>5000)fail('候選池規則格式錯誤。');
+      const [A,B,H,d]=k;if(![A,B,H].every(Number.isSafeInteger)||A>B||H<1||!Number.isSafeInteger(B-A)||!Number.isInteger(d)||d<0||d>3)fail('候選池範圍錯誤。');
+      const dz=k[5]==='double-zero';if(k.length===6&&!dz)fail('美式輪盤候選池規則錯誤。');if(k.length===7&&!['double-zero','range-blocks'].includes(k[5]))fail('區間候選池格式錯誤。');
+      const n=Math.floor((B-A)/H)+1;if(k[4].some(i=>!Number.isInteger(i)||i<0||i>=n+(dz?1:0)))fail('排除索引錯誤。');
+      let ranges='';if(k.length===7){if(!Array.isArray(k[6])||k[6].length>50)fail('區間數量錯誤。');ranges=k[6].map(r=>{if(!Array.isArray(r)||r.length!==2||!r.every(Number.isSafeInteger))fail('區間資料錯誤。');return r.map(x=>formatScaled(x,d)).join('～');}).join('\n');}
+      c={min:formatScaled(A,d),max:formatScaled(B,d),step:formatScaled(H,d),digits:String(d),pad:'0',count:'1',doubleZero:dz,exclude:k[4].map(i=>dz&&i===n?'00':formatScaled(A+i*H,d)).join(','),ranges};
+    }
+    const s=numberSpec(c);if(s.key!==raw)fail('候選池規則不是有效的標準格式。');return s;
+  }
+  function adjustTeams(teams,memberId,target,partnerId,capacity,leader,order,rng=randomInt){
+    const out=JSON.parse(JSON.stringify(teams));if(!Number.isInteger(target)||!out[target])fail('請選擇目標組別。');
+    const from=out.findIndex(t=>t.members.some(p=>p.id===memberId));if(from<0||from===target)fail('請選擇另一組。');
+    const a=out[from],b=out[target],p=a.members.find(p=>p.id===memberId),q=partnerId?b.members.find(p=>p.id===partnerId):null;
+    if(partnerId&&!q)fail('交換對象已不存在。');if(!q&&a.members.length===1)fail('此組只剩一位成員，請改用交換，避免產生空組。');if(!q&&capacity&&b.members.length>=capacity)fail('目標組已達每組人數上限，請使用交換。');
+    a.members=a.members.filter(x=>x.id!==p.id);b.members=b.members.filter(x=>!q||x.id!==q.id);a.drawOrder=a.drawOrder.filter(id=>id!==p.id);b.drawOrder=b.drawOrder.filter(id=>!q||id!==q.id);
+    b.members.push(p);b.drawOrder.push(p.id);if(q){a.members.push(q);a.drawOrder.push(q.id);}
+    for(const t of [a,b]){if(!t.members.some(x=>x.id===t.leaderId))t.leaderId=null;if(leader&&!t.leaderId)t.leaderId=t.members[rng(t.members.length)].id;if(!leader)t.leaderId=null;}
+    return updateGroupPresentation(out,{order,leader},'order',rng);
+  }
+  function awardPlan(items,prizes,repeat,rng=randomInt){
+    if(!Array.isArray(prizes)||!prizes.length||prizes.length>20)fail('請設定 1～20 個獎項。');let total=0;const used=new Set(),steps=[];
+    for(const p of prizes){if(!String(p.name).trim()||String(p.name).length>60)fail('獎項名稱需為 1～60 個字元。');const main=integer(p.main,1,20,'正取名額'),reserve=integer(p.reserve,0,20,'候補名額');total+=main+reserve;if(total>100)fail('一次活動的正取與候補合計最多 100 位。');
+      let pool=items.filter(e=>repeat||!used.has(e.id));if(pool.length<main+reserve)fail('「'+p.name+'」需要 '+(main+reserve)+' 位不同候選，目前只有 '+pool.length+' 位；請減少名額或調整跨獎項重複設定。');
+      const drawn=wheelDraw(pool,main+reserve,true,rng);drawn.forEach((s,i)=>{s.award={prizeId:p.id,prize:p.name,kind:i<main?'main':'reserve',rank:i<main?i+1:i-main+1};steps.push(s);used.add(s.chosen.id);});
+    }return steps;
+  }
+  function declineSlot(event,slotId,now=Date.now()){
+    const out=JSON.parse(JSON.stringify(event)),s=out.slots.find(x=>x.slotId===slotId);if(!s||s.status==='declined')fail('此名額已放棄或不存在。');const vacancy=s.kind==='main'?s.rank:s.status==='promoted'?s.fillsRank:null;s.status='declined';out.log.push({at:now,text:s.prize+'｜'+s.name+' 放棄'+(vacancy?'正取 '+vacancy:'候補 '+s.rank)+'。'});
+    if(vacancy){const next=out.slots.filter(x=>x.prizeId===s.prizeId&&x.kind==='reserve'&&x.status==='active').sort((a,b)=>a.rank-b.rank)[0];if(next){next.status='promoted';next.fillsRank=vacancy;out.log.push({at:now,text:next.prize+'｜候補 '+next.rank+' '+next.name+' 遞補正取 '+vacancy+'。'});}else out.log.push({at:now,text:s.prize+'｜正取 '+vacancy+' 出缺，已無可用候補。'});}return out;
+  }
+  // 只選擇新跨越的最緊急門檻；同一階段每個提醒只觸發一次。
+  function reminderCross(rows,remaining,previous,fired){return rows.filter(r=>!fired.includes(r.id)&&r.seconds*1000<previous&&remaining<=r.seconds*1000).sort((a,b)=>a.seconds-b.seconds);}
+
+  return Object.freeze({exclusionRanges,specFromKey,adjustTeams,awardPlan,declineSlot,reminderCross,InputError,fail,integer,randomInt,shuffle,scaled,formatScaled,steppedValue,numberSpec,numberLabel,numberSortValue,numberPool,drawNumbers,names,parseWheelCatalog,weightedIndex,wheelDraw,wheelTarget,wheelLabelRotation,wrapWheelLabel,wheelLabelLayout,wheelLabelLength,wheelNumberLabel,WHEEL_LABEL_REFERENCE,WHEEL_LABEL_MAX_CHARS,groupSpec,makeGroups,updateGroupPresentation,timeInput,elapsed,stageAt,formatTime,csv});
 })();
 </script>
 <script id="app-script">
@@ -466,7 +706,7 @@ const ToolCore = (() => {
 'use strict';
 const C=ToolCore,$=id=>document.getElementById(id),$$=selector=>[...document.querySelectorAll(selector)];
 const clone=value=>JSON.parse(JSON.stringify(value)),fmt=n=>Number(n).toLocaleString('zh-TW'),percent=n=>(n*100).toFixed(2).replace(/\.?0+$/,'')+'%';
-const SVG='http://www.w3.org/2000/svg',STORE='activity-studio-offline-v1';let serial=0;
+const SVG='http://www.w3.org/2000/svg',STORE='activity-studio-offline-02-v1';let serial=0;
 const uid=()=>Date.now().toString(36)+'_'+(++serial).toString(36);
 function h(tag,props={},...children){const n=document.createElement(tag);for(const [k,v]of Object.entries(props)){if(v===null||v===undefined)continue;if(k==='class')n.className=v;else if(k==='text')n.textContent=v;else if(k.startsWith('on'))n.addEventListener(k.slice(2).toLowerCase(),v);else if(k in n&&k!=='role')n[k]=v;else n.setAttribute(k,String(v));}for(const child of children.flat()){if(child!=null)n.append(child instanceof Node?child:document.createTextNode(String(child)));}return n;}
 function icon(name){const s=document.createElementNS(SVG,'svg');s.setAttribute('class','ico');s.setAttribute('aria-hidden','true');const u=document.createElementNS(SVG,'use');u.setAttribute('href','#i-'+name);s.append(u);return s;}
@@ -488,6 +728,7 @@ function refreshSteppers() {
 function setupStaticSteppers(){
  const numericOptions=()=>{const d=Number(state.random.config.digits)||0;let step=state.random.config.step;try{if(C.scaled(step,d,'步長')<=0)throw new Error();}catch{step=C.formatScaled(1,d);}return {digits:d,step};};
  makeStepper($('r-min'),numericOptions);makeStepper($('r-max'),numericOptions);makeStepper($('r-count'),{min:'1',max:'100'});
+ makeStepper($('w-count'),{min:'1',max:'20'});
  makeStepper($('g-amount'),{min:'1',max:'500'});
  makeStepper($('t-hours'),{min:'0',max:'999'});makeStepper($('t-minutes'),{min:'0',max:'59'});makeStepper($('t-seconds'),{min:'0',max:'59'});makeStepper($('t-cycles'),{min:'1',max:'20'});
  refreshSteppers();
@@ -507,10 +748,14 @@ async function copy(text){if(!text){toast('目前沒有可複製的結果。');r
 function clearErrors(mod){$(mod+'-error').textContent='';$$('#panel-'+mod+' [aria-invalid=true]').forEach(e=>e.removeAttribute('aria-invalid'));}
 function error(mod,e,display=true){clearErrors(mod);if(display){$(mod+'-error').textContent=e.message||String(e);if(e.field&&$(e.field))$(e.field).setAttribute('aria-invalid','true');}}
 const heroRoster=['01. 練藥師 蕭炎','02. 魂師 唐三','03. 修仙者 韓立','04. 航海王 魯夫','05. 鍊金術師 愛德華·愛力克','06. 獵人 小傑·富力士','07. 萬事屋老闆 坂田銀時','08. 聖鬥士 星矢','09. 靈界偵探 浦飯幽助','10. 籃球員 櫻木花道','11. 大魔導師 何布','12. 驅魔師 亞連·沃克'];
+/* WHEEL_CATALOG_TEXT_BEGIN */
+const wheelCatalogText = "知名動漫角色(預設範本)\r\n\r\n01. 練藥師 蕭炎\r\n02. 魂師 唐三\r\n03. 修仙者 韓立\r\n04. 航海王 魯夫\r\n05. 鍊金術師 愛德華·愛力克\r\n06. 獵人 小傑·富力士\r\n07. 萬事屋老闆 坂田銀時\r\n08. 聖鬥士 星矢\r\n09. 靈界偵探 浦飯幽助\r\n10. 籃球員 櫻木花道\r\n11. 大魔導師 何布\r\n12. 驅魔師 亞連·沃克\r\n\r\n\r\n六人點名\r\n一人一份機會・抽中後移除\r\n\r\n\r\n是，還是否？\r\n兩個等權重選項・各 50%\r\n\r\n\r\n加權機率示範\r\n權重 1、1、2・機率 25%、25%、50%\r\n\r\n\r\n今日運勢\r\n\r\n01. 大吉\r\n02. 中吉\r\n03. 小吉\r\n04. 吉\r\n05. 半吉\r\n06. 末吉\r\n07. 末小吉\r\n08. 平\r\n09. 小凶\r\n10. 半凶\r\n11. 末凶\r\n12. 大凶\r\n\r\n\r\n早餐吃啥？\r\n\r\n01. 蛋餅\r\n02. 飯糰\r\n03. 燒餅油條\r\n04. 小籠包\r\n05. 蘿蔔糕\r\n06. 蔥抓餅\r\n07. 鐵板麵\r\n08. 漢堡\r\n09. 總匯三明治\r\n10. 烤吐司\r\n11. 鍋貼\r\n12. 饅頭夾蛋\r\n\r\n\r\n午餐吃啥？\r\n\r\n01. 排骨便當\r\n02. 雞腿便當\r\n03. 牛肉麵\r\n04. 滷肉飯\r\n05. 乾意麵\r\n06. 水餃\r\n07. 鍋貼\r\n08. 咖哩飯\r\n09. 炒飯\r\n10. 義大利麵\r\n11. 健康餐盒\r\n12. 潛艇堡\r\n\r\n\r\n晚餐吃啥？\r\n\r\n01. 火鍋\r\n02. 鐵板燒\r\n03. 拉麵\r\n04. 丼飯\r\n05. 牛肉湯餃\r\n06. 炒烏龍麵\r\n07. 炙燒牛排\r\n08. 酸辣粉\r\n09. 韓式拌飯\r\n10. 泰式打拋豬飯\r\n11. 粥品\r\n12. 關東煮\r\n\r\n\r\n宵夜吃啥？\r\n\r\n01. 鹹酥雞\r\n02. 滷味\r\n03. 碳烤串燒\r\n04. 雞排\r\n05. 蚵仔麵線\r\n06. 肉圓\r\n07. 臭豆腐\r\n08. 控肉飯\r\n09. 鍋燒意麵\r\n10. 麻油雞\r\n11. 藥燉排骨\r\n12. 炒泡麵\r\n\r\n\r\n手搖飲喝？\r\n\r\n01. 珍珠奶茶\r\n02. 四季春青茶\r\n03. 翡翠檸檬\r\n04. 多多綠茶\r\n05. 紅茶拿鐵\r\n06. 烏龍綠茶\r\n07. 百香雙響炮\r\n08. 冬瓜檸檬\r\n09. 芋頭鮮奶\r\n10. 焙茶拿鐵\r\n11. 楊枝甘露\r\n12. 蜂蜜綠茶\r\n\r\n\r\n下午茶\r\n\r\n01. 手搖飲料\r\n02. 雞排炸物\r\n03. 紅豆餅車輪餅\r\n04. 甜甜圈\r\n05. 蛋撻\r\n06. 豆花甜湯\r\n07. 滷味拼盤\r\n08. 手工餅乾\r\n09. 咖啡拿鐵\r\n10. 水果切盤\r\n11. 葱抓餅\r\n12. 蛋糕甜點\r\n\r\n\r\n聚餐類型\r\n\r\n01. 韓式烤肉\r\n02. 日式燒肉\r\n03. 麻辣火鍋\r\n04. 壽喜燒\r\n05. 泰式料理\r\n06. 美式餐廳\r\n07. 港式飲茶\r\n08. 義大利餐廳\r\n09. 居酒屋\r\n10. 熱炒店\r\n11. 吃到飽自助餐\r\n12. 酸菜魚\r\n\r\n\r\n休閒活動\r\n\r\n01. 看電影\r\n02. 逛百貨公司\r\n03. 爬山健行\r\n04. 逛夜市\r\n05. 咖啡廳看書\r\n06. 泡溫泉\r\n07. 逛展覽或美術館\r\n08. 唱KTV\r\n09. 打保齡球\r\n10. 密室逃脫\r\n11. 桌遊店\r\n12. 公園野餐\r\n\r\n\r\n約會行程\r\n\r\n01. 海邊看夕陽\r\n02. 夜景餐廳吃飯\r\n03. 逛水族館\r\n04. 遊樂園一日遊\r\n05. 一起做烘焙甜點\r\n06. 陶藝或金工手作\r\n07. 露天汽車電影院\r\n08. 貓咪咖啡廳\r\n09. 騎協力車兜風\r\n10. 逛家具賣場\r\n11. 露營或野餐\r\n12. 在家煮燭光晚餐\r\n\r\n\r\n居家運動\r\n\r\n01. 開合跳一分鐘\r\n02. 平板支撐一分鐘\r\n03. 仰臥起坐二十下\r\n04. 波比跳十下\r\n05. 靠牆深蹲一分鐘\r\n06. 登山者式三十秒\r\n07. 弓箭步左右各十下\r\n08. 空中腳踏車一分鐘\r\n09. 橋式臀推二十下\r\n10. 高抬腿三十秒\r\n11. 伏地挺身十五下\r\n12. 全身伸展拉筋五分鐘\r\n\r\n\r\n減肥方法\r\n\r\n01. 168間歇性斷食法\r\n02. 52輕斷食法\r\n03. 生酮飲食法\r\n04. 低碳水化合物飲食法\r\n05. 地中海飲食法\r\n06. 211餐盤飲食法\r\n07. 熱量赤字計算飲食法\r\n08. 得舒飲食法（DASH）\r\n09. 原始人飲食法（Paleo）\r\n10. 碳水循環飲食法\r\n11. 高強度間歇訓練（HIIT）\r\n12. 有氧運動搭配重量訓練\r\n\r\n\r\n國內一日遊\r\n\r\n01. 台北淡水老街\r\n02. 新北九份老街\r\n03. 宜蘭礁溪溫泉\r\n04. 桃園大溪老街\r\n05. 新竹內灣老街\r\n06. 苗栗勝興車站\r\n07. 台中審計新村\r\n08. 南投日月潭\r\n09. 彰化鹿港老街\r\n10. 台南安平古堡\r\n11. 高雄駁二特區\r\n12. 屏東墾丁大街\r\n\r\n\r\n三國最強武將前10名(無排序)\r\n下方說明：10項，最後留存為最強者\r\n\r\n關羽\r\n張飛\r\n文鴦\r\n呂布\r\n馬超\r\n黃忠\r\n典韋\r\n許褚\r\n孫策\r\n趙雲\r\n\r\n史實最強武將前10名(無排序)\r\n下方說明：10項，最後留存為最強者\r\n\r\n項羽\r\n李存孝\r\n冉閔\r\n呂布\r\n關羽\r\n張飛\r\n薛仁貴\r\n岳飛\r\n高敖曹\r\n楊再興\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n";
+/* WHEEL_CATALOG_TEXT_END */
+let wheelCatalog=C.parseWheelCatalog(wheelCatalogText);
 const defaults={
- random:{min:'1',max:'100',count:'1',unique:true,digits:'0',step:'1',exclude:'',sort:'draw',pad:'0',cross:false,doubleZero:false},
- wheel:{names:heroRoster.join('\n'),remove:true,count:'1',seconds:'4',sound:false},
- group:{names:heroRoster.join('\n'),method:'groups',amount:'4',teamnames:'',leader:false,order:'draw'}
+ random:{source:'range',specified:'',ranges:'',min:'1',max:'100',count:'1',unique:true,digits:'0',step:'1',exclude:'',sort:'draw',pad:'0',cross:false,doubleZero:false},
+ wheel:{names:(wheelCatalog.find(t=>t.isDefault)||wheelCatalog[0]).config.names,remove:true,count:'1',seconds:'4',sound:false},
+ group:{names:heroRoster.join('\n'),method:'groups',amount:'4',teamnames:'',editNames:false,leader:false,order:'draw'}
 };
 const WHEEL_RECORD_LIMIT=1000;
 const timeDefaults=()=>({hours:'0',minutes:'5',seconds:'0',goal:true,sequence:false,cycles:'2',stages:[{name:'專注',min:'25',sec:'0'},{name:'休息',min:'5',sec:'0'}]});
@@ -532,7 +777,7 @@ function persistSoon(){if(!saveOnDevice)return;clearTimeout(persistTimeout);pers
 function mark(mod){dirty[mod]=true;clearUndo();persistSoon();}
 function writeConfig(mod){$$('[data-config^="'+mod+':"]').forEach(el=>{const key=el.dataset.config.split(':')[1],v=state[mod].config[key];if(el.type==='checkbox')el.checked=!!v;else el.value=v;});}
 function setTab(mod,focus=false){state.active=mod;if(mod!=='wheel')closeWheelChoice(false);$$('[data-tab]').forEach(el=>{const active=el.dataset.tab===mod;el.setAttribute('aria-selected',String(active));el.tabIndex=active?0:-1;});$$('[data-module]').forEach(el=>el.hidden=el.dataset.module!==mod);if(focus)$('tab-'+mod).focus();if(mod==='timer')updateTimer();if(mod==='wheel')refreshWheelLayout();if(mod==='random')resizeRandomResults();persistSoon();}
-function setAdvanced(mod,on){state.advanced[mod]=on;$$('[data-mode="'+mod+'"]').forEach(el=>el.setAttribute('aria-pressed',String((el.dataset.advanced==='true')===on)));$$('[data-advanced-area="'+mod+'"]').forEach(el=>el.hidden=!on);persistSoon();}
+function setAdvanced(mod,on){state.advanced[mod]=on;$$('[data-mode="'+mod+'"]').forEach(el=>el.setAttribute('aria-pressed',String((el.dataset.advanced==='true')===on)));$$('[data-advanced-area="'+mod+'"]').forEach(el=>el.hidden=!on);if(mod==='group')renderGroupResult();persistSoon();}
 function addHistory(mod,summary,text){state[mod].history.unshift({at:Date.now(),summary,text});state[mod].history=state[mod].history.slice(0,mod==='group'?10:30);renderHistory(mod);persistSoon();}
 function historyText(mod){return state[mod].history.map(e=>new Date(e.at).toLocaleString('zh-TW')+'\n'+e.summary+'\n'+e.text).join('\n\n────────────\n\n');}
 function renderHistory(mod){const container=$(mod+'-history'),list=state[mod].history;$(mod+'-history-count').textContent=list.length+' 筆';const bar=h('div',{class:'history-toolbar'},h('button',{class:'btn compact',onclick:()=>copy(historyText(mod))},icon('copy'),'複製歷史'),h('button',{class:'btn compact',onclick:()=>{if(list.length)download(mod+'-歷史紀錄.txt',historyText(mod));else toast('目前沒有歷史紀錄。');}},icon('download'),'下載歷史'),h('button',{class:'btn compact ghost',onclick:()=>{if(wheelRun&&mod==='wheel')return toast('請先完成本次轉盤抽取。');const old=clone(state[mod].history);state[mod].history=[];renderHistory(mod);persistSoon();toast('已清空此工具的歷史紀錄。',()=>{state[mod].history=old;renderHistory(mod);persistSoon();});}},'清空歷史'));
@@ -594,9 +839,30 @@ function syncWheelEntries(){const m=state.wheel,p=C.names(m.config.names,100),qu
 function eligible(){return state.wheel.entries.filter(e=>!state.wheel.removed.includes(e.id));}
 function wheelContext(){const m=state.wheel,p=C.names(m.config.names,100),count=C.integer(m.config.count,1,20,'抽取數量','w-count');if(!p.lines.length)C.fail('請先輸入至少一個選項，或載入轉盤範本。','w-names');m.entries.forEach(e=>C.integer(e.weight,1,1000,'權重'));const items=eligible();if(!items.length)C.fail('本輪已全數抽完，請按「恢復全部候選」。');if(m.config.remove&&count>items.length)C.fail('目前剩 '+items.length+' 筆候選，請減少抽取數量。','w-count');return {m,p,count,items,total:items.reduce((n,e)=>n+e.weight,0)};}
 function renderWeights(){const items=state.wheel.entries,left=eligible(),W=left.reduce((n,e)=>n+e.weight,0),table=h('table',{class:'weight-table'},h('thead',{},h('tr',{},h('th',{},'選項'),h('th',{},'權重'),h('th',{},'下次機率')))),body=h('tbody');
- items.forEach((e,i)=>{const input=h('input',{type:'number',min:1,max:1000,value:e.weight,'aria-label':'第 '+(i+1)+' 筆「'+e.name+'」的權重',disabled:!!wheelRun});input.addEventListener('change',()=>{const old=e.weight;try{e.weight=C.integer(input.value,1,1000,'權重');wheelView=null;mark('wheel');syncWheel(false);renderWeights();}catch(err){e.weight=old;input.value=old;error('wheel',err);}});body.append(h('tr',{},h('td',{},Number(C.wheelNumberLabel(e.name,0))===i+1?e.name:(i+1)+'. '+e.name),h('td',{},input),h('td',{},state.wheel.removed.includes(e.id)?'本輪已移除':W?percent(e.weight/W):'—')));});
+ items.forEach((e,i)=>{const input=h('input',{type:'number',min:1,max:1000,value:e.weight,'aria-label':'第 '+(i+1)+' 筆「'+e.name+'」的權重',disabled:!!wheelRun});input.addEventListener('change',()=>{const old=e.weight;try{e.weight=C.integer(input.value,1,1000,'權重');wheelView=null;mark('wheel');syncWheel(false);renderWeights();}catch(err){e.weight=old;input.value=old;error('wheel',err);}});body.append(h('tr',{},h('td',{},Number(C.wheelNumberLabel(e.name,0))===i+1?e.name:(i+1)+'. '+e.name),h('td',{},input),h('td',{},X().wheel.disabled.includes(e.id)?'暫時停用':state.wheel.removed.includes(e.id)?'本輪已移除':W?percent(e.weight/W):'—')));});
  if(!items.length)body.append(h('tr',{},h('td',{colSpan:3},'輸入名單後，可在這裡編輯權重。')));table.append(body);$('weight-editor').replaceChildren(table);}
-const wheelColors=['#c9d9fc','#e0d2f7','#bfe8e5','#f4dfb9','#cfdef3','#ebd4eb','#cce7cf','#f0d0ca'];
+const wheelColors=['#7dd3fc','#fde477','#32deca','#d9a7fc','#ff9caa','#8ce5b4'];
+function wheelArtwork(svg){
+ const defs=svgEl('defs');
+ const gradient=(id,stops,attrs={})=>{const el=svgEl('linearGradient',{id,x1:'0%',y1:'0%',x2:'100%',y2:'100%',...attrs});stops.forEach(([offset,color])=>el.append(svgEl('stop',{offset,'stop-color':color})));defs.append(el);};
+ const highlights=['#c2efff','#fff5b3','#9bf5e7','#efd2ff','#ffd0d5','#c3f6d5'];
+ wheelColors.forEach((color,i)=>gradient('wheel-sector-'+i,[['0%',highlights[i]],['100%',color]]));
+ gradient('wheel-neon',[['0%','#04def5'],['35%','#1ee9f3'],['65%','#9c63ff'],['100%','#db60fa']]);
+ const glow=svgEl('filter',{id:'wheel-neon-glow',x:'-20%',y:'-20%',width:'140%',height:'140%'});glow.append(svgEl('feGaussianBlur',{stdDeviation:3}));defs.append(glow);svg.append(defs);
+}
+function wheelFrame(svg){
+ const frame=svgEl('g',{class:'wheel-frame','aria-hidden':'true','pointer-events':'none'});
+ frame.append(svgEl('circle',{cx:200,cy:200,r:190,fill:'none',stroke:'url(#wheel-neon)','stroke-width':13,filter:'url(#wheel-neon-glow)',opacity:.65}));
+ frame.append(svgEl('circle',{cx:200,cy:200,r:190,fill:'none',stroke:'url(#wheel-neon)','stroke-width':10}));
+ // 雙層青紫軌道與白色亮芯固定在外框；只有候選扇區旋轉。
+ frame.append(svgEl('circle',{cx:200,cy:200,r:194,fill:'none',stroke:'#eefeff','stroke-width':1.6,opacity:.96}));
+ frame.append(svgEl('circle',{cx:200,cy:200,r:185.5,fill:'none',stroke:'#eaffff','stroke-width':1.6}));
+ const orbit=svgEl('g',{class:'wheel-orbit'});[[200,6,2.1],[394,200,1.5],[63,337,1.7]].forEach(([cx,cy,r])=>orbit.append(svgEl('circle',{cx,cy,r,fill:'#fff'})));frame.append(orbit);
+ const confetti=svgEl('g',{class:'wheel-confetti'});
+ [[24,42,'#fa5d96',-35],[46,13,'#fbbf24',35],[372,56,'#18c8ee',25],[384,117,'#ff6189',45],[21,282,'#b25af2',35],[45,367,'#17c5e9',-20],[363,351,'#ff5e9a',40],[373,284,'#43ce85',-30]].forEach(([x,y,fill,a],i)=>{
+  confetti.append(svgEl(i%3===0?'path':'rect',i%3===0?{d:'M'+x+' '+y+' q12 -8 16 3 l-3 5 q-4 -9 -12 -2 Z',fill,transform:'rotate('+a+' '+x+' '+y+')'}:{x,y,width:5,height:8,rx:1,fill,transform:'rotate('+a+' '+x+' '+y+')'}));
+ });frame.append(confetti);svg.append(frame);
+}
 let wheelInspectId=null,wheelMeasureContext=null,wheelResizeFrame=0;
 function wheelEntryNumber(entry,fallback=0){const i=state.wheel.entries.findIndex(e=>e.id===entry.id);return (i<0?fallback:i)+1;}
 function measureWheelText(text,font){if(!wheelMeasureContext)wheelMeasureContext=document.createElement('canvas').getContext('2d');if(!wheelMeasureContext)return Array.from(text).length*font;wheelMeasureContext.font='650 '+font+'px '+getComputedStyle(document.body).fontFamily;return wheelMeasureContext.measureText(text).width;}
@@ -614,39 +880,42 @@ function refreshWheelLayout(){
  else drawWheel(wheelView?.items||eligible(),wheelView?.angle||0);
 }
 function drawWheel(items,angle=0){
+ const winnerId=wheelRun?null:wheelView?.winnerId;
  const svg=$('wheel-svg'),scale=(svg.getBoundingClientRect().width||532.5)/400,legend=$('wheel-legend');svg.replaceChildren();legend.replaceChildren();
  svg.setAttribute('aria-label',items.length?'本次顯示 '+items.length+' 筆候選的轉盤；可點選選項查看完整文字':'尚無候選選項的轉盤');
+ wheelArtwork(svg);
  const g=svgEl('g',{transform:'rotate('+angle+' 200 200)',id:'wheel-rotor'});svg.append(g);
- if(!items.length){g.append(svgEl('circle',{cx:200,cy:200,r:182,fill:'#e9e5f3',stroke:'#fff','stroke-width':5}));g.append(svgEl('text',{x:200,y:140,'text-anchor':'middle',fill:'#77668f','font-size':17},'等待你的名單'));legend.hidden=true;$('wheel-reading-note').textContent='輸入選項後，轉盤會自動安排完整名稱。';closeWheelChoice(false);return;}
+ if(!items.length){g.append(svgEl('circle',{cx:200,cy:200,r:182,fill:'#e9e5f3',stroke:'#fff','stroke-width':5}));g.append(svgEl('text',{x:200,y:140,'text-anchor':'middle',fill:'#77668f','font-size':17},'等待你的名單'));wheelFrame(svg);legend.hidden=true;$('wheel-reading-note').textContent='輸入選項後，轉盤會自動安排完整名稱。';closeWheelChoice(false);return;}
  const total=items.reduce((n,e)=>n+e.weight,0),layouts=items.map(e=>C.wheelLabelLayout(e.name,e.weight/total*360,scale,measureWheelText)),fullCount=layouts.filter(Boolean).length,full=fullCount===items.length;
  svg.dataset.labelMode=full?'full':fullCount?'mixed':'numbered';legend.hidden=full;
  const sliding=$('wheel-scroll').scrollWidth>$('wheel-scroll').clientWidth+1;
  $('wheel-reading-note').textContent='單項最多 '+C.WHEEL_LABEL_MAX_CHARS+' 字（含編號、空白）顯示全文；過長或扇區過窄時，該項改用編號，點選可看全文。'+(sliding?'可左右滑動轉盤，維持文字清晰。':'');
  let start=0;
  items.forEach((e,i)=>{
-  const span=e.weight/total*360,end=start+span,mid=start+span/2,number=C.wheelNumberLabel(e.name,wheelEntryNumber(e,i)),choice=svgEl('g',{class:'wheel-choice',role:'button',tabindex:wheelRun?-1:0,'aria-label':'編號 '+number+'：'+e.name,'aria-pressed':'false','aria-disabled':String(!!wheelRun),'data-wheel-id':e.id,'data-label-type':layouts[i]?'full':'number'});
+  const span=e.weight/total*360,end=start+span,mid=start+span/2,number=C.wheelNumberLabel(e.name,wheelEntryNumber(e,i)),isWinner=e.id===winnerId,choice=svgEl('g',{class:'wheel-choice'+(isWinner?' is-winner':''),role:'button',tabindex:wheelRun?-1:0,'aria-label':'編號 '+number+'：'+e.name+(isWinner?'；本次抽中':''),'aria-pressed':'false','aria-disabled':String(!!wheelRun),'data-wheel-id':e.id,'data-label-type':layouts[i]?'full':'number'});
   choice.append(svgEl('title',{},'編號 '+number+'：'+e.name));choice.addEventListener('click',()=>inspectWheelChoice(e,items));choice.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();inspectWheelChoice(e,items);}});
   const point=(a,r=182)=>[200+r*Math.sin(a*Math.PI/180),200-r*Math.cos(a*Math.PI/180)];
-  if(items.length===1)choice.append(svgEl('circle',{cx:200,cy:200,r:182,fill:wheelColors[i%8],stroke:'#fff','stroke-width':3}));
-  else{const a=point(start),b=point(end);choice.append(svgEl('path',{d:'M200 200 L'+a[0]+' '+a[1]+' A182 182 0 '+(span>180?1:0)+' 1 '+b[0]+' '+b[1]+' Z',fill:wheelColors[i%8],stroke:'#fff','stroke-width':2}));}
+  if(items.length===1)choice.append(svgEl('circle',{cx:200,cy:200,r:182,fill:'url(#wheel-sector-'+i%wheelColors.length+')',stroke:'#fff','stroke-width':1.2}));
+  else{const a=point(start),b=point(end);choice.append(svgEl('path',{d:'M200 200 L'+a[0]+' '+a[1]+' A182 182 0 '+(span>180?1:0)+' 1 '+b[0]+' '+b[1]+' Z',fill:'url(#wheel-sector-'+i%wheelColors.length+')',stroke:'#fff','stroke-width':1.2}));}
   if(layouts[i]){
-   const layout=layouts[i],[x,y]=point(mid,layout.radius),rotation=mid-90+(((mid+angle)%360)>180?180:0);
+   const layout=layouts[i],[x,y]=point(mid,layout.radius),rotation=C.wheelLabelRotation(mid,angle);
    const text=svgEl('text',{class:'wheel-label','data-full-name':e.name,x,y,fill:'#253857','font-size':layout.font,'font-weight':650,'text-anchor':'middle','dominant-baseline':'central',transform:'rotate('+rotation+' '+x+' '+y+')'});
    layout.lines.forEach((line,j)=>text.append(svgEl('tspan',{x,y:y+(j-(layout.lines.length-1)/2)*layout.lineHeight},line)));choice.append(text);
   }else{
    // 只替換本筆長名稱；編號也必須位於自己的扇區，避免蓋到其他完整名稱。
    const label=C.wheelLabelLayout(number,span,scale,measureWheelText);
-   if(label){const font=label.font,w=measureWheelText(number,font)+10,height=font*1.3+4,[x,y]=point(mid,label.radius),rotation=mid-90+(((mid+angle)%360)>180?180:0);
+   if(label){const font=label.font,w=measureWheelText(number,font)+10,height=font*1.3+4,[x,y]=point(mid,label.radius),rotation=C.wheelLabelRotation(mid,angle);
     choice.append(svgEl('rect',{x:x-w/2,y:y-height/2,width:w,height,rx:6,fill:'#ffffffd9',transform:'rotate('+rotation+' '+x+' '+y+')'}));
     choice.append(svgEl('text',{class:'wheel-number-label','data-wheel-number':number,x,y,fill:'#253857','font-size':font,'font-weight':650,'text-anchor':'middle','dominant-baseline':'central',transform:'rotate('+rotation+' '+x+' '+y+')'},number));
    }
-   legend.append(h('li',{},h('button',{type:'button','data-wheel-id':e.id,'aria-pressed':'false',disabled:!!wheelRun,onclick:()=>inspectWheelChoice(e,items)},h('span',{class:'wheel-item-number',style:'background:'+wheelColors[i%8]},number),h('span',{class:'wheel-item-name'},e.name))));
+   legend.append(h('li',{},h('button',{type:'button','data-wheel-id':e.id,'aria-pressed':'false',disabled:!!wheelRun,onclick:()=>inspectWheelChoice(e,items)},h('span',{class:'wheel-item-number',style:'background:'+wheelColors[i%wheelColors.length]},number),h('span',{class:'wheel-item-name'},e.name))));
   }
   g.append(choice);start=end;
  });
- g.append(svgEl('circle',{cx:200,cy:200,r:184,fill:'none',stroke:'#fff','stroke-width':5,'pointer-events':'none'}));
+ g.append(svgEl('circle',{cx:200,cy:200,r:182,fill:'none',stroke:'#ffffffd9','stroke-width':1.2,'pointer-events':'none'}));wheelFrame(svg);
  const inspected=items.find(e=>e.id===wheelInspectId);if(wheelRun||!inspected)closeWheelChoice(false);else renderWheelInspection(inspected,items);
 }
+function syncWheelCenter(){const button=$('wheel-center-start');button.disabled=$('wheel-start').disabled;button.dataset.tooltip=wheelRun?'轉盤正在轉動，請稍候。':button.disabled?'目前無法開始，請檢查名單或左側提示。':'點擊這裡，開始轉動幸運轉盤！';}
 function syncWheel(show=dirty.wheel){clearErrors('wheel');const m=state.wheel,left=eligible();$('w-stat-total').textContent=m.entries.length;$('w-stat-left').textContent=left.length;$('w-stat-drawn').textContent=m.removed.length;$('wheel-roster-count').textContent=m.entries.length+' 筆';
  $('wheel-restore').disabled=!!wheelRun||!m.removed.length;
  try{const x=wheelContext();$('wheel-roster-note').textContent=x.p.duplicates?'含 '+x.p.duplicates+' 筆同名，將視為不同候選':'同名不合併，空白行自動略過';$('wheel-rules').textContent='下次從 '+x.items.length+' 筆候選抽 '+x.count+' 個；'+(m.config.remove?'抽中後移除整筆候選。':'保留候選，可能重複抽中。')+' 總權重 '+x.total+'。'+(m.entries.some(e=>e.weight!==1)?'已啟用自訂權重。':'各筆等權重。');
@@ -655,15 +924,15 @@ function syncWheel(show=dirty.wheel){clearErrors('wheel');const m=state.wheel,le
  '重複姓名仍是不同筆候選。抽中後移除代表移除整筆 ID，不是減少一份權重。多次無放回抽取是逐步條件機率，初始機率不等於整批中獎機率。結果先確定，再播放對應動畫；跳過動畫不會改變結果。');
  if(m.records.length>=WHEEL_RECORD_LIMIT)C.fail('本輪已保留 1,000 次完整紀錄。請先下載結果或備份，再清除本輪紀錄後繼續。');$('wheel-start').disabled=!!wheelRun;$('wheel-disabled').textContent=wheelRun?'本次抽取中，名單與規則已鎖定。':'';
  }catch(e){$('wheel-start').disabled=true;$('wheel-disabled').textContent=e.message;error('wheel',e,show);$('wheel-rules').textContent='每行一個選項。可先載入六人點名範本，再開始轉動。';formula('wheel-formula',['有有效候選時，會顯示數值代入。'],'Pᵢ = 權重 wi / 總權重 W\n扇區角度 θᵢ = 360° × Pᵢ','權重須為 1～1,000 的整數。候選全數抽完後，可恢復原始候選再開新一輪。');}
- if(!wheelRun)drawWheel(wheelView?.items||left,wheelView?.angle||0);
- if(!wheelRun)$$('#panel-wheel .settings input,#panel-wheel .settings textarea,#panel-wheel .settings select').forEach(el=>el.disabled=false);
+ syncWheelCenter();syncWheelCatalogControls();if(!wheelRun)drawWheel(wheelView?.items||left,wheelView?.angle||0);
+ if(!wheelRun)$$('#panel-wheel .settings input,#panel-wheel .settings textarea,#panel-wheel .settings select').forEach(el=>el.disabled=false);refreshSteppers();
 }
-function lockWheel(lock){$$('#panel-wheel .settings input,#panel-wheel .settings textarea,#panel-wheel .settings select,#panel-wheel [data-template],#panel-wheel [data-clear],#panel-wheel [data-reset]').forEach(el=>el.disabled=lock);$('wheel-start').disabled=lock;$('wheel-skip').hidden=!lock;renderWeights();syncWheelRecordButtons();}
+function lockWheel(lock){$$('#panel-wheel .settings input,#panel-wheel .settings textarea,#panel-wheel .settings select,#panel-wheel [data-template],#panel-wheel [data-clear],#panel-wheel [data-reset]').forEach(el=>el.disabled=lock);$('wheel-start').disabled=lock;syncWheelCenter();syncWheelCatalogControls();$('wheel-skip').hidden=!lock;$$('#prize-editor button,#prize-add,#candidate-manager input,#award-results-wrap button').forEach(el=>el.disabled=lock);renderAwardEvents();renderWeights();syncWheelRecordButtons();refreshSteppers();}
 async function startWheel(){if(wheelRun)return;try{if(state.wheel.records.length>=WHEEL_RECORD_LIMIT)C.fail('本輪已保留 1,000 次紀錄，請下載並清除本輪紀錄後繼續。');const x=wheelContext();if(state.wheel.config.sound)await unlockAudio();if(wheelRun)return;const steps=C.wheelDraw(x.items,x.count,state.wheel.config.remove);clearUndo();dirty.wheel=true;wheelRun={id:uid(),steps,index:0,results:[],remove:state.wheel.config.remove,seconds:Number(state.wheel.config.seconds),skip:false,finished:false};lockWheel(true);syncWheel();runWheelStep();}catch(e){error('wheel',e);}}
 function runWheelStep(){const run=wheelRun;if(!run||run.finished)return;const step=run.steps[run.index];if(!step){finishWheel();return;}drawWheel(step.items,wheelAngle);$('wheel-winner').replaceChildren(h('small',{},'正在抽取第 '+(run.index+1)+' / '+run.steps.length+' 個…'));const from=wheelAngle,target=C.wheelTarget(from,step.mid),duration=run.skip||matchMedia('(prefers-reduced-motion: reduce)').matches||step.items.length===1?0:run.seconds*1000;let start=null;
- const frame=now=>{if(wheelRun!==run||run.finished)return;if(start===null)start=now;const t=duration?Math.min(1,(now-start)/duration):1,ease=1-(1-t)**4,angle=from+(target-from)*ease;const rotor=$('wheel-rotor');if(rotor)rotor.setAttribute('transform','rotate('+angle+' 200 200)');if(t<1&&!run.skip){animationFrame=requestAnimationFrame(frame);return;}wheelAngle=target%360;wheelView={items:clone(step.items),angle:wheelAngle};run.results.push({name:step.chosen.name,id:step.chosen.id,weight:step.chosen.weight,total:step.total,probability:step.probability});run.index++;if(state.wheel.config.sound&&!run.skip)tone();if(run.index<run.steps.length)runWheelStep();else finishWheel();};
+ const frame=now=>{if(wheelRun!==run||run.finished)return;if(start===null)start=now;const t=duration?Math.min(1,(now-start)/duration):1,ease=1-(1-t)**4,angle=from+(target-from)*ease;const rotor=$('wheel-rotor');if(rotor)rotor.setAttribute('transform','rotate('+angle+' 200 200)');if(t<1&&!run.skip){animationFrame=requestAnimationFrame(frame);return;}wheelAngle=target%360;wheelView={items:clone(step.items),angle:wheelAngle,winnerId:step.chosen.id};run.results.push({name:step.chosen.name,id:step.chosen.id,weight:step.chosen.weight,total:step.total,probability:step.probability,...(step.award||{})});run.index++;if(state.wheel.config.sound&&!run.skip)tone();if(run.index<run.steps.length)runWheelStep();else finishWheel();};
  animationFrame=requestAnimationFrame(frame);}
-function finishWheel(){const run=wheelRun;if(!run||run.finished)return;run.finished=true;cancelAnimationFrame(animationFrame);const m=state.wheel;const summary='候選 '+run.steps[0].items.length+' 筆；'+(run.remove?'抽中後移除整筆候選':'保留候選，可重複')+'；抽 '+run.results.length+' 個。權重快照：'+run.steps[0].items.map(e=>e.name+'='+e.weight).join('、');
+function finishWheel(){const run=wheelRun;if(!run||run.finished)return;run.finished=true;cancelAnimationFrame(animationFrame);const m=state.wheel;const summary='候選 '+run.steps[0].items.length+' 筆；'+(run.remove?'抽中後移除整筆候選':run.award?'活動完成後保留候選，下次可再抽':'保留候選，可重複')+'；抽 '+run.results.length+' 個。權重快照：'+run.steps[0].items.map(e=>e.name+'='+e.weight).join('、');
  const record=appendWheelRecord({at:Date.now(),summary,results:run.results});if(run.remove)m.removed=[...new Set([...m.removed,...run.results.map(r=>r.id)])];wheelRun=null;lockWheel(false);renderWheelResult();syncWheel();renderWeights();addHistory('wheel',summary,'第 '+record.number+' 次\n'+wheelResultText(record));persistSoon();announce('第 '+record.number+' 次轉盤結果：'+run.results.map(r=>r.name).join('、'));}
 function appendWheelRecord(result){const m=state.wheel;if(m.records.length>=WHEEL_RECORD_LIMIT)C.fail('本輪紀錄已達 1,000 次，請先下載並清除。');const record={number:m.records.length+1,...clone(result)};m.records.unshift(record);m.result=clone(result);return record;}
 function syncWheelRecordButtons(){const m=state.wheel;$('wheel-clear-round').disabled=!!wheelRun||!m.records.length;$('wheel-clear-all').disabled=!!wheelRun||(!m.records.length&&!m.history.length);}
@@ -679,21 +948,43 @@ function renderWheelResult(){
 }
 function wheelResultText(r){return r.results.map((e,i)=>(i+1)+'. '+e.name+'｜此步權重 '+e.weight+'/'+e.total+'，機率 '+percent(e.probability)).join('\n');}
 function wheelText(){return state.wheel.records.map(r=>'第 '+r.number+' 次｜'+new Date(r.at).toLocaleString('zh-TW')+'\n'+wheelResultText(r)).join('\n\n');}
-function groupSummary(s,c){return s.N+' 人，'+(c.method==='capacity'?'每組最多 '+s.amount+' 人，':'')+'分成 '+s.k+' 組；'+s.r+' 組 '+(s.q+1)+' 人、'+(s.k-s.r)+' 組 '+s.q+' 人。'+(c.leader?'各組隨機選組長。':'')+'組內'+({draw:'隨機順序',original:'依原名單排序',name:'依姓名排序'}[c.order])+'；自訂組名 '+s.teamnames.join('、');}
+function groupSummary(s,c){return s.N+' 人，'+(c.method==='capacity'?'每組最多 '+s.amount+' 人，':'')+'分成 '+s.k+' 組；'+s.r+' 組 '+(s.q+1)+' 人、'+(s.k-s.r)+' 組 '+s.q+' 人。'+(c.leader?'各組隨機選組長。':'')+'組內'+({draw:'隨機分配順序',original:'依原名單排序',name:'依姓名排序'}[c.order])+'。';}
+function updateGroupResultOptions(key){const r=state.group.result;if(!r)return;try{
+ const c=state.group.config,teams=C.updateGroupPresentation(r.teams,c,key),N=teams.reduce((n,t)=>n+t.members.length,0),k=teams.length;
+ r.teams=teams;r.summary=groupSummary({N,k,q:Math.floor(N/k),r:N%k},{...c,method:'groups'});renderGroupResult();persistSoon();
+ announce(key==='leader'?(c.leader?'已為每組選出一位組長。':'已取消各組組長標記。'):'已更新組內顯示順序，分組成員不變。');
+ }catch(e){error('group',e);}}
 function syncGroup(show=dirty.group){clearErrors('group');const c=state.group.config;$('g-amount-label').textContent=c.method==='capacity'?'每組最多幾人？':'要分成幾組？';
  $('g-amount').parentElement.querySelectorAll('.step-button').forEach(button=>{const label=(Number(button.dataset.direction)>0?'增加':'減少')+$('g-amount-label').textContent;button.setAttribute('aria-label',label);button.title=label;});refreshSteppers();
  let parsed;try{parsed=C.names(c.names,500);$('group-roster-count').textContent=parsed.lines.length+' 人';$('g-stat-people').textContent=parsed.lines.length+' 人';$('group-roster-note').textContent=parsed.duplicates?'含 '+parsed.duplicates+' 筆同名，以不同序號保留':'空白行自動略過，每筆都會保留';const s=C.groupSpec(c);
  $('g-stat-teams').textContent=s.k+' 組';$('g-stat-sizes').textContent=s.r?s.q+'～'+(s.q+1)+' 人':s.q+' 人';
- $('group-rules').replaceChildren(h('strong',{},'分配預覽：'),document.createTextNode(s.N+' 人 → '+s.k+' 組。'+(s.r?s.r+' 組 '+(s.q+1)+' 人、'+(s.k-s.r)+' 組 '+s.q+' 人。':'每組 '+s.q+' 人。')+(s.q===1?'此設定會出現單人組。':'')+(c.leader?'已啟用隨機組長。':'')+(c.teamnames.trim()?'使用自訂組名。':'')+(c.order!=='draw'?'組內'+(c.order==='name'?'依姓名':'依原名單')+'排序。':'')));
+ $('group-rules').replaceChildren(h('strong',{},'分配預覽：'),document.createTextNode(s.N+' 人 → '+s.k+' 組。'+(s.r?s.r+' 組 '+(s.q+1)+' 人、'+(s.k-s.r)+' 組 '+s.q+' 人。':'每組 '+s.q+' 人。')+(s.q===1?'此設定會出現單人組。':'')+(c.leader?'已啟用隨機組長。':'')+(c.order!=='draw'?'組內'+(c.order==='name'?'依姓名':'依原名單')+'排序。':'')));
  formula('group-formula',['N 為總人數，k 為組數，q 為基本人數，r 為餘數。'],(c.method==='capacity'?'k = ceil(N/c) = ceil('+s.N+'/'+s.amount+') = '+s.k+'\n':'')+'q = floor(N/k) = floor('+s.N+'/'+s.k+') = '+s.q+'\nr = N mod k = '+s.N+' mod '+s.k+' = '+s.r+'\n'+s.r+' 組 × '+(s.q+1)+' 人 + '+(s.k-s.r)+' 組 × '+s.q+' 人 = '+s.N+' 人'+(c.leader?'\n組長機率 = 1/該組人數':''),
  '本工具平均分配的是人數，不保證程度或能力平均。每組最多人數會先算組數再平均分配，不會先塞滿再留下餘數。同名者依獨立序號保留；每個人只出現一次。多出的名額隨機分配到不同組。');
  if(!crypto?.getRandomValues)C.fail('此瀏覽器未提供安全亂數。');$('group-generate').disabled=false;$('group-disabled').textContent='';
  }catch(e){$('group-generate').disabled=true;$('group-disabled').textContent=e.message;$('g-stat-teams').textContent='—';$('g-stat-sizes').textContent='—';error('group',e,show);$('group-rules').textContent='輸入名單及分組方式，這裡會先預覽每組人數。';formula('group-formula',['請完成有效名單後查看數值代入。'],'q = floor(N/k)\nr = N mod k\nr 組 q+1 人，其餘 k−r 組 q 人','組數不能超過人數；不會建立空組。同名者不會自動合併。');}}
 function generateGroups(){try{const c=state.group.config,res=C.makeGroups(c);state.group.result={at:Date.now(),summary:groupSummary(res.spec,c),teams:res.teams};renderGroupResult();addHistory('group',state.group.result.summary,groupText());mark('group');announce('已將 '+res.spec.N+' 人分成 '+res.spec.k+' 組。');}catch(e){error('group',e);}}
-function groupText(){const r=state.group.result;return r?r.teams.map(t=>t.name+'（'+t.members.length+' 人）\n'+t.members.map(p=>'['+(p.index+1)+'] '+p.name+(p.id===t.leaderId?'（組長）':'')).join('\n')).join('\n\n'):'';}
-function renderGroupResult(){const r=state.group.result;$('group-output-actions').hidden=!r;if(!r){const count=state.group.config.names.split(/\r?\n/).filter(x=>x.trim()).length;empty('group-result','users','準備好，組成新隊伍',count?'已載入 '+count+' 位成員，按「開始分組」建立隊伍。':'貼上名單，或載入分組範本。');return;}
- const grid=h('div',{class:'group-grid'});r.teams.forEach(t=>{const ol=h('ol');t.members.forEach(p=>ol.append(h('li',{},Number(C.wheelNumberLabel(p.name,0))===p.index+1?null:h('span',{class:'member-number'},String(p.index+1).padStart(2,'0')),h('span',{},p.name),p.id===t.leaderId?h('span',{class:'leader'},'組長'):null)));grid.append(h('article',{class:'team'},h('div',{class:'team-head'},h('h3',{},t.name),h('span',{class:'tag'},t.members.length+' 人')),ol,h('button',{class:'btn ghost',onclick:()=>sendToWheel(t.members.map(p=>p.name),'「'+t.name+'」成員')},'將這組成員送到轉盤')));});
- $('group-result').replaceChildren(grid,h('p',{class:'result-meta'},new Date(r.at).toLocaleTimeString('zh-TW')+' 分組・'+r.summary));}
+function groupCustomName(team,index){return team.name==='第 '+(index+1)+' 組'?'':team.name.trim();}
+function groupTeamTitle(team,index){const base='第 '+(index+1)+' 組',name=groupCustomName(team,index);return base+(name?'・'+name:'');}
+function syncGroupNameActions(){const r=state.group.result,button=$('group-clear-teamnames');button.hidden=!(state.advanced.group&&state.group.config.editNames);button.disabled=!r||!r.teams.some((t,i)=>groupCustomName(t,i));}
+function clearGroupTeamNames(){const r=state.group.result;if(!r||!r.teams.some((t,i)=>groupCustomName(t,i)))return;
+ const oldNames=r.teams.map(t=>t.name);r.teams.forEach((t,i)=>{t.name='第 '+(i+1)+' 組';});renderGroupResult();mark('group');
+ toast('已清空自訂組別名稱，組別編號、成員與組長均保留。',()=>{if(state.group.result!==r)return;r.teams.forEach((t,i)=>{t.name=oldNames[i];});renderGroupResult();mark('group');});
+}
+function groupText(){const r=state.group.result;return r?r.teams.map((t,i)=>groupTeamTitle(t,i)+'（'+t.members.length+' 人）\n'+t.members.map(p=>'['+(p.index+1)+'] '+p.name+(p.id===t.leaderId?'（組長）':'')).join('\n')).join('\n\n'):'';}
+function renderGroupResult(){const r=state.group.result;$('group-output-actions').hidden=!r;syncGroupNameActions();if(!r){const count=state.group.config.names.split(/\r?\n/).filter(x=>x.trim()).length;empty('group-result','users','準備好，組成新隊伍',count?'已載入 '+count+' 位成員，按「開始分組」建立隊伍。':'貼上名單，或載入分組範本。');return;}
+ const editing=state.advanced.group&&state.group.config.editNames,grid=h('div',{class:'group-grid'});r.teams.forEach((t,i)=>{
+  const base='第 '+(i+1)+' 組',tipId='group-name-tip-'+i,input=h('input',{class:'team-name-input',type:'text',value:groupCustomName(t,i),maxLength:200,placeholder:'自行更改組別名稱','aria-label':base+'的組別名稱','aria-describedby':tipId,autocomplete:'off'});
+  input.addEventListener('input',()=>{t.name=input.value.trim()||base;syncGroupNameActions();mark('group');});
+  input.addEventListener('blur',()=>{input.value=groupCustomName(t,i);});
+  input.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing){event.preventDefault();input.blur();announce(base+'組名已更新。');}});
+  const field=h('div',{class:'team-name-field',hidden:!editing},input,h('span',{id:tipId,class:'team-name-tooltip',role:'tooltip'},'輸入自訂組名；前方「'+base+'」會保留，成員不變。'));
+  const ol=h('ol');t.members.forEach(p=>ol.append(h('li',{},Number(C.wheelNumberLabel(p.name,0))===p.index+1?null:h('span',{class:'member-number'},String(p.index+1).padStart(2,'0')),h('span',{},p.name),p.id===t.leaderId?h('span',{class:'leader'},'組長'):null)));
+  grid.append(h('article',{class:'team'},h('div',{class:'team-head'},h('div',{class:'team-title'},h('h3',{},base),field,!editing&&groupCustomName(t,i)?h('span',{class:'team-custom-name'},groupCustomName(t,i)):null),h('span',{class:'tag'},t.members.length+' 人')),ol,h('button',{class:'btn ghost',onclick:()=>sendToWheel(t.members.map(p=>p.name),'「'+groupTeamTitle(t,i)+'」成員')},'將這組成員送到轉盤')));
+ });
+ // 原生 replaceChildren 會把 null 轉成可見文字，省略的說明區不傳入任何節點。
+ const children=[grid];if(editing)children.push(h('p',{class:'group-name-hint'},'可在各組標題列輸入自訂組名；前方組別編號會保留，修改不會重新分組。'));
+ children.push(h('p',{class:'result-meta'},new Date(r.at).toLocaleTimeString('zh-TW')+' 分組・'+r.summary));$('group-result').replaceChildren(...children);}
 async function sendToWheel(names,label){if(wheelRun){toast('請先完成目前的轉盤抽取。');return;}if(names.length>100){toast('轉盤最多 100 筆，請改傳送單組成員或減少組數。');return;}if(!await ask('將'+label+'共 '+names.length+' 筆複製到轉盤，取代轉盤目前名單及本輪候選。轉盤歷史紀錄會保留。','複製到轉盤'))return;state.wheel.config.names=names.join('\n');state.wheel.config.count='1';state.wheel.entries=[];state.wheel.removed=[];state.wheel.result=null;state.wheel.records=[];wheelView=null;syncWheelEntries();writeConfig('wheel');renderWheelResult();renderWeights();syncWheel();setTab('wheel');mark('wheel');toast('已複製到轉盤，尚未開始抽取。');}
 const clockNames={down:'倒數計時',up:'正向計時',watch:'碼表'};
 function currentTask(){return state.timer.tasks[state.timer.mode];}
@@ -791,8 +1082,8 @@ function validateSnapshot(input){
  const bool=v=>{if(typeof v!=='boolean')throw new Error('開關欄位格式不正確。');return v;};
  const list=(v,max)=>{if(!Array.isArray(v)||v.length>max)throw new Error('清單格式或數量不正確。');return v;};
  const one=(v,values)=>{if(!values.includes(v))throw new Error('備份包含不支援的選項。');return v;};
- const cfg=(mod,raw)=>{if(!raw||typeof raw!=='object')throw new Error('缺少工具設定。');const out={};for(const [key,value]of Object.entries(defaults[mod]))out[key]=mod==='random'&&key==='doubleZero'&&raw[key]===undefined?false:typeof value==='boolean'?bool(raw[key]):text(raw[key],key==='names'?105000:key==='exclude'?40000:key==='teamnames'?21000:24);
-  if(mod==='random'){one(out.sort,['draw','asc','desc']);one(out.pad,['0','2','3','4','6']);if(out.doubleZero||(out.min.trim()&&out.max.trim()&&out.count.trim()))C.numberSpec(out);else{const precision=C.integer(out.digits,0,3,'精度');if(out.min.trim())C.scaled(out.min,precision,'最小值');if(out.max.trim())C.scaled(out.max,precision,'最大值');if(out.count.trim())C.integer(out.count,1,100,'數量');if(C.scaled(out.step,precision,'步長')<=0)throw new Error('步長必須為正數。');out.exclude.trim().split(/[\s,，、;；]+/).filter(Boolean).forEach(v=>C.scaled(v,precision,'排除項目'));}}
+ const cfg=(mod,raw)=>{if(!raw||typeof raw!=='object')throw new Error('缺少工具設定。');const out={};for(const [key,value]of Object.entries(defaults[mod]))out[key]=raw[key]===undefined?value:typeof value==='boolean'?bool(raw[key]):text(raw[key],key==='names'?105000:key==='exclude'?40000:key==='specified'?100000:key==='ranges'?5000:key==='teamnames'?21000:24);
+  if(mod==='random'){one(out.source,['range','specified']);one(out.sort,['draw','asc','desc']);one(out.pad,['0','2','3','4','6']);if(out.source==='specified'||out.doubleZero||(out.min.trim()&&out.max.trim()&&out.count.trim()))C.numberSpec(out);else{const precision=C.integer(out.digits,0,3,'精度');if(out.min.trim())C.scaled(out.min,precision,'最小值');if(out.max.trim())C.scaled(out.max,precision,'最大值');if(out.count.trim())C.integer(out.count,1,100,'數量');if(C.scaled(out.step,precision,'步長')<=0)throw new Error('步長必須為正數。');out.exclude.trim().split(/[\s,，、;；]+/).filter(Boolean).forEach(v=>C.scaled(v,precision,'排除項目'));}}
   if(mod==='wheel'){C.names(out.names,100);C.integer(out.count,1,20,'抽取數量');one(out.seconds,['2','4','6']);}
   if(mod==='group'){C.names(out.names,500);C.names(out.teamnames,500);one(out.method,['groups','capacity']);one(out.order,['draw','original','name']);C.integer(out.amount,1,500,'分組數量');if(out.names.trim())C.groupSpec(out);}
   return out;};
@@ -803,21 +1094,21 @@ function validateSnapshot(input){
  Object.keys(state.advanced).forEach(k=>out.advanced[k]=bool(d.advanced?.[k]));
  const pool=d.random.pool;if(!pool)throw new Error('缺少抽號候選池。');let poolLimit=1000000,poolExclude=new Set();
  // 候選池有自己的規則快照；不能用「已編輯但尚未重啟」的新範圍去否定舊索引。
- if(pool.key!==null){text(pool.key,100000);const key=JSON.parse(pool.key);if(!Array.isArray(key)||![5,6].includes(key.length))throw new Error('候選池規則格式錯誤。');const A=int(key[0],-Number.MAX_SAFE_INTEGER,Number.MAX_SAFE_INTEGER),B=int(key[1],A,Number.MAX_SAFE_INTEGER),H=int(key[2],1,Number.MAX_SAFE_INTEGER);int(key[3],0,3);const special=key.length===6;if(special&&(key[5]!=='double-zero'||A!==0||B!==36||H!==1||key[3]!==0))throw new Error('美式輪盤候選池規則錯誤。');if(!Number.isSafeInteger(B-A))throw new Error('候選池範圍過大。');poolLimit=Math.floor((B-A)/H)+1+(special?1:0);if(poolLimit>1000000)throw new Error('候選池數量超過限制。');const exclusions=list(key[4],5000).map(v=>int(v,0,poolLimit-1));poolExclude=new Set(exclusions);const canonical=[A,B,H,key[3],exclusions.slice().sort((a,b)=>a-b)];if(special)canonical.push('double-zero');if(poolExclude.size!==exclusions.length||JSON.stringify(canonical)!==pool.key)throw new Error('候選池排除規則不正確。');}
+ if(pool.key!==null){text(pool.key,200000);const spec=C.specFromKey(pool.key);poolLimit=spec.N0;poolExclude=spec.exclude;}
  const used=list(pool.used,1000000).map(n=>int(n,0,poolLimit-1));if(new Set(used).size!==used.length||used.some(n=>poolExclude.has(n))||(pool.key===null&&used.length))throw new Error('候選池索引與規則矛盾。');
  out.random.pool={key:pool.key,used};out.random.history=history(d.random.history,30);
  out.random.result=d.random.result?{...head(d.random.result),values:list(d.random.result.values,1000).map(v=>text(v,40))}:null;if(out.random.result&&!out.random.result.values.length)throw new Error('亂數結果不可為空。');
  const entries=list(d.wheel.entries,100).map(e=>({id:id(e.id),name:text(e.name,200),weight:int(e.weight,1,1000)})),ids=new Set(entries.map(e=>e.id));
  if(ids.size!==entries.length||entries.map(e=>e.name).join('\n')!==C.names(out.wheel.config.names,100).lines.join('\n'))throw new Error('轉盤名單與識別碼不一致。');
  out.wheel.entries=entries;out.wheel.removed=list(d.wheel.removed,100).map(id);if(new Set(out.wheel.removed).size!==out.wheel.removed.length||out.wheel.removed.some(x=>!ids.has(x)))throw new Error('轉盤候選池不正確。');
- const readWheelResult=raw=>{const result={...head(raw),results:list(raw.results,20).map(e=>{const weight=int(e.weight,1,1000),total=int(e.total,weight,100000);if(Math.abs(num(e.probability,0,1)-weight/total)>1e-10)throw new Error('轉盤結果機率不一致。');return {id:id(e.id),name:text(e.name,200),weight,total,probability:weight/total};})};if(!result.results.length)throw new Error('轉盤結果不可為空。');return result;};
+ const readWheelResult=raw=>{const result={...head(raw),results:list(raw.results,100).map(e=>{const weight=int(e.weight,1,1000),total=int(e.total,weight,100000);if(Math.abs(num(e.probability,0,1)-weight/total)>1e-10)throw new Error('轉盤結果機率不一致。');return {id:id(e.id),name:text(e.name,200),weight,total,probability:weight/total};})};if(!result.results.length)throw new Error('轉盤結果不可為空。');return result;};
  out.wheel.history=history(d.wheel.history,30);out.wheel.result=d.wheel.result?readWheelResult(d.wheel.result):null;
  // 舊版只儲存最新一次結果；還原時將該筆轉成第 1 次，保留原本歷史。
  out.wheel.records=d.wheel.records===undefined?(out.wheel.result?[{number:1,...clone(out.wheel.result)}]:[]):list(d.wheel.records,WHEEL_RECORD_LIMIT).map(raw=>({number:int(raw.number,1,WHEEL_RECORD_LIMIT),...readWheelResult(raw)}));
  if(out.wheel.records.some((r,i)=>r.number!==out.wheel.records.length-i))throw new Error('轉盤抽取次數必須連續，並依最新到最舊排列。');
  if(out.wheel.records.length){const {number,...latest}=out.wheel.records[0];if(JSON.stringify(latest)!==JSON.stringify(out.wheel.result))throw new Error('轉盤最新結果與本輪抽取紀錄不一致。');}
  else if(out.wheel.result)throw new Error('轉盤本輪列表缺少最新結果。');
- out.group.history=history(d.group.history,10);out.group.result=null;if(d.group.result){const r=d.group.result,memberIds=new Set(),indices=new Set();const teams=list(r.teams,500).map(t=>{const members=list(t.members,500).map(p=>{const i=int(p.index,0,499),pid=id(p.id);if(memberIds.has(pid)||indices.has(i))throw new Error('分組結果含重複成員。');memberIds.add(pid);indices.add(i);return {id:pid,name:text(p.name,200),index:i};});if(!members.length)throw new Error('分組結果不可包含空組。');const leaderId=t.leaderId===null?null:id(t.leaderId);if(leaderId&&!members.some(p=>p.id===leaderId))throw new Error('組長不屬於該組。');return {name:text(t.name,200),members,leaderId};});if(!teams.length||memberIds.size>500)throw new Error('分組結果數量不正確。');out.group.result={...head(r),teams};}
+ out.group.history=history(d.group.history,10);out.group.result=null;if(d.group.result){const r=d.group.result,memberIds=new Set(),indices=new Set();const teams=list(r.teams,500).map(t=>{const members=list(t.members,500).map(p=>{const i=int(p.index,0,499),pid=id(p.id);if(memberIds.has(pid)||indices.has(i))throw new Error('分組結果含重複成員。');memberIds.add(pid);indices.add(i);return {id:pid,name:text(p.name,200),index:i};});if(!members.length)throw new Error('分組結果不可包含空組。');const leaderId=t.leaderId===null?null:id(t.leaderId);if(leaderId&&!members.some(p=>p.id===leaderId))throw new Error('組長不屬於該組。');const drawOrder=t.drawOrder===undefined?members.map(p=>p.id):list(t.drawOrder,500).map(id);if(drawOrder.length!==members.length||new Set(drawOrder).size!==members.length||drawOrder.some(pid=>!members.some(p=>p.id===pid)))throw new Error("分組原始順序與成員不一致。");return {name:text(t.name,200),members,leaderId,drawOrder};});if(!teams.length||memberIds.size>500)throw new Error('分組結果數量不正確。');out.group.result={...head(r),teams};}
  for(const mode of ['down','up','watch']){
   const raw=d.timer.configs[mode];if(!raw)throw new Error('缺少計時設定。');const c={hours:text(raw.hours,3),minutes:text(raw.minutes,2),seconds:text(raw.seconds,2),goal:bool(raw.goal),sequence:bool(raw.sequence),cycles:text(raw.cycles,2),stages:list(raw.stages,20).map(s=>({name:text(s.name,50),min:text(s.min,4),sec:text(s.sec,2)}))};C.timeInput(c,mode);C.integer(c.hours,0,999,'小時');C.integer(c.minutes,0,59,'分鐘');C.integer(c.seconds,0,59,'秒');out.timer.configs[mode]=c;
   const t=d.timer.tasks[mode],status=one(t.status,['idle','paused','done']);const plan=list(t.plan,400).map(s=>({name:text(s.name,50),ms:int(s.ms,1,3599999000),cycle:int(s.cycle,1,20)}));const duration=int(t.duration,0,3599999000),base=num(t.base,0,315360000000),goal=int(t.goal,0,3599999000),cycles=int(t.cycles,1,20),laps=list(t.laps,500).map(v=>num(v,0,base));
@@ -844,21 +1135,17 @@ const templates={
   {name:'美式輪盤：0～36＋00',desc:'0 與 00 是不同候選；共 38 個，選 1 個',config:{min:'0',max:'36',doubleZero:true}},
   {name:'小數練習',desc:'0～1，每隔 0.1，抽 5 個不重複數字',config:{min:'0',max:'1',digits:'1',step:'0.1',count:'5'}}
  ],
- wheel:[
-  {name:'人物預設名單',desc:'12 位編號角色・一開始即載入，可隨時恢復',config:{names:heroRoster.join('\n')}},
-  {name:'六人點名',desc:'一人一份機會・抽中後移除',config:{names:sampleNames.join('\n')}},
-  {name:'午餐吃什麼',desc:'六種餐點・可重複抽取',config:{names:['拉麵','水餃','咖哩飯','義大利麵','便當','蔬食'].join('\n'),remove:false}},
-  {name:'是，還是否？',desc:'兩個等權重選項・各 50%',config:{names:'是\n否',remove:false}},
-  {name:'加權機率示範',desc:'權重 1、1、2・機率 25%、25%、50%',config:{names:'選項 A\n選項 B\n選項 C',remove:false},weights:[1,1,2]}
- ],
+ wheel:wheelCatalog,
  group:[
   {name:'人物預設名單',desc:'12 位編號角色・預設分成 4 組',config:{names:heroRoster.join('\n'),amount:'4'}},
   {name:'課堂分組',desc:'24 個範例座號・分成 6 組，每組 4 人',config:{names:seats(24),amount:'6'}},
   {name:'小組討論',desc:'31 人、每組最多 6 人・平均分成 6 組',config:{names:seats(31),method:'capacity',amount:'6'}},
-  {name:'破冰配對',desc:'8 個範例姓名・分成 4 組',config:{names:[...sampleNames,'小安（範例）','小庭（範例）'].join('\n'),amount:'4'}}
+  {name:'破冰配對',desc:'8 個範例姓名・分成 4 組',config:{names:[...sampleNames,'小安（範例）','小庭（範例）'].join('\n'),amount:'4'}},
+  {name:'團隊競賽',desc:'20 個範例座號・5 組，每組 4 人・隨機組長',config:{names:seats(20),amount:'5',leader:true}}
  ],
  timer:[
   {name:'3 分鐘報告',desc:'單段倒數・準時完成每次分享',mode:'down',config:{minutes:'3'}},
+  {name:'5 分鐘練習',desc:'單段倒數・學員預留時間實作練習',mode:'down',config:{minutes:'5'}},
   {name:'10 分鐘討論',desc:'單段倒數・給想法一點時間',mode:'down',config:{minutes:'10'}},
   {name:'正向活動計時',desc:'從零開始・目標 5 分鐘，達標後繼續',mode:'up',config:{minutes:'5',goal:true}},
   {name:'專注與休息',desc:'專注 25 分＋休息 5 分，2 輪共 60 分',mode:'down',config:{sequence:true,cycles:'2'}},
@@ -866,6 +1153,23 @@ const templates={
  ]
 };
 function openTemplates(mod){if(mod==='wheel'&&wheelRun)return toast('請先完成本次抽取。');const title={random:'亂數範本',wheel:'轉盤範本',group:'分組範本',timer:'計時範本'}[mod];$('templates-title').textContent=title;$('template-options').replaceChildren(...templates[mod].map((t,i)=>h('button',{class:'template-option',onclick:()=>loadTemplate(mod,i)},icon({random:'dice',wheel:'wheel',group:'users',timer:'timer'}[mod]),h('strong',{},t.name),h('small',{},t.desc))));showDialog('templates-dialog');}
+function syncWheelCatalogControls(){
+ $$('[data-wheel-quick]').forEach(button=>{const template=templates.wheel[Number(button.dataset.wheelQuick)];button.disabled=!!wheelRun;button.setAttribute('aria-pressed',String(template?.config.names===state.wheel.config.names));});
+ $('wheel-catalog-import').disabled=!!wheelRun;
+}
+function renderWheelCatalog(){
+ $('wheel-catalog-info').textContent=templates.wheel.length+' 類名單・點選分類載入，按「開始轉動」才會抽取。';
+ $('wheel-catalog').replaceChildren(...templates.wheel.map((t,i)=>h('button',{type:'button',class:'catalog-quick','data-wheel-quick':i,'aria-pressed':'false',title:t.desc,disabled:!!wheelRun,onclick:()=>loadTemplate('wheel',i)},h('strong',{},t.name),h('small',{},t.config.names.split('\n').length+' 項・'+(t.weights?'加權示範':t.config.remove?'抽中後移除':'可重複抽取')))));
+ syncWheelCatalogControls();
+}
+async function importWheelCatalogFile(){
+ const file=$('wheel-catalog-file').files[0];$('wheel-catalog-file').value='';if(!file)return;
+ try{if(wheelRun)throw new Error('請先完成本次抽取，再載入 TXT 分類。');if(file.size>262144)throw new Error('TXT 檔案最多 256 KB。');
+  const next=C.parseWheelCatalog(await file.text());if(wheelRun)throw new Error('抽取中無法更新分類，請完成後重新選擇 TXT。');
+  wheelCatalog=next;templates.wheel=next;defaults.wheel.names=(next.find(t=>t.isDefault)||next[0]).config.names;
+  renderWheelCatalog();$('wheel-catalog-error').textContent='';toast('已讀取 '+next.length+' 類名單。點選分類即可載入；重開 HTML 時會使用檔案內建版本。');
+ }catch(e){$('wheel-catalog-error').textContent='無法載入 TXT：'+e.message;}
+}
 async function loadTemplate(mod,index){const t=templates[mod][index];if(!t)return;if(mod==='wheel'&&wheelRun)return toast('抽取中無法換範本。');const hasData=dirty[mod]||state[mod].result||(['wheel','group'].includes(mod)&&state[mod].config.names.trim())||(mod==='timer'&&Object.values(state.timer.tasks).some(x=>x.status!=='idle'));
  if(hasData&&!await ask('載入「'+t.name+'」會取代'+(mod==='timer'?'目標計時種類的設定與計時資料':'目前工具的輸入、本輪候選及本次結果')+'，其他工具與既有歷史不受影響。','載入範本'))return;
  if(mod==='timer'){const running=activeTask();if(running)pauseTask(running[1]);soundStop();state.timer.mode=t.mode;state.timer.configs[t.mode]={...timeDefaults(),...clone(t.config)};state.timer.tasks[t.mode]=idleTask();writeTimerForm();if(t.config.sequence)setAdvanced('timer',true);syncTimer(false);}
@@ -888,6 +1192,8 @@ async function present(id){const el=$(id);if(document.fullscreenElement){await d
 function updatePresentButtons(){$$('[data-present]').forEach(b=>{const el=$(b.dataset.present),active=document.fullscreenElement===el||el.classList.contains('presenting');b.setAttribute('aria-label',active?'離開放大展示':'放大展示');});}
 function resultText(mod){if(mod==='random')return state.random.result?.values.join('、')||'';if(mod==='wheel')return wheelText();return groupText();}
 function initEvents(){
+ $('wheel-catalog-import').addEventListener('click',()=>{if(!wheelRun)$('wheel-catalog-file').click();});
+ $('wheel-catalog-file').addEventListener('change',importWheelCatalogFile);
  $$('[data-tab]').forEach(b=>{b.addEventListener('click',()=>setTab(b.dataset.tab));b.addEventListener('keydown',e=>{const mods=['random','wheel','group','timer'],i=mods.indexOf(b.dataset.tab);let j;if(e.key==='ArrowRight')j=(i+1)%4;if(e.key==='ArrowLeft')j=(i+3)%4;if(e.key==='Home')j=0;if(e.key==='End')j=3;if(j!==undefined){e.preventDefault();setTab(mods[j],true);}});});
  $$('[data-mode]').forEach(b=>b.addEventListener('click',()=>setAdvanced(b.dataset.mode,b.dataset.advanced==='true')));
  $$('[data-template]').forEach(b=>b.addEventListener('click',()=>openTemplates(b.dataset.template)));
@@ -895,8 +1201,14 @@ function initEvents(){
  $$('[data-count-preset]').forEach(button=>button.addEventListener('click',()=>{state.random.config.count=button.dataset.countPreset;$('r-count').value=button.dataset.countPreset;mark('random');syncRandom();}));
  $$('[data-config]').forEach(el=>el.addEventListener('input',()=>{const [mod,key]=el.dataset.config.split(':');if(mod==='wheel'&&wheelRun)return;state[mod].config[key]=el.type==='checkbox'?el.checked:el.value;mark(mod);
   if(mod==='random'){if(key==='doubleZero'&&el.checked){Object.assign(state.random.config,{min:'0',max:'36',digits:'0',step:'1',pad:'0'});writeConfig('random');}if(key==='digits'){const d=Number(el.value);state.random.config.step=d?'0.'+'0'.repeat(d-1)+'1':'1';$('r-step').value=state.random.config.step;}syncRandom();}
-  if(mod==='group')syncGroup();
-  if(mod==='wheel'){if(key==='names'){state.wheel.removed=[];state.wheel.result=null;state.wheel.records=[];wheelView=null;try{syncWheelEntries();renderWeights();renderWheelResult();}catch(e){error('wheel',e);$('wheel-start').disabled=true;$('wheel-disabled').textContent=e.message;return;}}syncWheel();if(key!=='names')renderWeights();}
+  if(mod==='group'){syncGroup();if(key==='editNames')renderGroupResult();else if(key==='leader'||key==='order')updateGroupResultOptions(key);}
+  if(mod==='wheel'){if(key==='names'){state.wheel.removed=[];state.wheel.result=null;state.wheel.records=[];wheelView=null;try{syncWheelEntries();renderWeights();renderWheelResult();}catch(e){error('wheel',e);$('wheel-start').disabled=true;syncWheelCenter();$('wheel-disabled').textContent=e.message;return;}}syncWheel();if(key!=='names')renderWeights();}
+ }));
+ // 部分操作只送出 change；若 input 已處理同一值，就不重複抽選組長。
+ $$('#g-edit-names,#g-leader,#g-order').forEach(el=>el.addEventListener('change',()=>{
+  const key=el.dataset.config.split(':')[1],value=el.type==='checkbox'?el.checked:el.value;
+  if(state.group.config[key]===value)return;
+  state.group.config[key]=value;mark('group');syncGroup();if(key==='editNames')renderGroupResult();else updateGroupResultOptions(key);
  }));
  $$('[data-clear]').forEach(b=>b.addEventListener('click',()=>{const [mod,what]=b.dataset.clear.split(':');clearModule(mod,what);}));
  $$('[data-reset]').forEach(b=>b.addEventListener('click',()=>resetModule(b.dataset.reset)));
@@ -909,12 +1221,12 @@ function initEvents(){
  $('help-btn').addEventListener('click',()=>showDialog('help-dialog'));$('data-btn').addEventListener('click',()=>showDialog('data-dialog'));$('copy-select').addEventListener('click',()=>{$('copy-text').focus();$('copy-text').select();});
  $('random-generate').addEventListener('click',randomGenerate);
  $('random-round').addEventListener('click',()=>{const old=clone(state.random.pool);try{const spec=C.numberSpec(state.random.config);state.random.pool={key:spec.key,used:[]};syncRandom();persistSoon();toast('已重新開啟本輪，歷史仍保留。',()=>{state.random.pool=old;syncRandom();persistSoon();});}catch(e){error('random',e);}});
- $('wheel-start').addEventListener('click',startWheel);$('wheel-skip').addEventListener('click',()=>{if(wheelRun)wheelRun.skip=true;});
+ $('wheel-start').addEventListener('click',startWheel);$('wheel-center-start').addEventListener('click',()=>{if(!$('wheel-start').disabled)startWheel();});$('wheel-skip').addEventListener('click',()=>{if(wheelRun)wheelRun.skip=true;});
  $('wheel-inspect-close').addEventListener('click',()=>closeWheelChoice());
  $('wheel-clear-round').addEventListener('click',()=>clearWheelRecords(false));$('wheel-clear-all').addEventListener('click',()=>clearWheelRecords(true));
  $('wheel-restore').addEventListener('click',()=>{if(wheelRun)return;const old={removed:state.wheel.removed.slice(),...clearWheelRecordData(false)};state.wheel.removed=[];wheelView=null;renderWheelResult();syncWheel();renderWeights();persistSoon();toast('已恢復全部候選並開始新一輪紀錄，轉盤歷史仍保留。',()=>{Object.assign(state.wheel,old);renderWheelResult();syncWheel();renderWeights();persistSoon();});});
- $('group-generate').addEventListener('click',generateGroups);$('group-to-wheel').addEventListener('click',()=>{const r=state.group.result;if(r)sendToWheel(r.teams.map(t=>t.name),'全部組名');});
- $('group-csv').addEventListener('click',()=>{const r=state.group.result;if(!r)return toast('請先產生分組結果。');download('分組結果.csv',C.csv([['組名','原始序號','姓名','角色'],...r.teams.flatMap(t=>t.members.map(p=>[t.name,p.index+1,p.name,p.id===t.leaderId?'組長':'成員']))]),'text/csv;charset=utf-8');});
+ $('group-generate').addEventListener('click',generateGroups);$('group-clear-teamnames').addEventListener('click',clearGroupTeamNames);$('group-to-wheel').addEventListener('click',()=>{const r=state.group.result;if(r)sendToWheel(r.teams.map(groupTeamTitle),'全部組名');});
+ $('group-csv').addEventListener('click',()=>{const r=state.group.result;if(!r)return toast('請先產生分組結果。');download('分組結果.csv',C.csv([['組名','原始序號','姓名','角色'],...r.teams.flatMap((t,i)=>t.members.map(p=>[groupTeamTitle(t,i),p.index+1,p.name,p.id===t.leaderId?'組長':'成員']))]),'text/csv;charset=utf-8');});
  $$('[data-clock-mode]').forEach(b=>b.addEventListener('click',()=>switchClockMode(b.dataset.clockMode)));
  $$('[data-timefield]').forEach(el=>el.addEventListener('input',()=>{const c=currentTimeConfig();c[el.dataset.timefield]=el.type==='checkbox'?el.checked:el.value;mark('timer');syncTimer();}));
  $$('[data-time-preset]').forEach(b=>b.addEventListener('click',()=>{if(currentTask().status!=='idle')return;const n=Number(b.dataset.timePreset),c=currentTimeConfig();Object.assign(c,{hours:String(Math.floor(n/3600)),minutes:String(Math.floor(n%3600/60)),seconds:String(n%60)});writeTimerForm();mark('timer');syncTimer();}));
@@ -934,9 +1246,9 @@ function initEvents(){
  document.addEventListener('fullscreenchange',updatePresentButtons);document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('wheel-inspect').hidden){closeWheelChoice();e.preventDefault();return;}const el=document.querySelector('.presenting');if(el){el.classList.remove('presenting');document.body.classList.remove('has-presentation');updatePresentButtons();}}});
  document.addEventListener('visibilitychange',()=>{updateTimer();if(document.hidden&&saveOnDevice){try{const data=snapshot();validateSnapshot(data);localStorage.setItem(STORE,JSON.stringify(data));}catch{}}});window.addEventListener('pageshow',updateTimer);
 }
-function initialize(){initEvents();setupStaticSteppers();let restored=false;try{const raw=localStorage.getItem(STORE);if(raw){const next=validateSnapshot(JSON.parse(raw));saveOnDevice=true;$('save-device').checked=true;applyState(next);$('storage-status').textContent='已還原此裝置保存的資料。計時保持暫停，按繼續才會啟動。';restored=true;}}catch{$('storage-status').textContent='未能還原本機備份，頁面以基本設定啟動。你仍可下載或匯入 JSON。';}
+function initialize(){renderWheelCatalog();initEvents();setupStaticSteppers();let restored=false;try{const raw=localStorage.getItem(STORE);if(raw){const next=validateSnapshot(JSON.parse(raw));saveOnDevice=true;$('save-device').checked=true;applyState(next);$('storage-status').textContent='已還原此裝置保存的資料。計時保持暫停，按繼續才會啟動。';restored=true;}}catch{$('storage-status').textContent='未能還原本機備份，頁面以基本設定啟動。你仍可下載或匯入 JSON。';}
  if(!restored){for(const mod of ['random','wheel','group']){writeConfig(mod);renderHistory(mod);}renderRandomResult();renderWheelResult();renderGroupResult();renderWeights();writeTimerForm();syncRandom(false);syncWheel(false);syncGroup(false);syncTimer(false);}
- if(!window.crypto?.getRandomValues){$('random-disabled').textContent='此瀏覽器未提供安全亂數，請更新瀏覽器。';$('random-generate').disabled=true;$('wheel-start').disabled=true;$('group-generate').disabled=true;}
+ if(!window.crypto?.getRandomValues){$('random-disabled').textContent='此瀏覽器未提供安全亂數，請更新瀏覽器。';$('random-generate').disabled=true;$('wheel-start').disabled=true;syncWheelCenter();$('group-generate').disabled=true;}
  if(typeof ResizeObserver==='function'){let lastWidth=0;const observer=new ResizeObserver(entries=>{const width=entries[0].contentRect.width;if(width<=0||Math.abs(width-lastWidth)<.5)return;lastWidth=width;cancelAnimationFrame(wheelResizeFrame);wheelResizeFrame=requestAnimationFrame(refreshWheelLayout);});observer.observe($('wheel-viewport'));}
  else window.addEventListener('resize',()=>{cancelAnimationFrame(wheelResizeFrame);wheelResizeFrame=requestAnimationFrame(refreshWheelLayout);});
  if(typeof ResizeObserver==='function'){let lastWidth=0;const observer=new ResizeObserver(entries=>{const width=entries[0].contentRect.width;if(width<=0||Math.abs(width-lastWidth)<.5)return;lastWidth=width;cancelAnimationFrame(randomResizeFrame);randomResizeFrame=requestAnimationFrame(resizeRandomResults);});observer.observe($('random-result'));}
@@ -944,7 +1256,169 @@ function initialize(){initEvents();setupStaticSteppers();let restored=false;try{
  // 全頁只有一個更新排程；停止時不持續重繪，碼表運作時以 50ms 更新畫面。
  setInterval(()=>{if(activeTask())updateTimer();},50);
 }
+/* --02 指定的八項進階功能；所有資料與程式均在本 HTML。 */
+const extraDefaults=()=>({random:{showStats:false,stats:{key:null,total:0,batches:0,started:0,counts:[]}},wheel:{disabled:[],awardEnabled:false,repeatPrize:false,prizes:[{id:'prize_1',name:'第一獎',main:'1',reserve:'1'}],events:[]},group:{manual:false},timer:{theme:'blue',display:false,title:'',instruction:'',ending:'時間到，請完成目前活動。',reminders:false,rows:[{id:'rem_1',seconds:'60',text:'剩下 1 分鐘，請開始收尾。',sound:true},{id:'rem_2',seconds:'30',text:'剩下 30 秒，請完成最後整理。',sound:true}]}});
+state.enhanced=extraDefaults();
+const X=()=>state.enhanced;
+const originalRandomContext=randomContext,originalSyncRandom=syncRandom,originalRandomGenerate=randomGenerate,originalRenderGroup=renderGroupResult,originalSyncWheel=syncWheel,originalRenderWheel=renderWheelResult,originalFinishWheel=finishWheel,originalWheelText=wheelText,originalWheelResultText=wheelResultText,originalValidateSnapshot=validateSnapshot,originalApplyState=applyState,originalSyncTimer=syncTimer,originalUpdateTimer=updateTimer,originalTimerMain=timerMain,originalTaskReset=taskReset,originalWriteConfig=writeConfig,originalResetModule=resetModule,originalLoadTemplate=loadTemplate,originalSendToWheel=sendToWheel,originalClearModule=clearModule;
+function featureBox(title,tip,description){return h('section',{class:'feature-box',title:tip},h('div',{class:'feature-title',tabIndex:0,title:tip},icon('spark'),h('strong',{},title),h('span',{class:'feature-info','aria-label':tip,title:tip},'ⓘ')),h('p',{class:'feature-description'},description));}
+function xfield(label,id,props={}){const el=h(props.tag||'input',{id,...props});el.removeAttribute('tag');el.title=props.title||label;return {el,box:h('div',{class:'field'},h('label',{htmlFor:id,title:el.title},label),el)};}
+function xbutton(text,tip,onclick,props={}){return h('button',{type:'button',class:'btn compact',title:tip,onclick,...props},text);}
+function xcheck(label,id,tip,fn){const input=h('input',{type:'checkbox',id,title:tip,onchange:fn});return h('label',{class:'check',title:tip},input,h('span',{},label));}
+function sourceUI(){const a=document.querySelector('[data-advanced-area="random"]'),box=featureBox('排除區間／指定數字','可整段排除數字，或只從指定清單抽取。','範圍模式：依上下限與間隔建立候選，再扣除排除數字與區間。指定模式：只從你輸入的數字中抽取，不使用上方上下限與間隔；原有排除條件仍會套用。');
+ const select=xfield('候選來源','r-source',{tag:'select','data-config':'random:source',title:'範圍模式使用上下限；指定模式使用下方清單。'});select.el.append(h('option',{value:'range'},'上下限範圍'),h('option',{value:'specified'},'只抽指定數字'));
+ const specified=xfield('指定數字清單','r-specified',{tag:'textarea','data-config':'random:specified',rows:3,maxLength:100000,placeholder:'例如：3、8、15、27、40',title:'用逗號、頓號、空白或換行分隔；相同數字會合併。'});specified.box.id='r-specified-box';specified.box.append(h('p',{class:'hint'},'最多 5,000 筆；重複數值自動合併。精度沿用上方設定；00 在此模式視為數值 0，不是獨立雙零。'));
+ const ranges=xfield('排除區間（每行一段）','r-ranges',{tag:'textarea','data-config':'random:ranges',rows:3,maxLength:5000,placeholder:'10～20\n35～40\n-5～-1',title:'每行輸入起點～終點，包含兩端；可用半形 ~。'});ranges.box.append(h('p',{class:'hint'},'例如 10～20 會排除 10 到 20，包含兩端。最多 50 段，可用 ～ 或 ~；重疊只扣一次，範圍外及不在格點上的數字不影響候選。'));
+ box.append(select.box,specified.box,ranges.box);a.append(box);
+ const stats=featureBox('本次活動統計','累計啟用後的結果，查看出現次數與實際比例。','勾選後，累計之後每次產生的數字；關閉會暫停累計並保留資料。候選規則改變後，下一次抽取會開始新統計，避免混合不同範圍。清除歷史、結果或重開抽號輪次不會清除活動統計。');
+ stats.append(xcheck('啟用本次活動統計','r-stats-enabled','只累計啟用後產生的結果；統計不會回填舊歷史。',()=>{X().random.showStats=$('r-stats-enabled').checked;renderActivityStats();mark('random');}),h('p',{class:'hint'},'出現比例＝該數字出現次數 ÷ 本活動累計數字總數。只反映已發生的結果，不預測下一次。每個活動最多累計 100,000 個數字。'),xbutton('清空活動統計','將統計歸零，不清除抽號結果、歷史或候選池。',async()=>{if(!await ask('清空本次活動統計？抽號結果與歷史仍保留。','清空統計'))return;const old=clone(X().random.stats);X().random.stats=extraDefaults().random.stats;renderActivityStats();mark('random');toast('已清空統計。',()=>{X().random.stats=old;renderActivityStats();persistSoon();});}),h('div',{id:'activity-stats',class:'activity-stats'}));a.append(stats);
+}
+function renderActivityStats(){const e=X().random,s=e.stats;$('r-stats-enabled').checked=e.showStats;const box=$('activity-stats');if(!s.total){box.replaceChildren(h('p',{class:'hint'},'尚無統計資料。啟用後按「產生數字」開始累計。'));return;}
+ const sorted=s.counts.slice().sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'zh-Hant',{numeric:true})),search=h('input',{type:'search',placeholder:'搜尋數字（完整比對）','aria-label':'搜尋統計數字',title:'輸入完整數字篩選統計，例如 8；未輸入時顯示次數最高的 20 項。'}),rows=h('div');
+ const render=()=>{const key=search.value.trim(),items=key?sorted.filter(v=>v[0]===key):sorted.slice(0,20);rows.replaceChildren(...items.map(([v,n])=>h('div',{class:'frequency-row'},h('strong',{},v),h('div',{class:'frequency-track'},h('i',{style:'width:'+Math.max(1,n/s.total*100)+'%'})),h('span',{},n+' 次・'+percent(n/s.total)))));if(!items.length)rows.append(h('p',{class:'hint'},'此數字在本次活動中出現 0 次。'));};search.addEventListener('input',render);
+ box.replaceChildren(h('div',{class:'mini-stats'},h('span',{},s.batches+' 次產生'),h('span',{},s.total+' 個數字'),h('span',{},s.counts.length+' 種結果')),h('p',{class:'hint'},'開始：'+new Date(s.started).toLocaleString('zh-TW')+'。預設顯示次數最高 20 項；相同次數依數字排列。'),search,rows,xbutton('下載完整統計 CSV','包含本活動每個已出現數字的次數與比例。',()=>download('活動統計.csv',C.csv([['數字','次數','出現比例'],...sorted.map(([v,n])=>[v,n,n/s.total])]),'text/csv;charset=utf-8')));render();
+}
+syncRandom=function(show){originalSyncRandom(show);const c=state.random.config,specified=c.source==='specified';$('r-specified-box').hidden=!specified;['r-min','r-max','r-step'].forEach(id=>$(id).disabled=specified||c.doubleZero);if(specified){$('r-range-hint').textContent='目前只從進階區的指定數字清單抽取，上下限與間隔不參與計算。';$('r-double-zero').disabled=true;}
+ try{const x=randomContext();if(specified){$('r-stat-range').textContent='指定 '+x.s.N0+' 種';$('random-rules').textContent='指定清單 '+x.s.N0+' 種數值；排除 '+x.s.exclude.size+' 種；'+(c.cross?'跨次不重複':c.unique?'同批不重複':'允許重複')+'；精度 '+x.s.d+' 位。上下限與間隔不參與計算。';$('random-formula').replaceChildren(h('p',{},'指定清單先依數值去重，再扣除單一排除值與排除區間。'),h('div',{class:'equation'},'有效候選 N = '+x.s.N0+' − '+x.s.exclude.size+' − '+x.used.length+' = '+x.N+'\n每一步機率 P = 1 / 當時剩餘候選數'),h('p',{class:'notice'},'上下限與間隔在指定模式不使用。補零與排序只改變顯示，不改變機率。00 在此模式是數值 0。'));}$('random-rules').append(document.createTextNode((c.ranges.trim()?' 已套用包含兩端的排除區間。':'')+(X().random.showStats?' 活動統計已啟用。':'')));}catch{}
+ renderActivityStats();};
+randomSummary=function(x){return (x.c.source==='specified'?'指定數字 '+x.s.N0+' 種':x.s.doubleZero?'美式輪盤：0～36＋00':x.c.min+'～'+x.c.max)+'；有效排除 '+x.s.exclude.size+' 個；'+(x.c.cross?'跨次不重複':x.c.unique?'同批不重複':'允許重複')+'；產生 '+x.s.count+' 個；'+({draw:'原抽取順序',asc:'由小到大',desc:'由大到小'}[x.c.sort])+'。抽取前候選 '+x.N+' 個。'+(x.c.ranges?'排除區間：'+x.c.ranges.replace(/\n/g,'、')+'。':'');};
+randomGenerate=function(){try{const x=randomContext(),enabled=X().random.showStats,prev=X().random.stats;if(enabled&&prev.key===x.s.key&&prev.total+x.s.count>100000)C.fail('本活動統計最多 100,000 個數字，請先下載並清空統計。');const before=state.random.result;originalRandomGenerate();if(enabled&&state.random.result!==before){const changed=prev.key!==null&&prev.key!==x.s.key;const s=prev.key===x.s.key?prev:{key:x.s.key,total:0,batches:0,started:Date.now(),counts:[]},map=new Map(s.counts);state.random.result.values.forEach(label=>{const v=x.s.doubleZero&&label==='00'?'00':C.formatScaled(C.scaled(label,x.s.d,'結果'),x.s.d);map.set(v,(map.get(v)||0)+1);});s.counts=[...map];s.total+=state.random.result.values.length;s.batches++;X().random.stats=s;renderActivityStats();persistSoon();if(changed)toast('候選規則已變更，已開始新的活動統計。');}}catch(e){error('random',e);}};
+
+function wheelExtrasUI(){const a=document.querySelector('[data-advanced-area="wheel"]'),manage=featureBox('暫時停用個別選項','停用者暫不參與抽取；原始名單與權重會保留。','在下方取消「參與」即可暫停，勾回後恢復。暫停與「抽中後移除」分開管理：恢復參與不會讓本輪已抽中的人再次加入。名單同名仍按不同序號分別處理。');manage.append(h('div',{id:'candidate-manager',class:'candidate-manager'}),h('p',{id:'candidate-summary',class:'hint'}));a.append(manage);
+ const award=featureBox('正取／候補與遞補・獎項與名額設定','預先設定各獎項正取及候補名額，抽完可依候補順序遞補。','啟用活動抽獎後，「開始轉動」會依獎項由上到下，先抽該獎正取，再抽候補。活動名額取代「一次抽幾個」；每個獎項內同一筆候選只能出現一次。請先確認名單與名額，再開始。');
+ award.append(xcheck('啟用獎項／正取候補模式','award-enabled','勾選後使用下方獎項名額；取消後回到一般轉盤抽取。',()=>{X().wheel.awardEnabled=$('award-enabled').checked;mark('wheel');syncWheel();}),xcheck('允許同一人獲得不同獎項','award-repeat','只允許跨獎項重複；同一獎項的正取與候補仍不重複。',()=>{X().wheel.repeatPrize=$('award-repeat').checked;mark('wheel');syncWheel();}),h('div',{id:'prize-editor'}),xbutton('新增獎項','最多 20 項；所有獎項正取與候補合計最多 100 位。',()=>{if(wheelRun)return;if(X().wheel.prizes.length>=20)return toast('最多 20 個獎項。');X().wheel.prizes.push({id:uid(),name:'新獎項',main:'1',reserve:'0'});renderPrizeEditor();mark('wheel');syncWheel();},{id:'prize-add'}),h('p',{class:'hint'},'只要一個獎項，也能用來抽「正取 3 人、候補 2 人」。每獎正取 1～20 位、候補 0～20 位。預設不同獎項也不重複；若名額不足會在轉動前阻止。最多保留 30 場活動，請適時下載或備份。'),h('p',{id:'prize-preview',class:'rules'}));a.append(award);
+ const results=featureBox('正取／候補與遞補結果','每場活動獨立管理，放棄後依該獎項候補順序遞補。','抽取完成後可按「放棄／遞補」。原始中選、放棄與遞補過程都會保留；沒有候補時明確顯示出缺，不會偷偷重新抽取。遞補不會改變原始抽取機率。');results.id='award-results-wrap';results.append(h('div',{id:'award-results'}),xbutton('下載活動紀錄','匯出各獎項正取、候補、放棄與遞補完整紀錄。',()=>copyOrDownloadAwards(false)),xbutton('清空活動紀錄','只清除獎項活動紀錄，不恢復候選、不清除上方轉盤抽取列表。',async()=>{if(wheelRun)return;if(!await ask('清空全部獎項活動紀錄？候選與一般抽取紀錄不變。請先下載需要保留的活動。','清空活動'))return;const old=clone(X().wheel.events);X().wheel.events=[];renderAwardEvents();syncWheel();persistSoon();toast('已清空活動紀錄。',()=>{X().wheel.events=old;renderAwardEvents();syncWheel();persistSoon();});}));$('wheel-display').append(results);
+}
+function renderCandidateManager(){const m=state.wheel,x=X().wheel,ids=new Set(m.entries.map(e=>e.id));x.disabled=x.disabled.filter(id=>ids.has(id));$('candidate-manager').replaceChildren(...m.entries.map((e,i)=>h('label',{class:'candidate-row',title:'勾選參與；取消暫停。已抽中移除的候選仍維持移除。'},h('input',{type:'checkbox',checked:!x.disabled.includes(e.id),disabled:!!wheelRun,'aria-label':e.name+'參與抽取',onchange:event=>{if(wheelRun)return;if(event.target.checked)x.disabled=x.disabled.filter(id=>id!==e.id);else x.disabled.push(e.id);wheelView=null;mark('wheel');syncWheel();renderWeights();}}),h('span',{},e.name),h('small',{},x.disabled.includes(e.id)?'暫停':m.removed.includes(e.id)?'本輪已移除':'參與'))));$('candidate-summary').textContent='原始 '+m.entries.length+' 筆；暫停 '+x.disabled.length+' 筆；目前可抽 '+eligible().length+' 筆。';}
+eligible=function(){return state.wheel.entries.filter(e=>!state.wheel.removed.includes(e.id)&&!X().wheel.disabled.includes(e.id));};
+function renderPrizeEditor(){const x=X().wheel;$('award-enabled').checked=x.awardEnabled;$('award-repeat').checked=x.repeatPrize;$('prize-editor').replaceChildren(...x.prizes.map((p,i)=>{const name=xfield('獎項名稱','prize-name-'+i,{value:p.name,maxLength:60,title:'依畫面由上到下抽取，可直接修改獎項名稱。'}),main=xfield('正取人數','prize-main-'+i,{type:'number',min:1,max:20,value:p.main,title:'每個獎項正取 1～20 位。'}),reserve=xfield('候補人數','prize-reserve-'+i,{type:'number',min:0,max:20,value:p.reserve,title:'候補 0～20 位；0 表示不抽候補。'});[[name,'name'],[main,'main'],[reserve,'reserve']].forEach(([f,key])=>f.el.addEventListener('input',()=>{if(wheelRun)return;p[key]=f.el.value;mark('wheel');syncWheel();}));return h('div',{class:'prize-row'},name.box,main.box,reserve.box,xbutton('移除','移除此獎項設定；不會更動已完成活動。',()=>{if(wheelRun||x.prizes.length===1)return;x.prizes.splice(i,1);renderPrizeEditor();mark('wheel');syncWheel();},{disabled:x.prizes.length===1}));}));}
+wheelContext=function(){const m=state.wheel,p=C.names(m.config.names,100),items=eligible();if(!p.lines.length)C.fail('請輸入至少一個選項。','w-names');m.entries.forEach(e=>C.integer(e.weight,1,1000,'權重'));if(!items.length)C.fail('沒有可抽候選，請恢復已移除者或重新啟用暫停選項。');let count=C.integer(m.config.count,1,20,'抽取數量','w-count'),plan=null;if(X().wheel.awardEnabled){if(X().wheel.events.length>=30)C.fail('已保留 30 場活動，請下載並清空活動紀錄後再抽。');plan=C.awardPlan(items,X().wheel.prizes,X().wheel.repeatPrize,()=>0);count=plan.length;}else if(m.config.remove&&count>items.length)C.fail('目前只有 '+items.length+' 筆可抽候選，請減少抽取數量。','w-count');return {m,p,items,count,total:items.reduce((n,e)=>n+e.weight,0),plan};};
+syncWheel=function(show){originalSyncWheel(show);renderCandidateManager();const x=X().wheel;$('award-enabled').checked=x.awardEnabled;$('award-repeat').checked=x.repeatPrize;$('w-count').disabled=!!wheelRun||x.awardEnabled;$$('#prize-editor input,#prize-editor button,#prize-add,#award-repeat').forEach(e=>e.disabled=!!wheelRun||!x.awardEnabled||(e.textContent==='移除'&&x.prizes.length===1));try{const c=wheelContext();$('prize-preview').textContent=x.awardEnabled?'本次活動：'+x.prizes.length+' 個獎項，共抽 '+c.count+' 位（含候補）。'+(x.repeatPrize?'不同獎項可重複。':'不同獎項也不重複。'):'目前為一般轉盤模式；勾選上方選項才使用獎項設定。';if(x.awardEnabled)$('wheel-rules').textContent='活動模式：依獎項順序，先正取、再候補，共 '+c.count+' 位。'+(x.repeatPrize?'跨獎項可重複。':'跨獎項不重複。')+(state.wheel.config.remove?'完成後將所有抽中者（含候補）移出本輪。':'活動完成後保留候選；本場各獎項內仍不重複。');}catch(e){$('prize-preview').textContent=e.message;}refreshSteppers();};
+startWheel=async function(){if(wheelRun)return;try{if(state.wheel.records.length>=WHEEL_RECORD_LIMIT)C.fail('抽取紀錄已滿，請先下載並清除。');const x=wheelContext();if(state.wheel.config.sound)await unlockAudio();if(wheelRun)return;const check=wheelContext(),award=X().wheel.awardEnabled,steps=award?C.awardPlan(check.items,X().wheel.prizes,X().wheel.repeatPrize):C.wheelDraw(check.items,check.count,state.wheel.config.remove);clearUndo();dirty.wheel=true;wheelRun={id:uid(),steps,index:0,results:[],remove:state.wheel.config.remove,seconds:Number(state.wheel.config.seconds),skip:false,finished:false,award,prizes:clone(X().wheel.prizes)};lockWheel(true);syncWheel();runWheelStep();}catch(e){error('wheel',e);}};
+finishWheel=function(){const run=wheelRun;if(!run||run.finished)return;if(run.award){const at=Date.now(),event={id:run.id,at,repeat:X().wheel.repeatPrize,slots:run.results.map((r,i)=>({...clone(r),slotId:run.id+'_'+i,status:'active',fillsRank:null})),log:[{at,text:'活動完成：'+run.prizes.map(p=>p.name+' 正取 '+p.main+'、候補 '+p.reserve).join('；')}]};X().wheel.events.unshift(event);}originalFinishWheel();renderAwardEvents();};
+wheelResultText=function(r){return r.results.map((e,i)=>(i+1)+'. '+(e.prize?'【'+e.prize+'・'+(e.kind==='main'?'正取':'候補')+' '+e.rank+'】':'')+e.name+'｜此步權重 '+e.weight+'/'+e.total+'，機率 '+percent(e.probability)).join('\n');};
+wheelText=function(){return originalWheelText()+(X().wheel.events.length?'\n\n【獎項活動與遞補紀錄】\n'+awardText():'');};
+renderWheelResult=function(){originalRenderWheel();state.wheel.records.forEach(r=>{const rows=document.querySelectorAll('[data-draw-number="'+r.number+'"] .wheel-record-name');r.results.forEach((e,i)=>{if(e.prize&&rows[i])rows[i].prepend(h('span',{class:'award-label'},e.prize+'・'+(e.kind==='main'?'正取':'候補')+' '+e.rank+' '));});});renderAwardEvents();};
+function awardStatus(s){return s.status==='declined'?'已放棄':s.status==='promoted'?'已遞補正取 '+s.fillsRank:s.kind==='main'?'有效正取':'等候遞補';}
+function awardText(){return X().wheel.events.map(e=>new Date(e.at).toLocaleString('zh-TW')+'\n'+e.slots.map(s=>'【'+s.prize+'】'+(s.kind==='main'?'正取':'候補')+' '+s.rank+'｜'+s.name+'｜'+awardStatus(s)).join('\n')+'\n異動紀錄：\n'+e.log.map(l=>new Date(l.at).toLocaleString('zh-TW')+' '+l.text).join('\n')).join('\n\n');}
+function copyOrDownloadAwards(doCopy){const text=awardText();if(!text)return toast('尚無獎項活動紀錄。');if(doCopy)copy(text);else download('獎項正取候補與遞補紀錄.txt',text);}
+function renderAwardEvents(){if(!$('award-results'))return;const events=X().wheel.events;$('award-results-wrap').hidden=!events.length;const box=$('award-results');box.replaceChildren(...events.map(e=>{const rows=h('div',{class:'award-slots'});e.slots.forEach(s=>rows.append(h('div',{class:'award-slot '+s.status},h('div',{},h('strong',{},s.prize+'・'+(s.kind==='main'?'正取':'候補')+' '+s.rank),h('p',{},s.name),h('small',{},awardStatus(s))),xbutton(s.kind==='main'||s.status==='promoted'?'放棄／遞補':'候補放棄','確認放棄；若為正取，依此獎項最前面的可用候補遞補。',async()=>{if(wheelRun)return;if(!await ask('「'+s.name+'」確定放棄「'+s.prize+'」名額？正取空缺會依候補順序遞補，原始結果保留。','放棄名額'))return;const index=X().wheel.events.findIndex(x=>x.id===e.id);if(index<0)return;const old=clone(X().wheel.events[index]);X().wheel.events[index]=C.declineSlot(X().wheel.events[index],s.slotId);renderAwardEvents();mark('wheel');toast('已更新放棄與遞補紀錄。',()=>{const i=X().wheel.events.findIndex(x=>x.id===old.id);if(i>=0)X().wheel.events[i]=old;renderAwardEvents();persistSoon();});},{disabled:!!wheelRun||s.status==='declined'}))));return h('article',{class:'award-event'},h('strong',{},new Date(e.at).toLocaleString('zh-TW')+' 的活動'),rows,h('details',{},h('summary',{},'查看抽取與異動紀錄'),h('ul',{},e.log.map(l=>h('li',{},new Date(l.at).toLocaleTimeString('zh-TW')+' '+l.text)))));}));}
+
+function groupExtrasUI(){const box=featureBox('手動移動／交換成員','分組完成後，可移動或交換指定成員，不必全部重新分組。','勾選後，各成員旁會出現「調整」按鈕。移動會改變兩組人數；交換保持人數不變。單人組不可直接移出最後一人；每組人數上限仍會遵守。離組的組長不會將組長身分帶到另一組，原組若啟用組長則自動補選。');box.append(xcheck('允許手動調整分組','g-manual','只在進階模式顯示調整按鈕；切回簡易會保留調整結果。',()=>{X().group.manual=$('g-manual').checked;renderGroupResult();mark('group');}),h('p',{class:'hint'},'調整後，各組人數、組長、TXT／CSV、複製及送往轉盤會同步更新；新加入者放在該組原始順序尾端。每次調整可立即復原。'));document.querySelector('[data-advanced-area="group"]').append(box);
+ const d=h('dialog',{id:'group-adjust-dialog',class:'dialog'},h('h3',{},'調整分組成員'),h('p',{id:'adjust-name'}),h('div',{id:'adjust-form'}),h('p',{class:'hint'},'交換不改變人數。移動不可產生空組，也不可超過目前設定的人數上限。'),h('p',{id:'adjust-error',class:'error',role:'alert'}),h('div',{class:'actions'},xbutton('取消','關閉而不調整。',()=>d.close()),xbutton('確認調整','套用調整並同步更新所有結果。',applyGroupAdjustment,{class:'btn primary'})));document.body.append(d);
+}
+let pendingGroupAdjustment=null;
+function openGroupAdjustment(id){const r=state.group.result;if(!r)return;const from=r.teams.findIndex(t=>t.members.some(p=>p.id===id)),p=r.teams[from].members.find(p=>p.id===id);pendingGroupAdjustment={id,result:r};$('adjust-name').textContent=p.name+'（'+groupTeamTitle(r.teams[from],from)+'）';const mode=xfield('調整方式','adjust-mode',{tag:'select'});mode.el.append(h('option',{value:'swap'},'交換兩人成員'),h('option',{value:'move'},'移動到另一組'));const target=xfield('目標組別','adjust-target',{tag:'select'});r.teams.forEach((t,i)=>{if(i!==from)target.el.append(h('option',{value:i},groupTeamTitle(t,i)+'（'+t.members.length+' 人）'));});const partner=xfield('交換對象','adjust-partner',{tag:'select'});const update=()=>{partner.box.hidden=mode.el.value!=='swap';partner.el.replaceChildren(...(r.teams[Number(target.el.value)]?.members||[]).map(p=>h('option',{value:p.id},p.name)));};mode.el.addEventListener('change',update);target.el.addEventListener('change',update);$('adjust-form').replaceChildren(mode.box,target.box,partner.box);$('adjust-error').textContent='';update();showDialog('group-adjust-dialog');}
+function applyGroupAdjustment(){const pending=pendingGroupAdjustment;if(!pending||state.group.result!==pending.result){$('adjust-error').textContent='分組結果已變更，請關閉後重新選擇成員。';return;}try{const r=state.group.result,old=clone(r),c=state.group.config;const teams=C.adjustTeams(r.teams,pending.id,Number($('adjust-target').value),$('adjust-mode').value==='swap'?$('adjust-partner').value:null,c.method==='capacity'?C.integer(c.amount,1,500,'每組人數上限'):null,c.leader,c.order);r.teams=teams;r.manual=true;r.summary='已手動調整；'+teams.reduce((n,t)=>n+t.members.length,0)+' 人、'+teams.length+' 組；各組人數 '+teams.map(t=>t.members.length).join('、')+'。';renderGroupResult();addHistory('group',r.summary,groupText());mark('group');$('group-adjust-dialog').close();toast('已調整成員，所有結果已同步更新。',()=>{if(state.group.result!==r)return;state.group.result=old;renderGroupResult();persistSoon();});}catch(e){$('adjust-error').textContent=e.message;}}
+renderGroupResult=function(){originalRenderGroup();if(!$('g-manual'))return;$('g-manual').checked=X().group.manual;const r=state.group.result;if(!r)return;if(state.advanced.group&&X().group.manual){document.querySelectorAll('#group-result .team ol').forEach((ol,i)=>{[...ol.children].forEach((li,j)=>li.append(xbutton('調整','移動或交換「'+r.teams[i].members[j].name+'」；結果同步更新。',()=>openGroupAdjustment(r.teams[i].members[j].id),{class:'btn ghost member-adjust',disabled:r.teams.length<2})));});}if(r.manual)$('group-result').append(h('p',{class:'manual-notice'},'此結果已手動調整；人數與成員以目前各組卡片為準。'));};
+
+function timerExtrasUI(){const a=document.querySelector('[data-advanced-area="timer"]'),display=featureBox('投影畫面自訂文字','設定活動標題、任務說明與時間到訊息；全螢幕同樣顯示。','勾選後，標題顯示於時間上方，任務說明顯示於時間下方。倒數完成時改顯示結束訊息；正向計時達標時也顯示結束訊息。留空的文字不顯示，時間數字仍保持最大。文字可在計時中即時修改。');display.append(xcheck('顯示自訂活動文字','t-display-enabled','勾選後使用下方文字；取消則回到原本計時說明。',()=>{X().timer.display=$('t-display-enabled').checked;mark('timer');updateTimer();}));for(const [key,label,max,placeholder]of [['title','活動標題',80,'例如：第三單元・小組討論'],['instruction','任務說明',300,'例如：請整理出 3 個重點'],['ending','時間到／達標訊息',200,'例如：請各組代表準備分享']]){const f=xfield(label,'t-custom-'+key,{tag:key==='title'?'input':'textarea',rows:2,maxLength:max,placeholder,title:label+'；可於計時中修改，留空則不顯示。'});f.el.addEventListener('input',()=>{X().timer[key]=f.el.value;mark('timer');updateTimer();});display.append(f.box);}a.append(display);
+ const reminders=featureBox('剩餘時間分段提醒','在目前倒數階段剩下指定秒數時，顯示文字或播放提示音。','只適用倒數模式；多階段計時會在每一個階段分別提醒。提醒秒數必須小於該階段總秒數，否則該階段略過。每階段每個提醒只觸發一次；暫停、恢復不重複響鈴。');reminders.append(xcheck('啟用分段提醒','t-reminders-enabled','使用下方提醒時間與訊息；開始後設定鎖定，重設後可修改。',()=>{X().timer.reminders=$('t-reminders-enabled').checked;mark('timer');syncTimer();}),h('div',{id:'reminder-editor'}),xbutton('新增提醒','最多 8 個提醒，時間不可重複。',()=>{if(currentTask().status!=='idle')return;if(X().timer.rows.length>=8)return toast('最多 8 個提醒。');X().timer.rows.push({id:uid(),seconds:'10',text:'請準備結束。',sound:false});renderReminderEditor();mark('timer');syncTimer();},{id:'reminder-add'}),h('p',{class:'hint'},'剩餘秒數 1～86,400；例如 300＝5 分鐘、60＝1 分鐘、30＝30 秒。減時或回到頁面而跨過多個提醒點時，只顯示最接近結束的一則，不連續播放舊提醒。音效同時受「時間到提示音」及音量設定控制；畫面文字仍會顯示。'),h('p',{id:'reminder-validation',class:'hint'}));a.append(reminders);
+ $('timer-stage').append(h('p',{id:'timer-custom-instruction',class:'timer-custom-instruction',hidden:true}),h('div',{id:'timer-reminder-banner',class:'timer-reminder-banner',role:'status',hidden:true}));
+}
+function renderTimerExtras(){const x=X().timer;$('t-display-enabled').checked=x.display;['title','instruction','ending'].forEach(k=>$('t-custom-'+k).value=x[k]);$('t-reminders-enabled').checked=x.reminders;renderReminderEditor();applyTimerTheme();}
+function renderReminderEditor(){const x=X().timer;$('reminder-editor').replaceChildren(...x.rows.map((r,i)=>{const sec=xfield('剩餘秒數','rem-sec-'+i,{type:'number',min:1,max:86400,value:r.seconds,title:'剩餘時間到此秒數時提醒；必須小於本階段總時長。'}),text=xfield('提醒文字','rem-text-'+i,{value:r.text,maxLength:150,title:'提醒時顯示的短句，最多 150 字元。'});[[sec,'seconds'],[text,'text']].forEach(([f,k])=>f.el.addEventListener('input',()=>{r[k]=f.el.value;mark('timer');syncTimer();}));const sound=h('label',{class:'check',title:'此提醒是否播放提示音；仍受整體音效開關控制。'},h('input',{type:'checkbox',checked:r.sound,onchange:e=>{r.sound=e.target.checked;mark('timer');}}),h('span',{},'提示音'));return h('div',{class:'reminder-row'},sec.box,text.box,sound,xbutton('移除','刪除此提醒設定。',()=>{if(currentTask().status!=='idle')return;x.rows.splice(i,1);renderReminderEditor();mark('timer');syncTimer();}));}));}
+function reminderRows(){const ids=new Set(),times=new Set();return X().timer.rows.map(r=>{const seconds=C.integer(r.seconds,1,86400,'提醒秒數');if(ids.has(r.id)||times.has(seconds))C.fail('提醒時間不可重複。');ids.add(r.id);times.add(seconds);if(!r.text.trim())C.fail('請填寫每個提醒的文字。');return {...r,seconds};});}
+syncTimer=function(show){originalSyncTimer(show);if(!$('t-reminders-enabled'))return;const x=X().timer,locked=currentTask().status!=='idle',down=state.timer.mode==='down';$('t-reminders-enabled').checked=x.reminders;$('t-reminders-enabled').disabled=locked||!down;$$('#reminder-editor input,#reminder-editor button,#reminder-add').forEach(el=>el.disabled=locked||!down);try{if(x.reminders&&down){const rows=reminderRows();if(!rows.length)C.fail('請至少新增一個提醒，或取消啟用分段提醒。');const spec=effectiveTimer(),ignored=rows.filter(r=>spec.plan.every(s=>r.seconds*1000>=s.ms));$('reminder-validation').textContent=(locked?'計時中設定已鎖定；重設後可修改。':'開始前可修改提醒；開始後會鎖定。')+(ignored.length?' 以下秒數不小於任何階段時長，將全部略過：'+ignored.map(r=>r.seconds).join('、')+'。':'');}else $('reminder-validation').textContent=down?'勾選後生效；未勾選時不會顯示或播放分段提醒。':'分段提醒只適用倒數，正向與碼表不使用此設定。';}catch(e){$('reminder-validation').textContent=e.message;$('timer-main').disabled=true;syncStageTimerButton();}updateTimer();};
+function updateReminder(t,E){const x=X().timer;if(!x.reminders||t.status!=='running')return;const stage=C.stageAt(t.plan,E);if(!stage)return;let r=t.reminderState;if(!r||r.stage!==stage.index){r=t.reminderState={stage:stage.index,previous:stage.ms||t.plan[stage.index].ms,fired:[],message:'',seconds:0};}let rows;try{rows=reminderRows();}catch{return;}const crossed=C.reminderCross(rows,stage.remaining,r.previous,r.fired);if(crossed.length){crossed.forEach(row=>r.fired.push(row.id));const urgent=crossed[0];r.message=urgent.text;r.seconds=urgent.seconds;if(urgent.sound&&state.timer.sound)tone();announce(urgent.text);persistSoon();}r.previous=stage.remaining;}
+updateTimer=function(){const t=state.timer.tasks.down;if(t.status==='running')updateReminder(t,C.elapsed(t));originalUpdateTimer();if(!$('timer-custom-instruction'))return;const mode=state.timer.mode,task=currentTask(),x=X().timer,done=task.status==='done'||mode==='up'&&task.notified;
+ if(x.display){$('timer-motivation').textContent=x.title;$('timer-motivation').hidden=!x.title;const text=done?x.ending:x.instruction;$('timer-custom-instruction').textContent=text;$('timer-custom-instruction').hidden=!text;}else{$('timer-motivation').textContent='';$('timer-motivation').hidden=true;$('timer-custom-instruction').hidden=true;}
+ const r=mode==='down'&&x.reminders?task.reminderState:null,banner=$('timer-reminder-banner'),stage=mode==='down'?C.stageAt(task.plan,C.elapsed(task)):null;banner.hidden=!r?.message||done||!!stage&&stage.remaining>r.seconds*1000;banner.textContent=r?.message||'';banner.classList.toggle('urgent',!!r&&r.seconds<=30);$('timer-stage').classList.toggle('has-custom-copy',x.display||!banner.hidden);
+};
+timerMain=async function(){if(state.timer.mode==='down'&&X().timer.reminders){try{if(!reminderRows().length)C.fail('請新增提醒或取消啟用。');}catch(e){error('timer',e);return;}}await originalTimerMain();syncTimer(false);};
+
+// 白名單化新版狀態；匯入舊版備份時採預設值，不把正在計時的任務自動啟動。
+function validateExtras(raw,out){const v=raw||extraDefaults(),d=extraDefaults();const str=(x,max)=>{if(typeof x!=='string'||x.length>max)throw new Error('新版文字欄位格式錯誤。');return x;},bool=x=>{if(typeof x!=='boolean')throw new Error('新版開關欄位格式錯誤。');return x;},num=(x,a,b)=>{if(!Number.isInteger(x)||x<a||x>b)throw new Error('新版數字欄位格式錯誤。');return x;},arr=(x,n)=>{if(!Array.isArray(x)||x.length>n)throw new Error('新版清單格式錯誤。');return x;},id=x=>{str(x,100);if(!/^[a-zA-Z0-9_-]+$/.test(x))throw new Error('新版識別碼格式錯誤。');return x;};
+ d.random.showStats=bool(v.random.showStats);const s=v.random.stats;d.random.stats={key:s.key===null?null:str(s.key,200000),total:num(s.total,0,100000),batches:num(s.batches,0,100000),started:num(s.started,0,8640000000000000),counts:arr(s.counts,100000).map(p=>{if(!Array.isArray(p)||p.length!==2)throw new Error('統計資料錯誤。');return [str(p[0],40),num(p[1],1,100000)];})};if(new Set(d.random.stats.counts.map(p=>p[0])).size!==s.counts.length||d.random.stats.counts.reduce((n,p)=>n+p[1],0)!==s.total||s.batches>s.total||!!s.total!==!!s.batches||s.total&&!s.key)throw new Error('統計合計不一致。');if(s.key!==null)C.specFromKey(s.key);
+ const w=v.wheel,ids=new Set(out.wheel.entries.map(e=>e.id));d.wheel.disabled=arr(w.disabled,100).map(id);if(new Set(d.wheel.disabled).size!==d.wheel.disabled.length||d.wheel.disabled.some(x=>!ids.has(x)))throw new Error('暫停候選資料不一致。');d.wheel.awardEnabled=bool(w.awardEnabled);d.wheel.repeatPrize=bool(w.repeatPrize);d.wheel.prizes=arr(w.prizes,20).map(p=>({id:id(p.id),name:str(p.name,60),main:str(p.main,3),reserve:str(p.reserve,3)}));if(!d.wheel.prizes.length||new Set(d.wheel.prizes.map(p=>p.id)).size!==d.wheel.prizes.length)throw new Error('獎項設定錯誤。');d.wheel.prizes.forEach(p=>{C.integer(p.main,1,20,'正取');C.integer(p.reserve,0,20,'候補');});
+ d.wheel.events=arr(w.events,30).map(e=>{const event={id:id(e.id),at:num(e.at,0,8640000000000000),repeat:bool(e.repeat),slots:arr(e.slots,100).map(s=>{if(!['main','reserve'].includes(s.kind)||!['active','declined','promoted'].includes(s.status))throw new Error('名額狀態錯誤。');const weight=num(s.weight,1,1000),total=num(s.total,weight,100000);if(Math.abs(s.probability-weight/total)>1e-10)throw new Error('活動機率不一致。');return {id:id(s.id),name:str(s.name,200),weight,total,probability:weight/total,prizeId:id(s.prizeId),prize:str(s.prize,60),kind:s.kind,rank:num(s.rank,1,20),slotId:id(s.slotId),status:s.status,fillsRank:s.fillsRank===null?null:num(s.fillsRank,1,20)};}),log:arr(e.log,300).map(l=>({at:num(l.at,0,8640000000000000),text:str(l.text,5000)}))};if(!event.slots.length||new Set(event.slots.map(s=>s.slotId)).size!==event.slots.length)throw new Error('名額識別資料錯誤。');const prizes=new Set(event.slots.map(s=>s.prizeId));for(const pid of prizes){const slots=event.slots.filter(s=>s.prizeId===pid),mains=slots.filter(s=>s.kind==='main'),reserves=slots.filter(s=>s.kind==='reserve');if(!mains.length||new Set(slots.map(s=>s.id)).size!==slots.length)throw new Error('同一獎項不可重複候選。');for(const list of [mains,reserves])if(list.map(s=>s.rank).sort((a,b)=>a-b).some((n,i)=>n!==i+1))throw new Error('正取或候補順位不連續。');const filled=new Set(mains.filter(s=>s.status==='active').map(s=>s.rank));for(const s of slots){if(s.kind==='main'&&(s.status==='promoted'||s.fillsRank!==null))throw new Error('正取遞補欄位錯誤。');if(s.status==='promoted'){if(s.kind!=='reserve'||!mains.some(m=>m.rank===s.fillsRank)||filled.has(s.fillsRank))throw new Error('遞補名額不一致。');filled.add(s.fillsRank);}if(s.kind==='reserve'&&s.status==='active'&&s.fillsRank!==null)throw new Error('候補狀態不一致。');}}if(!event.repeat&&new Set(event.slots.map(s=>s.id)).size!==event.slots.length)throw new Error('此活動不允許跨獎項重複。');return event;});if(new Set(d.wheel.events.map(e=>e.id)).size!==d.wheel.events.length)throw new Error('活動識別碼重複。');
+ d.group.manual=bool(v.group.manual);const t=v.timer;d.timer={theme:t.theme===undefined?'blue':str(t.theme,12),display:bool(t.display),title:str(t.title,80),instruction:str(t.instruction,300),ending:str(t.ending,200),reminders:bool(t.reminders),rows:arr(t.rows,8).map(r=>({id:id(r.id),seconds:str(r.seconds,5),text:str(r.text,150),sound:bool(r.sound)}))};if(!timerThemes.some(theme=>theme.id===d.timer.theme))throw new Error('不支援的計時色系風格。');if(new Set(d.timer.rows.map(r=>r.id)).size!==d.timer.rows.length)throw new Error('提醒識別碼重複。');const times=new Set();d.timer.rows.forEach(r=>{const n=C.integer(r.seconds,1,86400,'提醒秒數');if(times.has(n))throw new Error('提醒時間不可重複。');times.add(n);});return d;
+}
+const originalSnapshot=snapshot;
+snapshot=function(){const result=originalSnapshot();result.version=2;return result;};
+validateSnapshot=function(input){if(!input||![1,2].includes(input.version))throw new Error('這不是支援的第 1／2 版活動工具備份。');const out=originalValidateSnapshot({...input,version:1});out.enhanced=validateExtras(input.data.enhanced,out);const raw=input.data;
+ const transfer=(a,b)=>{if(!a||!b)return;a.results.forEach((s,i)=>{const t=b.results[i];if(t.prize!==undefined){if(typeof t.prize!=='string'||!t.prize||t.prize.length>60||!['main','reserve'].includes(t.kind)||!Number.isInteger(t.rank)||t.rank<1||t.rank>20||typeof t.prizeId!=='string'||!/^[a-zA-Z0-9_-]+$/.test(t.prizeId))throw new Error('抽取獎項資料錯誤。');Object.assign(s,{prize:t.prize,prizeId:t.prizeId,kind:t.kind,rank:t.rank});}});};transfer(out.wheel.result,raw.wheel.result);out.wheel.records.forEach((r,i)=>transfer(r,raw.wheel.records?.[i]||raw.wheel.result));
+ if(out.group.result&&raw.group.result.manual!==undefined){if(typeof raw.group.result.manual!=='boolean')throw new Error('分組調整標記錯誤。');out.group.result.manual=raw.group.result.manual;}
+ for(const mode of ['down','up','watch']){const r=raw.timer.tasks[mode].reminderState;if(r!==undefined){if(mode!=='down'||!r||!Number.isInteger(r.stage)||r.stage<0||r.stage>=out.timer.tasks.down.plan.length||!Number.isFinite(r.previous)||r.previous<0||r.previous>3599999000||!Array.isArray(r.fired)||r.fired.length>8||new Set(r.fired).size!==r.fired.length||r.fired.some(id=>!out.enhanced.timer.rows.some(x=>x.id===id))||typeof r.message!=='string'||r.message.length>150||!Number.isInteger(r.seconds)||r.seconds<0||r.seconds>86400)throw new Error('計時提醒狀態錯誤。');out.timer.tasks.down.reminderState=clone(r);}}
+ return out;};
+function refreshExtras(){renderPrizeEditor();renderCandidateManager();renderAwardEvents();renderActivityStats();renderTimerExtras();syncRandom(false);syncWheel(false);renderGroupResult();syncTimer(false);}
+applyState=function(next){originalApplyState(next);refreshExtras();};
+resetModule=async function(mod){const old=clone(X()[mod]),before=state[mod].config||state[mod];await originalResetModule(mod);const after=state[mod].config||state[mod];if(before===after)return;X()[mod]=extraDefaults()[mod];refreshExtras();const oldUndo=undoAction;if(oldUndo){undoAction=()=>{X()[mod]=old;oldUndo();refreshExtras();};}persistSoon();};
+loadTemplate=async function(mod,index){const oldNames=state.wheel.config.names;await originalLoadTemplate(mod,index);if(mod==='wheel'&&state.wheel.config.names!==oldNames){X().wheel.disabled=[];renderPrizeEditor();syncWheel(false);}if(mod==='random')syncRandom(false);};
+sendToWheel=async function(names,label){await originalSendToWheel(names,label);renderCandidateManager();syncWheel(false);};
+clearModule=function(mod,what){const disabled=X().wheel.disabled.slice();originalClearModule(mod,what);if(mod==='random'){renderActivityStats();}if(mod==='wheel'){renderCandidateManager();const undo=undoAction;if(undo)undoAction=()=>{X().wheel.disabled=disabled;undo();renderCandidateManager();};}};
+const originalGroupOptions=updateGroupResultOptions;
+updateGroupResultOptions=function(key){originalGroupOptions(key);const r=state.group.result;if(r?.manual){r.summary='已手動調整；'+r.teams.reduce((n,t)=>n+t.members.length,0)+' 人、'+r.teams.length+' 組；各組人數 '+r.teams.map(t=>t.members.length).join('、')+'。'+(state.group.config.leader?'各組已選組長。':'');renderGroupResult();persistSoon();}};
+const originalRecordButtons=syncWheelRecordButtons,originalClearRecords=clearWheelRecords;
+syncWheelRecordButtons=function(){originalRecordButtons();if(X().wheel.events.length)$('wheel-clear-all').disabled=!!wheelRun;};
+clearWheelRecords=function(all){if(wheelRun)return;const events=clone(X().wheel.events);if(all)X().wheel.events=[];originalClearRecords(all);renderAwardEvents();const undo=undoAction;if(all&&undo)undoAction=()=>{X().wheel.events=events;undo();renderAwardEvents();};};
+let catalogMeasureContext=null,catalogLayoutFrame=0;
+function fitWheelCatalog(){
+ if(!catalogMeasureContext)catalogMeasureContext=document.createElement('canvas').getContext('2d');
+ $$('#wheel-catalog,#group-catalog,#timer-catalog').forEach(box=>{const width=box.getBoundingClientRect().width;if(width<=0)return;
+ box.querySelectorAll('.catalog-quick').forEach(button=>{const title=button.querySelector('strong'),style=getComputedStyle(title),letter=parseFloat(style.letterSpacing)||0;if(catalogMeasureContext)catalogMeasureContext.font=style.font;
+  // 字級保持不變；短標題一列最多三格，較長兩格，長標題獨占一列。副文字自然換行。
+  const measured=catalogMeasureContext?catalogMeasureContext.measureText(title.textContent).width:Array.from(title.textContent).length*parseFloat(style.fontSize);
+  const needed=Math.max(100,Math.ceil(measured+Array.from(title.textContent).length*letter+26));
+  button.style.setProperty('--catalog-basis',needed<=(width-16)/3?'calc((100% - 16px)/3)':needed<=(width-8)/2?'calc((100% - 8px)/2)':'100%');
+ });
+ });
+}
+function queueCatalogLayout(){cancelAnimationFrame(catalogLayoutFrame);catalogLayoutFrame=requestAnimationFrame(fitWheelCatalog);}
+const originalRenderCatalog=renderWheelCatalog,originalCatalogControls=syncWheelCatalogControls;
+renderWheelCatalog=function(){originalRenderCatalog();
+ $$('[data-wheel-quick]').forEach(button=>{const t=templates.wheel[Number(button.dataset.wheelQuick)];if(t.desc.includes('最後留存為最強')){const description=button.querySelector('small'),text=description.textContent+'・抽籤最後留存的姓名 為 最強者';description.textContent=text;button.title=text;}});
+ queueCatalogLayout();};
+syncWheelCatalogControls=function(){originalCatalogControls();$('wheel-catalog-default').disabled=!!wheelRun||!templates.wheel.length;};
+function setupModuleQuickCatalogs(){
+ for(const mod of ['group','timer']){
+  const isGroup=mod==='group',tip=isGroup?'快速填入成員名單及分組設定；不會自動分組。':'快速填入倒數、正向、多階段或碼表設定；不會自動開始。';
+  const list=h('div',{id:mod+'-catalog',class:'catalog-grid','aria-label':isGroup?'隨機分組快速載入名單':'計時快速載入範本'});
+  templates[mod].forEach((t,i)=>list.append(h('button',{type:'button',class:'catalog-quick','data-module-quick':mod+':'+i,'aria-pressed':'false',title:t.desc+'。'+tip,onclick:()=>loadTemplate(mod,i)},h('strong',{},t.name),h('small',{},t.desc))));
+  const actions=h('div',{class:'catalog-heading-actions'},h('button',{type:'button',class:'btn compact soft','data-template':mod,title:tip},'載入範本'));if(!isGroup)actions.append(timerClearTemplateButton('btn compact ghost danger'));
+  const section=h('div',{class:'wheel-catalog',id:mod+'-quick-section'},h('div',{class:'catalog-heading'},h('strong',{},'快速載入名單'),actions),h('p',{class:'hint'},templates[mod].length+(isGroup?' 套名單範本・點選後填入名單與分組方式，按「開始分組」才會產生結果。':' 套計時範本・點選後填入時間與計時方式，範例名稱會同步顯示為活動標題。按「開始計時」才會開始。')),list,h('p',{class:'hint'},isGroup?'取代現有名單或分組結果前會先確認；其他工具的資料保留。':'包含單段倒數、正向、多階段循環與碼表。清除目前範本會停止並重設本模式的計時、清空活動文字；其他模式資料與範本清單保留，可立即復原。'));
+  document.querySelector('#panel-'+mod+' .settings .card-heading').after(section);
+ }
+}
+function syncModuleCatalogControls(mod){
+ if(!['group','timer'].includes(mod))return;
+ const config=mod==='group'?state.group.config:currentTimeConfig();
+ $$('[data-module-quick^="'+mod+':"]').forEach(button=>{const i=Number(button.dataset.moduleQuick.split(':')[1]),t=templates[mod][i],expected=mod==='group'?{...defaults.group,...t.config}:{...timeDefaults(),...t.config};
+  const active=(mod==='group'||state.timer.mode===t.mode&&X().timer.display&&X().timer.title===t.name)&&Object.keys(expected).every(k=>JSON.stringify(config[k])===JSON.stringify(expected[k]));button.setAttribute('aria-pressed',String(active));
+ });
+ if(mod==='timer'){const base=state.timer.mode==='up'?{...timeDefaults(),goal:false}:timeDefaults(),x=X().timer,hasData=x.display||!!x.title||!!x.instruction||x.ending!==extraDefaults().timer.ending||currentTask().status!=='idle'||Object.keys(base).some(k=>JSON.stringify(config[k])!==JSON.stringify(base[k]));$$('[data-timer-clear-template]').forEach(button=>button.disabled=timerTransition||!hasData);}
+}
+function timerClearTemplateButton(className){return h('button',{type:'button',class:className,'data-timer-clear-template':'true',title:'停止並重設目前模式的計時、清空活動文字，保留範本清單與其他模式資料；可立即復原。',onclick:clearTimerTemplate},'清除目前範本');}
+async function clearTimerTemplate(){
+ const mode=state.timer.mode;if(!await ask('清除目前計時範本？會停止並重設「'+clockNames[mode]+'」、清空分段及活動文字，恢復此模式的基本設定；其他計時模式與範本清單保留。','清除目前範本'))return;
+ const oldTimer=clone(state.timer),oldExtras=clone(X().timer);for(const [key,t]of Object.entries(oldTimer.tasks)){if(t.status==='running'){t.base=C.elapsed(state.timer.tasks[key]);t.status='paused';t.started=0;}}
+ soundStop();state.timer.configs[mode]=mode==='up'?{...timeDefaults(),goal:false}:timeDefaults();state.timer.tasks[mode]=idleTask();const d=extraDefaults().timer;Object.assign(X().timer,{display:false,title:'',instruction:'',ending:d.ending});
+ writeTimerForm();renderTimerExtras();syncTimer(false);mark('timer');toast('已清除目前範本；範本清單與其他計時模式保留。',()=>{state.timer=oldTimer;X().timer=oldExtras;writeTimerForm();renderTimerExtras();syncTimer(false);persistSoon();});
+}
+const originalGroupCatalogSync=syncGroup,originalTimerCatalogSync=syncTimer,originalQuickTemplateLoad=loadTemplate;
+syncGroup=function(...args){originalGroupCatalogSync(...args);syncModuleCatalogControls('group');};
+syncTimer=function(...args){originalTimerCatalogSync(...args);syncModuleCatalogControls('timer');};
+loadTemplate=async function(mod,index){const t=templates[mod]?.[index],before=mod==='timer'&&t?state.timer.configs[t.mode]:null;await originalQuickTemplateLoad(mod,index);if(mod==='timer'&&t&&state.timer.configs[t.mode]!==before){X().timer.display=true;X().timer.title=t.name;renderTimerExtras();updateTimer();persistSoon();}syncModuleCatalogControls(mod);queueCatalogLayout();};
+const originalQuickOpenTemplates=openTemplates;
+openTemplates=function(mod){$('templates-dialog').dataset.templateModule=mod;originalQuickOpenTemplates(mod);};
+const timerThemes=[{id:'blue',name:'經典藍',color:'#2785e0',description:'原本的藍色星光風格'},{id:'purple',name:'極光紫',color:'#9251d1',description:'紫色漸層與柔亮光環'},{id:'green',name:'翡翠綠',color:'#119c79',description:'翡翠綠漸層與薄荷光環'},{id:'rose',name:'玫瑰紅',color:'#d33478',description:'玫瑰紅漸層與粉色光環'},{id:'amber',name:'琥珀金',color:'#ce8a19',description:'琥珀金漸層與暖金光環'}];
+function applyTimerTheme(){const selected=X().timer.theme||'blue';$('timer-display').dataset.timerTheme=selected;$$('[data-timer-theme-option]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.timerThemeOption===selected)));}
+function setupTimerThemes(){
+ const options=h('div',{class:'timer-theme-options'},timerThemes.map(theme=>h('button',{type:'button',class:'timer-theme-choice','data-timer-theme-option':theme.id,'aria-pressed':'false',title:theme.name+'：'+theme.description+'。只改變外觀，不會重設計時。',onclick:()=>{X().timer.theme=theme.id;applyTimerTheme();mark('timer');}},h('span',{class:'timer-theme-dot',style:'background:'+theme.color,'aria-hidden':'true'}),theme.name)));
+ const selector=h('div',{id:'timer-theme-selector',class:'timer-theme-selector',role:'group','aria-label':'選擇計時色系風格'},h('strong',{class:'timer-theme-label'},'色系風格'),options,h('p',{class:'hint timer-theme-hint'},'可隨時切換，倒數、正向與碼表共用；計時、活動文字及提醒設定會保留。'));
+ document.querySelector('#timer-display .result-top').after(selector);applyTimerTheme();
+}
+function initializeExtras(){sourceUI();wheelExtrasUI();groupExtrasUI();timerExtrasUI();
+ setupTimerThemes();
+ setupModuleQuickCatalogs();
+ $('wheel-catalog-default').addEventListener('click',()=>{if(wheelRun)return;const i=templates.wheel.findIndex(t=>t.isDefault);loadTemplate('wheel',i>=0?i:0);});
+ if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(queueCatalogLayout);['wheel-catalog','group-catalog','timer-catalog'].forEach(id=>observer.observe($(id)));}
+ window.addEventListener('resize',queueCatalogLayout);document.fonts?.ready.then(queueCatalogLayout);
+}
+initializeExtras();
+
 initialize();
+refreshExtras();
 })();
 </script>
 </body>
