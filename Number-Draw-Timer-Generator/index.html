@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta name="description" content="免安裝、可離線使用的亂數、加權轉盤、平均分組與計時工具。名單只在你的裝置處理。">
-<title>亂數、轉盤抽籤、分組和選舉、計時產生器</title>
+<title>亂數、轉盤抽籤、分組、理監事選舉、計時產生器</title>
 <style>
 :root{--bg:#f3f6fc;--paper:#fff;--text:#17243b;--muted:#596981;--line:#dfe6f1;--blue:#2456d9;--blue-dark:#183eaa;--tint:#edf3ff;--purple:#7542cf;--teal:#08796f;--amber:#a65b09;--error:#b42336;--radius:20px;--shadow:0 8px 32px #263a6808;--accent:var(--blue)}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:20px}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI","Microsoft JhengHei",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.48}button,a,input,select,textarea,summary{touch-action:manipulation}button,input,select,textarea,summary{outline-offset:4px}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #4e82f4}input:focus,textarea:focus,select:focus{outline:3px solid #2463dc23;border-color:#3872e6}button{transition:background .18s,box-shadow .18s,transform .18s}button:not(:disabled):active{transform:translateY(1px)}h1,h2,h3,p{margin:0}h2{font-size:1.25rem;letter-spacing:-.025em}h3{font-size:1rem}small,.small{font-size:.875rem}svg{display:block}.ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.hidden,[hidden]{display:none!important}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.skip{position:fixed;left:12px;top:-80px;background:#fff;padding:12px;z-index:100}.skip:focus{top:12px}.wrap{max-width:1280px;margin:auto;padding:0 28px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:22px;padding-bottom:20px}.brand{display:flex;align-items:center;gap:10px;font-weight:750;letter-spacing:.04em}.brand-mark{display:grid;grid-template-columns:repeat(2,7px);gap:3px;padding:10px;border-radius:12px;background:#e5edff}.brand-mark i{width:7px;height:7px;border-radius:2px;background:#2b60dc}.brand-mark i:nth-child(2){background:#8d6de0}.brand-mark i:nth-child(3){background:#1c9b9e}.brand-mark i:last-child{background:#9bb8f2}.top-actions{display:flex;gap:8px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:1px solid var(--line);border-radius:11px;padding:9px 15px;background:#fff;color:var(--text);font-weight:650;line-height:1.35}.btn:hover:not(:disabled){background:#f2f5fc;border-color:#bdcce5}.btn.primary{background:var(--blue);color:white;border-color:var(--blue);box-shadow:0 4px 10px #2456d91c}.btn.primary:hover:not(:disabled){background:var(--blue-dark)}.btn.soft{background:var(--tint);color:#204eae;border-color:#dce7ff}.btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}.btn.danger{color:var(--error)}.btn.compact{padding:7px 11px;font-size:.875rem}.btn.wide{width:100%;min-height:50px}.link-btn{border:0;background:none;color:#2858be;text-decoration:underline;text-underline-offset:3px;padding:8px;font-size:.875rem;min-height:44px}
@@ -891,6 +891,12 @@ textarea.roster-input{min-height:380px}
 #el-setup .el-input-notice{padding:5px 10px;margin-bottom:4px}
 #el-setup #el-alert{margin:0}
 #el-setup .el-footer-left{align-items:center;gap:10px}
+.el-chair-toggle{display:inline-flex;align-items:center;gap:6px;margin:0;padding:6px 10px;border:1px solid #5ca99a;border-radius:8px;background:#c3f1e7;color:#114c43;font-size:.85rem;font-weight:700;line-height:1.35;cursor:pointer}
+.el-chair-toggle input{margin:0;accent-color:#08776b}
+.el-chair-toggle:hover{background:#aee9dc}
+.el-announcement-heading{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:22px 0 10px}
+#el-result .el-announcement-heading h4{margin:0}
+.el-row[hidden]{display:none}
 .el-box details,#el-result details{padding:12px 15px;background:white;border:1px solid var(--edge);border-radius:12px;margin:12px 0;overflow:auto}
 .el-box summary,#el-result summary{font-weight:bold;cursor:pointer}
 .el-box details[open] summary,#el-result details[open] summary{margin-bottom:14px}
@@ -975,6 +981,89 @@ body.el-projecting{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.el-play *,.el-play:before,.el-play:after{animation:none!important}}
 
 </style>
+<style>
+.tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+.tabs .tab{min-width:0}
+#tab-election .tab-icon,
+#tab-election[aria-selected=true] .tab-icon,
+#el-quick-templates .catalog-quick strong,
+#el-template-dialog .template-option strong{color:#aa7508}
+#tab-election .tab-icon svg{width:26px;height:26px}
+#tab-timer .tab-icon,
+#timer-catalog .catalog-quick strong,
+#templates-dialog[data-template-module="timer"] .template-option strong{color:#ff33cc}
+#panel-election{--accent:#224b79;color:#163555;min-width:0}
+#panel-election [hidden],#el-show [hidden]{display:none!important}
+.el-progress{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));list-style:none;padding:0;margin:0 0 16px;gap:8px}
+.el-progress li{padding:8px 10px;border:1px solid #dbe4f1;background:#ecf1f8;color:#445979;border-radius:8px;text-align:center;font-weight:700;font-size:.9rem}
+.el-progress li[data-status=done]{color:#0a5f4f;background:#e5f4ed;border-color:#a8d5bf}
+.el-progress li[data-status=done]::before{content:'✓ '}
+.el-progress li[data-status=current]{color:#143653;background:#fff0bf;border-color:#d7b353}
+.el-progress li[data-status=skip]{background:#f1f3f7}
+.el-workspace{display:grid;grid-template-columns:minmax(280px,.75fr) minmax(0,1.25fr);gap:16px;align-items:start;margin-bottom:16px}
+#el-entry,#el-summary,.el-display{min-width:0;background:white;border:1px solid #dce5ef;border-radius:16px;padding:16px;box-shadow:0 2px 8px #16395508}
+#el-open{margin:0 0 10px}
+#el-quick-section{margin:0 0 13px}
+#el-quick-templates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#el-quick-templates .catalog-quick{width:100%;min-width:0}
+#el-quick-templates [data-el-template=blank]{grid-column:1/-1}
+#el-open svg{flex:none}
+.el-backup{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+#el-note{margin:8px 0 0}
+#el-summary summary{cursor:pointer;font-weight:750;color:#183e66}
+.el-summary-title{font-size:1.15rem;font-weight:800;margin:10px 0 4px;overflow-wrap:anywhere}
+.el-summary-notice{font-size:.9rem;color:#874018}
+.el-summary-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.el-summary-groups>div{background:#f1f5fc;border-radius:10px;padding:9px 11px;min-width:0}
+.el-summary-groups>div:nth-child(2){background:#eaf6f0}
+.el-summary-groups h4{margin:0 0 5px}
+.el-summary-groups dl{margin:0;font-size:.87rem}
+.el-summary-groups dl div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;padding:2px 0}
+.el-summary-groups dd{font-weight:750;margin:0}
+.el-display{scroll-margin-top:12px;padding:0}
+.el-result-head{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:15px 22px;border-bottom:1px solid #dae4f0}
+.el-result-head h3{margin:0}
+#el-status{background:#eaf0fa;color:#224b79;font-size:.85rem;font-weight:750;border-radius:6px;padding:4px 8px}
+#el-result .el-empty{margin:0;padding:12px;color:#4e6580}
+#el-history{padding:0 22px}
+#el-history details{border:1px solid #dce4ef;border-radius:10px;padding:10px 14px;margin:0 0 16px}
+#el-history summary{font-weight:700;cursor:pointer}
+#el-vote-stats tbody td:first-child{cursor:help;text-decoration:underline dotted;text-underline-offset:3px}
+.el-history-list{list-style:none;margin:8px 0;padding:0}
+.el-history-list li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid #e7edf5}
+.el-history-list li span{margin-right:auto;overflow-wrap:anywhere}
+.el-search{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.9rem;font-weight:650;margin:12px 0 6px}
+.el-search input{font:inherit;border:1px solid #b7c9dc;color:#183655;border-radius:8px;padding:7px 9px;max-width:100%}
+#el-template-dialog{width:min(680px,calc(100vw - 24px))}
+.el-template-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.el-template-list button{min-width:0}
+#el-screen{overflow:auto}
+@media(min-width:960px) and (max-width:1199px){
+  .tabs .tab{padding:10px 9px;gap:7px}
+  .tabs .tab strong{font-size:1.12rem}
+}
+@media(min-width:600px) and (max-width:959px){
+  .tabs{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .tabs .tab{grid-column:span 2}
+  .tabs .tab:nth-last-child(-n+2){grid-column:span 3}
+  .tabs .tab strong{font-size:1.05rem}
+}
+@media(max-width:759px){
+  .el-workspace{grid-template-columns:minmax(0,1fr)}
+  .el-progress li{font-size:.8rem;padding:6px 3px}
+}
+@media(max-width:599px){
+  .tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tabs .tab:last-child{grid-column:1/-1}
+  .tabs .tab small{display:none}
+  .tabs .tab{min-height:55px;padding:8px;gap:6px}
+  .tabs .tab strong{font-size:1rem}
+  #el-result,.el-result-head{padding:12px}
+  #el-history{padding:0 12px}
+  .el-template-list{grid-template-columns:minmax(0,1fr)}
+}
+
+</style>
 </head>
 <body>
 <a class="skip" href="#main">跳至主要工具</a>
@@ -1000,11 +1089,12 @@ body.el-projecting{overflow:hidden}
 </defs></svg>
 <div class="wrap">
 <div class="topbar"><div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>日常活動工具箱</div><div class="top-actions"><button class="btn compact" id="help-btn"><svg class="ico"><use href="#i-info"/></svg>使用說明</button><button class="btn compact" id="data-btn"><svg class="ico"><use href="#i-file"/></svg>資料備份</button></div></div>
-<header class="hero"><div class="eyebrow">讓每個決定，都有好方法</div><h1>亂數、轉盤抽籤、分組和選舉、計時產生器</h1><p>抽號碼、轉盤選人、隨機分組、選舉與活動計時，一頁完成。</p><div class="hero-badges"><span><svg class="ico"><use href="#i-check"/></svg>免安裝・離線可用</span><span><svg class="ico"><use href="#i-shield"/></svg>名單只在你的裝置處理</span><span><svg class="ico"><use href="#i-template"/></svg>新手範本・立即上手</span></div><div class="hero-art" aria-hidden="true"><svg class="ico"><use href="#i-dice"/></svg></div></header>
+<header class="hero"><div class="eyebrow">讓每個決定，都有好方法</div><h1>亂數、轉盤抽籤、分組、理監事選舉、計時產生器</h1><p>抽號碼、轉盤抽籤、隨機分組、理監事選舉、活動計時，一頁完成。</p><div class="hero-badges"><span><svg class="ico"><use href="#i-check"/></svg>免安裝・離線可用</span><span><svg class="ico"><use href="#i-shield"/></svg>名單只在你的裝置處理</span><span><svg class="ico"><use href="#i-template"/></svg>新手範本・立即上手</span></div><div class="hero-art" aria-hidden="true"><svg class="ico"><use href="#i-dice"/></svg></div></header>
 <nav class="tabs" role="tablist" aria-label="選擇工具">
 <button class="tab" data-tab="random" id="tab-random" role="tab" aria-controls="panel-random" aria-selected="true"><span class="tab-icon"><svg class="ico"><use href="#i-dice"/></svg></span><span><strong>亂數／抽號碼</strong><small>從範圍中，選出幸運數字</small></span></button>
 <button class="tab" data-tab="wheel" id="tab-wheel" role="tab" aria-controls="panel-wheel" aria-selected="false" tabindex="-1"><span class="tab-icon"><svg class="ico"><use href="#i-wheel"/></svg></span><span><strong>轉盤抽籤</strong><small>把選擇，交給轉盤</small></span></button>
-<button class="tab" data-tab="group" id="tab-group" role="tab" aria-controls="panel-group" aria-selected="false" tabindex="-1"><span class="tab-icon"><svg class="ico"><use href="#i-users"/></svg></span><span><strong>隨機分組和選舉</strong><small>打散名單、選舉計票</small></span></button>
+<button class="tab" data-tab="group" id="tab-group" role="tab" aria-controls="panel-group" aria-selected="false" tabindex="-1"><span class="tab-icon"><svg class="ico"><use href="#i-users"/></svg></span><span><strong>隨機分組</strong><small>打散名單，平均分配</small></span></button>
+<button class="tab" type="button" data-tab="election" id="tab-election" role="tab" aria-controls="panel-election" aria-selected="false" tabindex="-1"><span class="tab-icon"><svg viewBox="0 0 32 32" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 14H3v15h26V14h-3M7 19h18M12 18 6 10l12-9 8 10-9 7"/><path d="m12 10 4 2 3-6"/></svg></span><span><strong>理監事選舉</strong><small>得票排名、當選公告</small></span></button>
 <button class="tab" data-tab="timer" id="tab-timer" role="tab" aria-controls="panel-timer" aria-selected="false" tabindex="-1"><span class="tab-icon"><svg class="ico"><use href="#i-timer"/></svg></span><span><strong>計時</strong><small>掌握每一段活動時間</small></span></button>
 </nav>
 <button id="timer-badge" class="timer-badge" aria-label="查看正在運作的計時器"><svg class="ico"><use href="#i-timer"/></svg><span id="timer-badge-text"></span></button>
@@ -1078,6 +1168,52 @@ body.el-projecting{overflow:hidden}
 <details class="formula"><summary><svg class="ico"><use href="#i-info"/></svg>分配公式與注意事項</summary><div id="group-formula" class="formula-content"></div></details></div></div>
 <details class="card history"><summary><svg class="ico"><use href="#i-file"/></svg>最近 10 次分組 <span class="tag" id="group-history-count">0 筆</span></summary><div class="history-content" id="group-history"></div></details>
 </section>
+<section id="panel-election" role="tabpanel" aria-labelledby="tab-election" data-module="election" hidden>
+  <div class="module-head">
+    <div><h2>理監事選舉</h2><p>輸入得票、處理同票抽籤，再公布當選名單。</p></div>
+    <div class="head-controls">
+      <div class="segmented" aria-label="工具箱共用介面模式">
+        <button type="button" data-mode="election" data-advanced="false" aria-pressed="true" title="切換五項工具的簡易模式">簡易</button>
+        <button type="button" data-mode="election" data-advanced="true" aria-pressed="false" title="切換五項工具的進階模式">進階</button>
+      </div>
+      <button type="button" class="btn soft" id="el-templates-top"><svg class="ico" aria-hidden="true"><use href="#i-template"/></svg>載入範本</button>
+    </div>
+  </div>
+  <ol class="el-progress" id="el-progress" aria-label="選舉進度">
+    <li>選舉設定</li><li>名單檢查</li><li>同票抽籤</li><li>當選公告</li>
+  </ol>
+  <div class="el-workspace">
+    <div id="el-entry">
+      <section class="wheel-catalog" id="el-quick-section" aria-labelledby="el-quick-title">
+        <div class="catalog-heading">
+          <strong id="el-quick-title">快速載入選舉範本</strong>
+          <button type="button" class="btn compact soft" id="el-templates">載入範本</button>
+        </div>
+        <p class="hint">點選範本即可填入名單和名額，再開啟下方的選舉設定。</p>
+        <div class="catalog-grid" id="el-quick-templates"></div>
+      </section>
+      <div class="el-backup">
+        <button type="button" id="el-backup" class="btn compact">下載選舉備份</button>
+        <button type="button" id="el-restore" class="btn compact">還原選舉備份</button>
+        <input id="el-restore-file" type="file" accept=".json,application/json" hidden>
+      </div>
+      <p class="hint" id="el-note" role="status">請下載 JSON 備份，以便下次接續名單、抽籤或已鎖定的場次。</p>
+    </div>
+    <details id="el-summary" open>
+      <summary>選舉設定摘要</summary>
+      <div id="el-summary-body"></div>
+    </details>
+  </div>
+  <section id="el-display" class="el-display" aria-label="選舉結果">
+    <div class="el-result-head">
+      <h3 id="el-result-title" tabindex="-1">選舉結果</h3>
+      <span id="el-status" role="status"></span>
+    </div>
+    <div id="el-result"></div>
+    <div id="el-history"></div>
+  </section>
+</section>
+
 <section id="panel-timer" role="tabpanel" aria-labelledby="tab-timer" data-module="timer" hidden style="--accent:var(--amber)">
 <div class="module-head"><div><h2>專注當下，時間交給我們</h2><p>倒數、正向計時與碼表，為每一段活動找到合適的節奏。</p></div><div class="head-controls"><div class="segmented" aria-label="計時介面模式"><button data-mode="timer" data-advanced="false" aria-pressed="true">簡易</button><button data-mode="timer" data-advanced="true" aria-pressed="false">進階</button></div><button class="btn soft" data-template="timer"><svg class="ico"><use href="#i-template"/></svg>載入範本</button></div></div>
 <div class="work-grid"><div class="card settings"><div class="card-body"><div class="card-heading"><h3 class="section-icon"><svg class="ico"><use href="#i-timer"/></svg>選擇計時方式</h3></div>
@@ -1096,7 +1232,7 @@ body.el-projecting{overflow:hidden}
 <details class="formula"><summary><svg class="ico"><use href="#i-info"/></svg>計時公式與注意事項</summary><div id="timer-formula" class="formula-content"></div></details></div></div>
 </section>
 </main>
-<p class="subnote" style="text-align:center;margin-top:25px">所有運算在此裝置完成。需要保留名單與活動紀錄時，可使用「資料備份」。</p>
+<p class="subnote" style="text-align:center;margin-top:25px">所有運算在此裝置完成。需要保留名單與活動紀錄時，可使用「資料備份」。<br>修改日期：115/12/18-1256</p>
 </div>
 <dialog id="templates-dialog" aria-labelledby="templates-title"><div class="dialog-head"><h2 id="templates-title">載入範本</h2><button class="btn ghost" data-close-dialog aria-label="關閉範本"><svg class="ico"><use href="#i-close"/></svg></button></div><div class="dialog-body"><p class="hint" style="margin:0 0 16px">只填入目前工具的設定，不會自動開始。其他工具的資料會保留。</p><div class="template-grid" id="template-options"></div></div></dialog>
 <dialog id="g-numbered-dialog" aria-labelledby="g-numbered-title" style="width:min(520px,calc(100vw - 28px));margin:auto"><form id="g-numbered-form" novalidate>
@@ -1108,11 +1244,11 @@ body.el-projecting{overflow:hidden}
 <div class="error" id="g-numbered-error" role="alert"></div><p class="hint">確認載入會取代目前分組設定、名單及本次結果；既有歷史會保留。載入後按「開始分組」產生結果。</p></div>
 <div class="dialog-footer"><button type="button" class="btn" id="g-numbered-cancel">取消</button><button type="submit" class="btn primary">確認載入</button></div></form></dialog>
 <dialog id="confirm-dialog" aria-labelledby="confirm-title"><div class="dialog-head"><h2 id="confirm-title">確認操作</h2></div><div class="dialog-body"><p id="confirm-message" style="white-space:pre-line"></p></div><div class="dialog-footer"><button class="btn" id="confirm-cancel">取消</button><button class="btn primary" id="confirm-ok">確認</button></div></dialog>
-<dialog id="help-dialog" aria-labelledby="help-title"><div class="dialog-head"><h2 id="help-title">一分鐘上手</h2><button class="btn ghost" data-close-dialog aria-label="關閉說明"><svg class="ico"><use href="#i-close"/></svg></button></div><div class="dialog-body"><p><strong>1. 選工具</strong>：抽數字、轉盤、分組或計時。</p><p><strong>2. 載入範本或輸入資料</strong>：範本只填入設定，不會自動開始。</p><p><strong>3. 看規則，再開始</strong>：設定區下方會顯示本次規則；「公式與注意事項」可展開查看。</p><hr class="divider"><p><strong>簡易／進階</strong>只切換設定的顯示。已啟用的進階規則仍會顯示於摘要。</p><p><strong>名單與原始資料</strong>彼此獨立。轉盤移除候選，不會刪掉原始名單或其他工具的成員。</p><p><strong>同名者</strong>視為不同筆，請以座號或編號協助辨識。</p><p><strong>離線使用</strong>：將本 HTML 保留在裝置，直接以瀏覽器開啟即可。程式沒有外部資源。</p><p><strong>保存資料</strong>：預設只留在目前頁面，可下載 JSON 備份。此裝置保存受瀏覽器政策影響。</p><p><strong>計時提醒</strong>：切到其他工具仍繼續計時；關閉網頁或裝置休眠時，無法保證準時響鈴。</p><p><strong>放大展示</strong>：點結果區右上角的放大圖示。按 Esc 或同一按鈕離開。</p></div></dialog>
-<dialog id="data-dialog" aria-labelledby="data-title"><div class="dialog-head"><h2 id="data-title">資料備份與保存</h2><button class="btn ghost" data-close-dialog aria-label="關閉資料備份"><svg class="ico"><use href="#i-close"/></svg></button></div><div class="dialog-body"><p>將四個工具的設定、名單、結果與歷史下載成 JSON，下次可匯入接續使用。計時資料會以暫停狀態還原。</p><div class="actions"><button class="btn primary" id="backup-export"><svg class="ico"><use href="#i-download"/></svg>下載完整備份</button><button class="btn" id="backup-import"><svg class="ico"><use href="#i-file"/></svg>匯入 JSON</button><input id="backup-file" type="file" accept=".json,application/json" hidden></div><div class="storage-option"><label class="check"><input type="checkbox" id="save-device"><span>將名單與活動紀錄保存在此裝置</span></label><p class="hint" id="storage-status">預設不永久保存名單。開啟後，會在此瀏覽器保存；清除瀏覽器資料、更換裝置或檔案位置，可能無法保留。</p><button class="btn compact danger" id="storage-delete" style="margin-top:12px">刪除此程式的本機備份</button></div><p class="notice">備份包含你輸入的姓名及結果，請自行保管。本機歷史方便留存，並非第三方防竄改證明。匯入檔案上限 5 MB。</p><div class="error" id="backup-error" role="alert"></div></div></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"><div class="dialog-head"><h2 id="help-title">一分鐘上手</h2><button class="btn ghost" data-close-dialog aria-label="關閉說明"><svg class="ico"><use href="#i-close"/></svg></button></div><div class="dialog-body"><p><strong>1. 選工具</strong>：抽數字、轉盤抽籤、隨機分組、理監事選舉或計時。</p><p><strong>2. 載入範本或輸入資料</strong>：範本只填入設定，不會自動開始。</p><p><strong>3. 看規則，再開始</strong>：設定區下方會顯示本次規則；「公式與注意事項」可展開查看。</p><hr class="divider"><p><strong>簡易／進階</strong>由五項工具共用，切換後會同步顯示或收合進階操作。已啟用的進階規則仍會顯示於摘要。</p><p><strong>名單與原始資料</strong>彼此獨立。轉盤移除候選，不會刪掉原始名單或其他工具的成員。</p><p><strong>同名者</strong>視為不同筆，請以座號或編號協助辨識。</p><p><strong>離線使用</strong>：將本 HTML 保留在裝置，直接以瀏覽器開啟即可。程式沒有外部資源。</p><p><strong>保存資料</strong>：預設只留在目前頁面，可下載 JSON 備份。此裝置保存受瀏覽器政策影響。</p><p><strong>計時提醒</strong>：切到其他工具仍繼續計時；關閉網頁或裝置休眠時，無法保證準時響鈴。</p><p><strong>放大展示</strong>：點結果區右上角的放大圖示。按 Esc 或同一按鈕離開。</p></div></dialog>
+<dialog id="data-dialog" aria-labelledby="data-title"><div class="dialog-head"><h2 id="data-title">資料備份與保存</h2><button class="btn ghost" data-close-dialog aria-label="關閉資料備份"><svg class="ico"><use href="#i-close"/></svg></button></div><div class="dialog-body"><p>將五個工具的設定、名單、結果與紀錄下載成 JSON，含已抽定的選舉順位和待完成的抽籤。計時資料會以暫停狀態還原。</p><div class="actions"><button class="btn primary" id="backup-export"><svg class="ico"><use href="#i-download"/></svg>下載完整備份</button><button class="btn" id="backup-import"><svg class="ico"><use href="#i-file"/></svg>匯入 JSON</button><input id="backup-file" type="file" accept=".json,application/json" hidden></div><div class="storage-option"><label class="check"><input type="checkbox" id="save-device"><span>將名單與活動紀錄保存在此裝置</span></label><p class="hint" id="storage-status">預設不永久保存名單。開啟後，會在此瀏覽器保存；清除瀏覽器資料、更換裝置或檔案位置，可能無法保留。</p><button class="btn compact danger" id="storage-delete" style="margin-top:12px">刪除此程式的本機備份</button></div><p class="notice">備份包含你輸入的姓名及結果，請自行保管。本機歷史方便留存，並非第三方防竄改證明。匯入檔案上限 5 MB。</p><div class="error" id="backup-error" role="alert"></div></div></dialog>
 <dialog id="copy-dialog" aria-labelledby="copy-title"><div class="dialog-head"><h2 id="copy-title">手動複製結果</h2><button class="btn ghost" data-close-dialog aria-label="關閉手動複製"><svg class="ico"><use href="#i-close"/></svg></button></div><div class="dialog-body"><p class="hint">瀏覽器未允許自動複製。請選取下方文字，再使用複製功能。</p><label for="copy-text">結果文字</label><textarea id="copy-text" readonly rows="10"></textarea><button class="btn" id="copy-select" style="margin-top:10px">選取全部文字</button></div></dialog>
 <div id="toast" class="toast" role="status" hidden><span id="toast-text"></span><button id="toast-undo" hidden>復原</button></div><div id="announcer" class="sr-only" role="status" aria-live="polite"></div>
-<footer class="footer"><div>彭榮生 製作</div><div>--04 修訂版 · 穩定性、兩區開獎與資料處理</div></footer>
+<footer class="footer"><div>彭榮生 製作</div></footer>
 <!-- 核心計算與畫面程式均內嵌；離線不需外部檔案。 -->
 <script id="core-script">
 'use strict';
@@ -1514,7 +1650,7 @@ const ToolCore = (() => {
 'use strict';
 const C=ToolCore,$=id=>document.getElementById(id),$$=selector=>[...document.querySelectorAll(selector)];
 const clone=value=>JSON.parse(JSON.stringify(value)),fmt=n=>Number(n).toLocaleString('zh-TW'),percent=n=>(n*100).toFixed(2).replace(/\.?0+$/,'')+'%';
-const SVG='http://www.w3.org/2000/svg',STORE='activity-studio-offline-04-v1';let serial=0;
+const SVG='http://www.w3.org/2000/svg',STORE='activity-studio-offline-05-v1';let serial=0;
 const uid=()=>Date.now().toString(36)+'_'+(++serial).toString(36);
 function h(tag,props={},...children){const n=document.createElement(tag);for(const [k,v]of Object.entries(props)){if(v===null||v===undefined)continue;if(k==='class')n.className=v;else if(k==='text')n.textContent=v;else if(k.startsWith('on'))n.addEventListener(k.slice(2).toLowerCase(),v);else if(k in n&&k!=='role')n[k]=v;else n.setAttribute(k,String(v));}for(const child of children.flat()){if(child!=null)n.append(child instanceof Node?child:document.createTextNode(String(child)));}return n;}
 function icon(name){const s=document.createElementNS(SVG,'svg');s.setAttribute('class','ico');s.setAttribute('aria-hidden','true');const u=document.createElementNS(SVG,'use');u.setAttribute('href','#i-'+name);s.append(u);return s;}
@@ -1919,8 +2055,8 @@ function validateSnapshot(input){
  const history=(raw,max)=>list(raw,max).map(e=>({at:num(e.at,0,8640000000000000),summary:text(e.summary,50000),text:text(e.text,220000)}));
  const head=raw=>({at:num(raw.at,0,8640000000000000),summary:text(raw.summary,50000)});
  const id=v=>{text(v,70);if(!/^[a-zA-Z0-9_-]+$/.test(v))throw new Error('識別碼格式不正確。');return v;};
- const out={active:one(d.active,['random','wheel','group','timer']),advanced:{},random:{config:cfg('random',d.random?.config)},wheel:{config:cfg('wheel',d.wheel?.config)},group:{config:cfg('group',d.group?.config)},timer:{mode:one(d.timer?.mode,['down','up','watch']),sound:bool(d.timer.sound),volume:int(d.timer.volume,0,100),configs:{},tasks:{}}};
- Object.keys(state.advanced).forEach(k=>out.advanced[k]=bool(d.advanced?.[k]));
+ const out={active:one(d.active,['random','wheel','group','election','timer']),advanced:{},random:{config:cfg('random',d.random?.config)},wheel:{config:cfg('wheel',d.wheel?.config)},group:{config:cfg('group',d.group?.config)},timer:{mode:one(d.timer?.mode,['down','up','watch']),sound:bool(d.timer.sound),volume:int(d.timer.volume,0,100),configs:{},tasks:{}}};
+ for(const tool of ['random','wheel','group','timer'])out.advanced[tool]=bool(d.advanced?.[tool]);
  const pool=d.random.pool;if(!pool)throw new Error('缺少抽號候選池。');let poolLimit=1000000,poolExclude=new Set();
  // 候選池有自己的規則快照；不能用「已編輯但尚未重啟」的新範圍去否定舊索引。
  if(pool.key!==null){text(pool.key,200000);const spec=C.specFromKey(pool.key);poolLimit=spec.N0;poolExclude=spec.exclude;}
@@ -2037,7 +2173,7 @@ function restoreModule(mod,old){if(mod==='timer'){soundStop();for(const task of 
 function clearModule(mod,what){if(mod==='random'&&randomRollTimer===-1)return toast('請先完成本次抽取。');if(mod==='wheel'&&wheelRun)return toast('請先完成本次抽取。');const old=moduleBackup(mod),m=state[mod];
  if(what==='input'){if(mod==='random'){m.config.min='';m.config.max='';m.config.count='';m.config.exclude='';m.config.doubleZero=false;m.pool={key:null,used:[]};}else{m.config.names='';if(mod==='group'&&m.config.method==='numbered')m.config.total='';if(mod==='wheel'){m.entries=[];m.removed=[];wheelView=null;}}}
  m.result=null;if(mod==='wheel')m.records=[];writeConfig(mod);if(mod==='random'){renderRandomResult();syncRandom(false);}if(mod==='wheel'){renderWheelResult();renderWeights();syncWheel(false);}if(mod==='group'){renderGroupResult();syncGroup(false);}persistSoon();toast(what==='input'?'已清空此工具的輸入與本次結果。':'已清空本次結果，歷史仍保留。',()=>restoreModule(mod,old));}
-async function resetModule(mod){if(mod==='random'&&randomRollTimer===-1)return toast('請先完成本次抽取。');if(mod==='wheel'&&wheelRun)return toast('請先完成本次抽取。');if(mod==='timer'&&activeTask()&&!await ask('恢復基本設定會停止並清空目前計時資料，但不影響其他三個工具。','重設計時工具'))return;const old=moduleBackup(mod);
+async function resetModule(mod){if(mod==='random'&&randomRollTimer===-1)return toast('請先完成本次抽取。');if(mod==='wheel'&&wheelRun)return toast('請先完成本次抽取。');if(mod==='timer'&&activeTask()&&!await ask('恢復基本設定會停止並清空目前計時資料，其他工具的資料會保留。','重設計時工具'))return;const old=moduleBackup(mod);
  if(mod==='timer'){soundStop();state.timer={mode:'down',sound:true,volume:50,configs:{down:timeDefaults(),up:{...timeDefaults(),goal:false},watch:timeDefaults()},tasks:{down:idleTask(),up:idleTask(),watch:idleTask()}};writeTimerForm();syncTimer(false);}
  else{state[mod].config=clone(defaults[mod]);if(mod==='random')state.random.pool={key:null,used:[]};if(mod==='wheel'){state.wheel.entries=[];state.wheel.removed=[];state.wheel.result=null;state.wheel.records=[];wheelView=null;syncWheelEntries();renderWheelResult();renderWeights();}writeConfig(mod);({random:syncRandom,wheel:syncWheel,group:syncGroup}[mod])(false);}
  setAdvanced(mod,false);persistSoon();toast('已恢復此工具的基本設定，歷史紀錄保留。',()=>restoreModule(mod,old));}
@@ -2048,7 +2184,7 @@ function resultText(mod){if(mod==='random')return state.random.result?.values.jo
 function initEvents(){
  $('wheel-catalog-import').addEventListener('click',()=>{if(!wheelRun)$('wheel-catalog-file').click();});
  $('wheel-catalog-file').addEventListener('change',importWheelCatalogFile);
- $$('[data-tab]').forEach(b=>{b.addEventListener('click',()=>setTab(b.dataset.tab));b.addEventListener('keydown',e=>{const mods=['random','wheel','group','timer'],i=mods.indexOf(b.dataset.tab);let j;if(e.key==='ArrowRight')j=(i+1)%4;if(e.key==='ArrowLeft')j=(i+3)%4;if(e.key==='Home')j=0;if(e.key==='End')j=3;if(j!==undefined){e.preventDefault();setTab(mods[j],true);}});});
+ $$('[data-tab]').forEach(b=>{b.addEventListener('click',()=>setTab(b.dataset.tab));b.addEventListener('keydown',e=>{const mods=$$('[data-tab]').map(tab=>tab.dataset.tab),i=mods.indexOf(b.dataset.tab);let j;if(e.key==='ArrowRight')j=(i+1)%mods.length;if(e.key==='ArrowLeft')j=(i+mods.length-1)%mods.length;if(e.key==='Home')j=0;if(e.key==='End')j=mods.length-1;if(j!==undefined){e.preventDefault();setTab(mods[j],true);}});});
  $$('[data-mode]').forEach(b=>b.addEventListener('click',()=>setAdvanced(b.dataset.mode,b.dataset.advanced==='true')));
  $$('[data-template]').forEach(b=>b.addEventListener('click',()=>openTemplates(b.dataset.template)));
  $$('[data-quick]').forEach(b=>b.addEventListener('click',()=>{const [mod,i]=b.dataset.quick.split(':');loadTemplate(mod,Number(i));}));
@@ -2096,9 +2232,9 @@ function initEvents(){
  $('timer-copy').addEventListener('click',()=>copy(clockNames[state.timer.mode]+'｜'+$('timer-digits').textContent+'｜'+$('timer-state').textContent));
  $('lap-copy').addEventListener('click',()=>copy(lapText()));$('lap-csv').addEventListener('click',()=>{const rows=lapRows();if(!rows.length)return toast('請先記錄分段。');download('碼表分段.csv',C.csv([['分段','本段時間','總經過時間'],...rows]),'text/csv;charset=utf-8');});
  $('timer-badge').addEventListener('click',()=>{const running=activeTask();if(running){state.timer.mode=running[0];writeTimerForm();syncTimer();}setTab('timer');});
- $('backup-export').addEventListener('click',()=>{if(wheelRun||randomRollTimer===-1)return toast('請完成本次抽取後再備份。');try{const data=snapshot();validateSnapshot(data);const text=JSON.stringify(data,null,2);if(new Blob([text]).size>5*1024*1024)throw new Error('備份超過 5 MB，請先另存歷史，再清理歷史或重啟候選池。');const now=new Date(),stamp=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');download('活動工具備份-'+stamp+'.json',text,'application/json;charset=utf-8');$('backup-error').textContent='';}catch(e){$('backup-error').textContent='目前設定無法完整備份：'+e.message+' 請先修正設定再下載。';}});
+ $('backup-export').addEventListener('click',()=>{if(wheelRun||randomRollTimer===-1)return toast('請完成本次抽取後再備份。');try{const data=snapshot();validateSnapshot(data);const text=JSON.stringify(data,null,2);if(new Blob([text]).size>5*1024*1024)throw new Error('備份超過 5 MB，請先另存歷史，再清理歷史或重啟候選池。');const now=new Date(),stamp=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');download('活動工具備份-'+stamp+'.json',text,'application/json;charset=utf-8');electionBackupAPI.markSaved(data.data.election);$('backup-error').textContent='';}catch(e){$('backup-error').textContent='目前設定無法完整備份：'+e.message+' 請先修正設定再下載。';}});
  $('backup-import').addEventListener('click',()=>{if(wheelRun||randomRollTimer===-1)return toast('請完成本次抽取後再匯入。');$('backup-file').click();});
- $('backup-file').addEventListener('change',async()=>{const file=$('backup-file').files[0];$('backup-file').value='';if(!file)return;if(wheelRun||randomRollTimer===-1)return toast('請完成本次抽取後再匯入。');try{if(file.size>5*1024*1024)throw new Error('檔案超過 5 MB。');const data=validateSnapshot(JSON.parse(await file.text()));if(!await ask('匯入將取代目前四個工具的設定、名單、結果與歷史紀錄。進行中的計時會停止，匯入計時會保持暫停。','確認匯入'))return;if(wheelRun||randomRollTimer===-1)return toast('請完成本次抽取後再匯入。');applyState(data);$('backup-error').textContent='';persistSoon();toast('備份已匯入，尚未自動執行任何操作。');}catch(e){$('backup-error').textContent='無法匯入：'+e.message;}});
+ $('backup-file').addEventListener('change',async()=>{const file=$('backup-file').files[0];$('backup-file').value='';if(!file)return;if(wheelRun||randomRollTimer===-1)return toast('請完成本次抽取後再匯入。');try{if(file.size>5*1024*1024)throw new Error('檔案超過 5 MB。');const data=validateSnapshot(JSON.parse(await file.text()));if(!await ask('匯入將取代備份所含工具的設定、名單、結果與歷史紀錄。舊版備份會保留目前的選舉資料。進行中的計時會停止，匯入計時會保持暫停。','確認匯入'))return;if(wheelRun||randomRollTimer===-1)return toast('請完成本次抽取後再匯入。');applyState(data);$('backup-error').textContent='';persistSoon();toast('備份已匯入，尚未自動執行任何操作。');}catch(e){$('backup-error').textContent='無法匯入：'+e.message;}});
  $('save-device').addEventListener('change',()=>{saveOnDevice=$('save-device').checked;if(saveOnDevice){persistSoon();$('storage-status').textContent='正在嘗試保存此裝置的資料…';}else{clearTimeout(persistTimeout);try{localStorage.removeItem(STORE);$('storage-status').textContent='已關閉保存並移除此程式的本機備份。頁面中的資料仍保留。';}catch{$('storage-status').textContent='已關閉自動保存；瀏覽器不允許刪除儲存資料，請使用瀏覽器設定管理。';}}});
  $('storage-delete').addEventListener('click',async()=>{if(!await ask('只刪除此程式在此瀏覽器保存的備份，不刪除目前頁面的資料。建議先下載 JSON 備份。','刪除本機備份'))return;try{clearTimeout(persistTimeout);localStorage.removeItem(STORE);saveOnDevice=false;$('save-device').checked=false;$('storage-status').textContent='已刪除此程式的本機備份；目前頁面的資料仍保留。';toast('已刪除本機備份。');}catch{$('storage-status').textContent='瀏覽器不允許操作儲存區，請使用瀏覽器設定管理。';}});
  document.addEventListener('fullscreenchange',updatePresentButtons);document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('wheel-inspect').hidden){closeWheelChoice();e.preventDefault();return;}const el=document.querySelector('.presenting');if(el){el.classList.remove('presenting');document.body.classList.remove('has-presentation');updatePresentButtons();}}});
@@ -3883,8 +4019,52 @@ function animateGroupReveal() {
   }
 }
 
-initialize();
-refreshExtras();
+// 自動保存和工具箱備份共用同一套選舉資料驗證。
+const toolboxSnapshot = snapshot;
+const toolboxValidate = validateSnapshot;
+const toolboxApply = applyState;
+const toolboxAdvanced = setAdvanced;
+const sharedTools = ['random','wheel','group','timer','election'];
+setAdvanced = function(mod,on) {
+  for (const tool of sharedTools) toolboxAdvanced(tool,on);
+};
+snapshot = function() {
+  const backup = toolboxSnapshot();
+  backup.version = 3;
+  backup.data.election = electionBackupAPI.snapshot();
+  return backup;
+};
+validateSnapshot = function(input) {
+  const isNew = input?.version === 3;
+  if(isNew&&(!input.data||typeof input.data!=='object'))throw new Error('備份缺少工具資料。');
+  const {election,...otherData}=isNew?input.data:{};
+  const imported = toolboxValidate(isNew ? {...input,version:2,data:otherData} : input);
+  // 舊版可為不同工具設定不同模式。採用上次所在工具的設定。
+  const shared = imported.advanced[imported.active] ?? imported.advanced.group;
+  imported.advanced = Object.fromEntries(sharedTools.map(tool=>[tool,shared]));
+  if (isNew) imported.election = electionBackupAPI.validate(election);
+  else if (imported.active === 'election') throw new Error('舊版備份的工具分頁錯誤。');
+  return imported;
+};
+applyState = function(next) {
+  const {election,...otherTools} = next;
+  toolboxApply(otherTools);
+  if (election) electionBackupAPI.restore(election);
+};
+window.electionToolbox = {
+  persist: persistSoon,
+  savedElection(){
+    if(!saveOnDevice)return null;
+    try{return JSON.parse(localStorage.getItem(STORE))?.data?.election}catch{return null}
+  },
+  download
+};
+// 等選舉的表單與驗證函式完成初始化，再還原本機資料。
+document.addEventListener('DOMContentLoaded',()=>{
+  initialize();
+  refreshExtras();
+},{once:true});
+
 })();
 </script>
 <script>
@@ -4093,6 +4273,7 @@ function allocate(g){
     p.roles=p.out?['已放棄']:ranks.has(p)?positions(g,ranks.get(p)):[!p.votes&&!g.zero?'零票未列入':'未當選'];
   }
 }
+const isChairRole=role=>role==='理事長'||role==='副理事長';
 function sections(g){
   const out=[[g.label,g.winners],['常務'+g.label,g.winners.slice(0,g.exec)]];
   if(!g.k)out.push(['理事長',g.winners.slice(0,g.chair)],['副理事長',g.winners.slice(g.chair,g.chair+g.vice)]);
@@ -4103,11 +4284,11 @@ function conflicts(r){
   const active=r.groups.map(g=>g.winners.concat(g.reserve)),keys=new Set(active[1].map(p=>p.key));
   return [...new Set(active[0].filter(p=>keys.has(p.key)).map(p=>p.name))];
 }
-function stats(g){
+function stats(g,voters){
   return [['候選人',g.people.length],['當選',g.winners.length],['候補',g.reserve.length],['正取缺額',g.n-g.winners.length],['候補缺額',g.alt-g.reserve.length],
     ['未當選',g.people.length-g.winners.length-g.reserve.length-g.people.filter(p=>p.out).length],['放棄',g.people.filter(p=>p.out).length],
     ['得票合計',g.sum],['平均票數',g.people.length?Math.round(g.sum/g.people.length*100)/100:'—'],['最高票',g.ranked[0]?.votes??0],['最低票',g.ranked.at(-1)?.votes??0],['當選最低票',g.winners.at(-1)?.votes??'—'],
-    ['同票抽籤',g.blocks.filter(b=>b.draw).length+' 組'],['單人上限',g.limit],['當選率',(100*g.winners.length/g.people.length).toFixed(1)+'%']];
+    ['同票抽籤',g.blocks.filter(b=>b.draw).length+' 組'],['單人上限',g.limit],['當選率',(100*g.winners.length/g.people.length).toFixed(1)+'%'], ...extraVoteStats(g,voters)];
 }
 function title(r){return r.unit+'　第'+chinese(r.term)+'屆理監事選舉'}
 function fileName(r){return (r.unit+'-第'+chinese(r.term)+'屆理監事當選名單-'+r.date).replace(/[\\/:*?"<>|]/g,'_')}
@@ -4166,16 +4347,24 @@ async function readRows(file,k){
   const nc=hdr<0?0:rows[hdr].indexOf('姓名'),vc=hdr<0?1:rows[hdr].findIndex(v=>/^(得票數?|票數)$/.test(v));
   return rows.slice(hdr+1).filter(a=>a[nc]||a[vc]).map(a=>[a[nc],a[vc]].join(' ').trim()).join('\n');
 }
-function reports(r){
-  const ranking=g=>[['原排名','姓名','得票數','目前職務','原始行號','同票順位'],...g.ranked.map(p=>[p.rank,p.name,p.votes,p.roles.join('、'),p.line,p.drawRank||''])];
+const reportRoles=(roles,showChairs)=>(showChairs?roles:roles.filter(role=>!isChairRole(role))).join('、');
+function rankingReport(g,showChairs){
+  return [['原排名','姓名','得票數','目前職務','原始行號','同票順位'],
+    ...g.ranked.map(p=>[p.rank,p.name,p.votes,reportRoles(p.roles,showChairs),p.line,p.drawRank||''])];
+}
+function reports(r,showChairs=true){
+  const [directorStats,supervisorStats]=r.groups.map(g=>stats(g,r.voters));
   const records=[['組別','項目','票數','抽籤順位','姓名','原始結果','抽籤時間']];
-  r.draws.forEach((b,i)=>b.order.forEach((p,j)=>records.push([i+1,sides[b.k],b.votes,j+1,p.label,positions(r.groups[b.k],b.start+j).join('、'),b.time])));
+  r.draws.forEach((b,i)=>b.order.forEach((p,j)=>records.push([i+1,sides[b.k],b.votes,j+1,p.label,reportRoles(positions(r.groups[b.k],b.start+j),showChairs),b.time])));
+  const announcement=r.groups.flatMap(g=>sections(g)
+    .filter(([role])=>showChairs||!isChairRole(role))
+    .flatMap(([role,list])=>list.map((p,j)=>[role,j+1,p.label,p.votes])));
   return [
-    ['當選公告表',[['職稱','序號','姓名','得票數'],...r.groups.flatMap(g=>sections(g).flatMap(([key,list])=>list.map((p,j)=>[key,j+1,p.label,p.votes])))]],
-    ...r.groups.map(g=>[g.label+'完整排名',ranking(g)]),
+    ['當選公告表',[['職稱','序號','姓名','得票數'],...announcement]],
+    ...r.groups.map(g=>[g.label+'完整排名',rankingReport(g,showChairs)]),
     ['同票抽籤紀錄表',records],
-    ['選舉統計',[['項目',...sides],['總投票人數',r.voters??'未填',r.voters??'未填'],...stats(r.groups[0]).map(([key,v],i)=>[key,v,stats(r.groups[1])[i][1]]),['結果狀態',r.locked?'已鎖定':'未鎖定']]],
-    ['異動紀錄',[['時間','事項'],...r.log]]
+    ['選舉統計',[['項目',...sides],['總投票人數',r.voters??'未填',r.voters??'未填'],...directorStats.map(([key,v],i)=>[key,v,supervisorStats[i][1]]),['結果狀態',r.locked?'已鎖定':'未鎖定']]],
+    ['異動紀錄',[['時間','事項'],...r.log.map(([time,message,withoutChairs])=>[time,showChairs?message:withoutChairs??message])]]
   ];
 }
 const mainNS='http://schemas.openxmlformats.org/spreadsheetml/2006/main',relNS='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
@@ -4296,7 +4485,7 @@ async function presentation(r){
   return z.generateAsync({type:'uint8array',compression:'DEFLATE'});
 }
 const tableHTML=data=>'<table>'+data.map((row,i)=>`${i?'':'<thead>'}<tr>${row.map(x=>i?'<td>'+esc(x)+'</td>':'<th>'+esc(x)+'</th>').join('')}</tr>${i?'':'</thead>'}`).join('')+'</table>';
-async function printReport(r,format){
+async function printReport(r,format,showChairs){
   const frame=document.createElement('iframe');
   frame.style='position:fixed;left:-200vw;top:0;width:960px;height:720px;border:0';
   let content='';
@@ -4306,11 +4495,22 @@ async function printReport(r,format){
       const slide=xml(await z.file('ppt/slides/slide'+i+'.xml').async('string'));
       return slideTable(slide);
     }));
-    content=pages(r).map(({heading,k,rows},i)=>{
-      const {offset,widths,headerHeight,rowHeight,headerFont,rowFont}=tables[k];
+    const printPages=pages(r);
+    if(showChairs){
+      const chairs=sections(r.groups[0]).filter(([role])=>isChairRole(role))
+        .flatMap(([role,list])=>list.map((p,i)=>[String(i+1),role,p.label]));
+      if(chairs.length){
+        const supervisorPage=printPages.findIndex(p=>p.k===1);
+        printPages.splice(supervisorPage,0,{k:0,heading:'第'+chinese(r.term)+'屆正、副理事長名單',rows:chairs,chairPage:true});
+      }
+    }
+    content=printPages.map(({heading,k,rows,chairPage},i)=>{
+      const {offset,widths:templateWidths,headerHeight,rowHeight,headerFont,rowFont}=tables[k];
       const toPx=emu=>emu/9525;
       const left=toPx(+offset.getAttribute('x')),top=toPx(+offset.getAttribute('y'));
-      const width=toPx(widths.reduce((sum,w)=>sum+w,0));
+      const totalWidth=templateWidths.reduce((sum,w)=>sum+w,0);
+      const widths=chairPage?[.12,.22,.66].map(fraction=>fraction*totalWidth):templateWidths;
+      const width=toPx(totalWidth);
       const columns=widths.map(w=>`<col style="width:${toPx(w)}px">`).join('');
       const headers=['序號','職稱','姓名'].map(x=>`<th style="height:${toPx(headerHeight)}px;font-size:${headerFont}pt">${x}</th>`).join('').repeat(widths.length/3);
       const body=rows.map(row=>'<tr>'+row.map((name,j)=>{
@@ -4322,7 +4522,7 @@ async function printReport(r,format){
       return `<section class="s${k}"><img src="data:image/png;base64,${bg}"><h1>${heading}</h1><table style="left:${left}px;top:${top}px;width:${width}px"><colgroup>${columns}</colgroup><tr>${headers}</tr>${body}</table><footer><span>投票日期：${r.date.replaceAll('-','/')}</span><span>${esc(r.unit)}</span><span>${i+1}</span></footer></section>`;
     }).join('');
   }else{
-    const tbl=reports(r);
+    const tbl=reports(r,showChairs);
     content=(format===1?[0]:format===2?[1,2,4,5]:[3]).map(i=>`<article><h2>${esc(title(r))}</h2><h3>${tbl[i][0]}　${r.date}</h3>${tbl[i][1].length>1?tableHTML(tbl[i][1]):'本次無紀錄'}</article>`).join('');
   }
   document.body.append(frame);
@@ -4338,11 +4538,11 @@ async function printReport(r,format){
   frame.contentWindow.onafterprint=()=>{document.title=original;setTimeout(()=>frame.remove(),500)};
   frame.contentWindow.print();document.title=original;
 }
-async function output(r,kind){
+async function output(r,kind,showChairs){
   const name=fileName(r)+'.'+kind;
   if(kind==='pptx')return save(await presentation(r),name,'application/vnd.openxmlformats-officedocument.presentationml.presentation');
-  if(kind==='pdf')return printReport(r,+$('format').value);
-  const tables=reports(r);
+  if(kind==='pdf')return printReport(r,+$('format').value,showChairs);
+  const tables=reports(r,showChairs);
   if(kind==='xlsx')return save(await workbook(r,tables),name,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
   const data=[[title(r),r.date],...tables.flatMap(([label,rows])=>[[],[label],...rows])];
   const csv=kind==='csv';
@@ -4351,16 +4551,21 @@ async function output(r,kind){
 }
 
 const byId=id=>document.getElementById(id);
-const panel=byId('panel-group'),display=byId('group-display'),quick=byId('group-quick-section');
+const candidateLimit=99;
+const candidateLimitMessage='每份候選名單最多 '+candidateLimit+' 人';
+const panel=byId('panel-election'),display=$('display');
+const advancedButton=panel.querySelector('[data-advanced="true"]');
+const isAdvanced=()=>advancedButton.getAttribute('aria-pressed')==='true';
+let showChairRoles=true;
+const chairToggle=()=>`<label class="el-chair-toggle" title="同步設定選舉結果、完整排名、投影、列印及 TXT、CSV、XLSX 報表的職務顯示"><input type="checkbox" data-chair-toggle ${showChairRoles?'checked':''}>顯示「正、副理事長」</label>`;
 const btn=(id,text,extra='')=>`<button type="button" id='el-${id}' class="btn compact ${extra}">${text}</button>`;
 const number=(id,title,value,min,max)=>`<div class="el-field"><label for="el-${id}">${title}</label><div class="el-num"><input id="el-${id}" inputmode="numeric" type="number" step="1" min="${min}" max="${max}" value="${value}" placeholder="選填"><div>${[1,-1].map(d=>`<button type="button" aria-label="${d===1?'增加':'減少'}${title}" data-delta="${d}">${d===1?'▲':'▼'}</button>`).join('')}</div></div></div>`;
 const speed=id=>`<select id='el-${id}' class="el-speed" aria-label="動畫速度"><option value="1">標準速度</option><option value=".45">快速播放</option><option value="1.6">慢速播放</option><option value="0">關閉動畫</option></select>`;
 const iconMap={'理事':['✓','#1c589c'],'監事':['✓','#08735e'],'常務理事':['★','#6945a0'],'理事長':['♛','#965205'],'副理事長':['◆','#a34a16'],'常務監事':['★','#08635c'],'候補理事':['◇','#376391'],'候補監事':['◇','#22716f']};
 const ballot=`<svg viewBox="0 0 32 32" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 14H3v15h26V14h-3M7 19h18M12 18 6 10l12-9 8 10-9 7"/><path d="m12 10 4 2 3-6"/></svg>`;
-quick.insertAdjacentHTML('beforeend',`<button id="el-open" type="button" aria-pressed="false">${ballot}<span>理監事、正副理事長選舉<small>快速得票排名・同票抽籤・當選公告</small></span><b>›</b></button>
-<div id="el-side" hidden>${btn('config','選舉設定')+btn('normal','返回一般分組','ghost')}<p class="hint" id="el-note"></p></div>`);
-display.insertAdjacentHTML('beforeend',`<div id="el-result" hidden></div>`);
-display.querySelector('.group-result-heading').insertAdjacentHTML('beforeend',btn('top','開始投票','primary'));
+$('quick-section').insertAdjacentHTML('afterend',`<button id="el-open" type="button" aria-haspopup="dialog">${ballot}<span>理監事、正副理事長選舉<small>快速得票排名・同票抽籤・當選公告</small></span><b aria-hidden="true">›</b></button>`);
+// 兩個快速操作沿用原版的計票及設定入口。
+$('open').insertAdjacentHTML('afterend',`<div class="el-actions" id="el-side">${btn('top','開始投票','primary')}</div>`);
 document.body.insertAdjacentHTML('beforeend',`
 <dialog id="el-setup" class="el-box" aria-labelledby="el-title">
 <header class="el-head"><div><h2 id="el-title">理監事、正副理事長選舉</h2><small>依得票高低一次排名，同票以抽籤決定順位</small></div>${btn('close','關閉','ghost')}</header>
@@ -4373,7 +4578,7 @@ document.body.insertAdjacentHTML('beforeend',`
 <textarea id="el-list${k}" spellcheck="false" rows="6" placeholder="王大明 20&#10;陳美玲 18"></textarea>
 <div id="el-msg${k}" class="el-msg"></div>
 </div>`).join('')}</div>
-<p class="hint">每行一人，姓名後空一格填票數。可貼上 Excel 兩欄或分別匯入 TXT、CSV、XLSX。右下角可調整高度。</p>
+<p class="hint">每行一人，姓名後空一格填票數。${candidateLimitMessage}。可貼上 Excel 兩欄或分別匯入 TXT、CSV、XLSX。右下角可調整高度。</p>
 <details id="el-advanced"><summary>進階設定</summary>
 <div class="el-opts">
 <div class="el-field"><label for="el-velocity">動畫速度</label>${speed('velocity')}</div>
@@ -4383,28 +4588,17 @@ document.body.insertAdjacentHTML('beforeend',`
 <p class="hint">放棄、遞補與鎖定在選舉完成後的進階操作中辦理。</p>
 </details>
 </div>
-<footer class="el-foot"><p class="el-input-notice">注意：候選人姓名後方，請空一格，再加入票數</p><div class="el-line"><div class="el-footer-left"><div id="el-alert" role="status"></div>${btn('preset','恢復預設名單','ghost')}</div><div>${btn('keep','保留設定')+btn('begin','開始投票','primary')}</div></div></footer>
+<footer class="el-foot"><p class="el-input-notice">注意：候選人姓名後方，請空一格，再加入票數</p><div class="el-line"><div class="el-footer-left"><div id="el-alert" role="status"></div>${btn('preset','恢復預設名單','ghost')}${chairToggle()}</div><div>${btn('keep','保留設定')+btn('begin','開始投票','primary')}</div></div></footer>
 </dialog>
 <dialog id="el-ties" class="el-box" aria-label="同票抽籤中心"></dialog>
 <div id="el-show" role="dialog" aria-modal="true" aria-label="當選名單投影" hidden tabindex="-1"></div>`);
 
-let current=null,pending=null,archive=[],page=0,active=false,animating=false;
-const groupQuickButtons=[...quick.querySelectorAll('[data-module-quick^="group:"]')];
-const groupQuickSelection=new WeakMap();
-const groupQuickObserver=new MutationObserver(records=>{
-  if(!active)return;
-  for(const {target} of records){
-    if(target.getAttribute('aria-pressed')==='true'){
-      groupQuickSelection.set(target,true);
-      target.setAttribute('aria-pressed','false');
-    }
-  }
-});
-groupQuickButtons.forEach(button=>groupQuickObserver.observe(button,{attributes:true,attributeFilter:['aria-pressed']}));
+let current=null,pending=null,archive=[],viewed=null,page=0,animating=false;
+const shownResult=()=>viewed||current;
 // 提示同時提供給欄位、標籤及動態產生的操作按鈕。
 const electionHelp={
- open:'開啟選舉設定，輸入名單及得票數。',config:'開啟目前選舉設定。',normal:'返回一般分組，保留本頁選舉資料。',top:'依目前設定計算投票結果或繼續抽籤。',
- unit:'輸入單位名稱，會顯示於投影、報表及輸出檔名。',date:'選擇投票日期，輸出時以民國日期顯示。',term:'輸入選舉屆次，例如 9 表示第九屆。',voters:'輸入本次總投票人數，會顯示在選舉統計中。',
+ open:'開啟選舉設定，輸入名單及得票數。若正在抽籤，返回上次進度。',config:'開啟目前選舉設定。',top:'依目前設定計算投票結果或繼續抽籤。',
+ unit:'輸入單位名稱，會顯示於投影、報表及輸出檔名。',date:'選擇投票日期，輸出時以民國日期顯示。',term:'輸入選舉屆次，例如 9 表示第九屆。',voters:'填 300 人時，每位候選人最多得 300 票。若單人最多投 25 票，該組得票合計上限為 7,500 票。填 0 會略過這兩項檢核與投票使用率計算。',
  list0:'每行一位理事候選人，姓名後空一格填票數，例如王大明 20。可貼上 Excel 的姓名及票數兩欄。',list1:'每行一位監事候選人，姓名後空一格填票數，例如陳美玲 18。可貼上 Excel 的姓名及票數兩欄。',
  n0:'依票數選出的理事人數。',n1:'依票數選出的監事人數。',
  alt0:'正取理事選完後，依排名選出候補。例：設定 7 人但僅剩 5 位符合資格者，列為 5 位候補。',alt1:'正取監事選完後，依排名選出候補。例：設定 2 人但僅剩 1 位符合資格者，列為 1 位候補。',
@@ -4420,7 +4614,7 @@ const electionHelp={
  draw:'使用安全亂數一次決定本組同票者完整順位。確認後不可重抽。',again:'重播已產生的抽籤動畫，順位保持不變。',repeat:'重播投影動畫，結果保持不變。',next:'處理下一組同票，或公布選舉結果。',pause:'暫停並保留抽籤進度。',correct:'尚未抽籤時返回設定並修正資料。',
  project:'全螢幕顯示當選名單，可切換理事與監事。',first:'顯示理事及兼任職務。',second:'顯示監事及常務監事。',exit:'結束全螢幕投影。',pptx:'依範本下載可編輯的當選公告簡報。',txt:'下載純文字選舉報表。',csv:'下載可用試算表開啟的 CSV 報表。',xlsx:'下載包含公告、排名、抽籤及統計的 Excel 活頁簿。',
  format:'選擇公告簡報、當選公告表、完整選舉結果表或同票抽籤紀錄表。',pdf:'依選定格式開啟列印，可選擇另存 PDF。',
- manage:'放棄及遞補會保留異動紀錄。例：正取放棄後，由原候補第 1 名遞補，其他職務依原順位更新。鎖定後本場不可再修改、重抽或遞補；若需另行計票，可開新場次。資料僅留在目前頁面，關閉前請匯出。',
+ manage:'放棄及遞補會保留異動紀錄。例：正取放棄後，由原候補第 1 名遞補，其他職務依原順位更新。鎖定後本場不可再修改、重抽或遞補；若需另行計票，可開新場次。使用 JSON 備份可一併保留異動及鎖定狀態。',
  withdraw:'選擇已當選或候補的人員。例：正取放棄時，若有候補，依原候補順位遞補。',decline:'確認所選人員放棄後，依原候補順位遞補並記錄異動。例：候補第 1 名遞補正取，其他候補依序前移。兼任職務依新順位重新分配。',
  lock:'鎖定本場結果。鎖定後不可修改票數、重抽或辦理遞補，仍可匯出及投影。例：公告確認後鎖定；如需新的計票結果，可另開新場次。此功能用於防止誤操作。',
  new:'保留本頁先前結果並沿用設定開啟新場次。舊場次可下載 XLSX，關閉頁面前請先匯出。',distinct:'確認跨名單同名者均為不同人，解除公告限制。若為同一人，請先依適用規則處理。',resume:'返回選舉設定或繼續尚未完成的抽籤。'
@@ -4458,11 +4652,13 @@ function check(){
   validate('term','屆次',errors);
   validate('voters','總投票人數',errors);
   sides.forEach((role,k)=>{
-    const g=parseList($('list'+k).value,k);
+    const source=$('list'+k).value;
+    const g=parseList(source,k);
+    if(g.people.length>candidateLimit)g.errors.unshift(candidateLimitMessage);
     groups.push(g);
     const prop=id=>num(id+k);
     const n=prop('n'),limit=prop('limit'),alt=prop('alt'),exec=prop('exec');
-    Object.assign(g,{n,limit,alt,exec,zero:checked('zero'),chair:k?0:num('chair'),vice:k?0:num('vice')});
+    Object.assign(g,{source,n,limit,alt,exec,zero:checked('zero'),chair:k?0:num('chair'),vice:k?0:num('vice')});
     $('limit'+k).max=Math.max(0,n-Number(strict));
     $('exec'+k).max=k?1:n;
     $('vice').max=Math.max(0,Math.min(3,num('n0')-num('chair')));
@@ -4470,6 +4666,7 @@ function check(){
       validate(id+k,$(id+k).labels[0].textContent,g.errors);
     }
     if(!k){validate('chair','理事長',g.errors);validate('vice','副理事長',g.errors)}
+    checkVoteLimits(g,num('voters'));
     prepare(g,full);
     $('count'+k).textContent='目前 '+g.people.length+' 人';
     const zero=g.people.filter(p=>!p.votes).length;
@@ -4483,30 +4680,23 @@ function check(){
   nameLabels(groups);
   const dup=[...new Set(groups.flatMap(g=>g.people.filter(p=>p.dup).map(p=>p.name)))];
   if(dup.length)warnings.push('同名 '+dup.length+' 組（附票數）');
+  const issues=errors.slice();
   if(pending)errors.push('請先完成本次抽籤');
   if(current?.locked)errors.push('結果已鎖定，請由進階操作開新場次');
   $('alert').textContent=errors[0]||warnings.join('，')||'名單檢查完成';
   $('alert').className=errors.length?'el-err':warnings.length?'el-warn':'';
   $('begin').disabled=!!errors.length;
   const date=$('date').value;
-  return {groups,unit:$('unit').value.trim()||'單位名稱',date:(+date.slice(0,4)-1911)+date.slice(4),term:num('term'),voters:num('voters'),full,
+  const result={groups,unit:$('unit').value.trim()||'單位名稱',date:(+date.slice(0,4)-1911)+date.slice(4),term:num('term'),voters:num('voters'),full,
     draws:groups.flatMap(g=>g.blocks.filter(b=>b.draw)),log:[],warnings,errors,locked:false};
-}
-function useElection(on){
-  if(on&&!active)groupQuickButtons.forEach(button=>{
-    groupQuickSelection.set(button,button.getAttribute('aria-pressed')==='true');
-    button.setAttribute('aria-pressed','false');
-  });
-  if(!on&&active)groupQuickButtons.forEach(button=>button.setAttribute('aria-pressed',String(!!groupQuickSelection.get(button))));
-  active=on;panel.classList.toggle('el-active',on);$('open').setAttribute('aria-pressed',on);
-  $('result').hidden=$('side').hidden=$('top').hidden=!on;
-  if(on)render();
+  updateElectionSummary(result,issues);
+  return result;
 }
 function configure(){
-  useElection(true);
+  if(viewed){viewed=null;clearResultSearch();render()}
   if(pending)return drawView();
-  if(current?.locked){display.scrollIntoView({block:'start'});return}
-  $('advanced').open=panel.querySelector('[data-mode="group"][data-advanced="true"]').getAttribute('aria-pressed')==='true'||$('advanced').open;
+  if(current?.locked){focusElectionResult();return}
+  $('advanced').open=isAdvanced();
   dlg.showModal();dlg.querySelector('.el-content').scrollTop=0;
   for(let k=0;k<2;k++)grow($('list'+k));check();
 }
@@ -4515,14 +4705,15 @@ defaults.forEach((s,k)=>{
   loadList(k,s);
   const input=$('list'+k),file=$('file'+k);
   input.addEventListener('pointerdown',()=>{const h=input.offsetHeight;window.addEventListener('pointerup',()=>{if(input.offsetHeight!==h)input.dataset.manual='1'},{once:true})});
-  $('clear'+k).onclick=()=>{if(!input.value||confirm('清空'+sides[k]+'候選名單？')){loadList(k,'');check();input.focus()}};
+  $('clear'+k).onclick=()=>{if(!input.value||confirm('清空'+sides[k]+'候選名單？')){loadList(k,'');check();electionToolbox.persist();input.focus()}};
   $('import'+k).onclick=()=>file.click();
   file.onchange=async()=>{
     if(!file.files.length)return;
     try{
       const raw=await readRows(file.files[0],k),g=parseList(raw,k);
       if(!g.people.length)throw Error('未找到姓名及票數，請檢查前兩欄');
-      if(!input.value||confirm('讀到 '+g.people.length+' 筆。要取代'+sides[k]+'名單嗎？')){loadList(k,raw);check()}
+      if(g.people.length>candidateLimit)throw Error(candidateLimitMessage);
+      if(!input.value||confirm('讀到 '+g.people.length+' 筆。要取代'+sides[k]+'名單嗎？')){loadList(k,raw);check();electionToolbox.persist()}
     }catch(e){alert('匯入失敗。'+e.message)}finally{file.value=''}
   };
 });
@@ -4539,43 +4730,34 @@ dlg.oninput=e=>{
     if((e.target===n||e.target===$('strict'))&&max>=1&&(l.value===l.max||+l.value>max))l.value=max;
   }
   check();
+  electionToolbox.persist();
 };
-$('open').onclick=$('config').onclick=configure;
+$('open').onclick=configure;
 $('top').onclick=()=>{
-  if(pending||current||check().errors.length)return configure();
+  if(pending)return configure();
+  if(current||check().errors.length)return;
   $('begin').click();
 };
-$('normal').onclick=()=>useElection(false);
-quick.addEventListener('click',e=>{if(e.target.closest('[data-module-quick]'))useElection(false)},true);
-panel.querySelectorAll('[data-template="group"]').forEach(button=>button.addEventListener('click',()=>{
-  const options=byId('template-options'),dialog=byId('templates-dialog');
-  const election=document.createElement('button');
-  election.type='button';
-  election.className='template-option';
-  election.innerHTML=ballot+'<strong>理監事、正副理事長選舉</strong><small>快速得票排名・同票抽籤・當選公告</small>';
-  election.addEventListener('click',()=>{dialog.close();configure()});
-  options.append(election);
-}));
-byId('template-options').addEventListener('click',e=>{
-  if(e.target.closest('.template-option')&&!e.target.closest('.template-option')?.textContent.includes('理監事、正副理事長選舉'))useElection(false);
-},true);
-$('close').onclick=()=>{dlg.close();if(!current)useElection(false)};
-dlg.oncancel=()=>{if(!current)useElection(false)};
-$('keep').onclick=()=>{dlg.close();render()};
-$('preset').onclick=()=>{if(confirm('以預設的 50 位理事及 20 位監事取代兩份名單？')){defaults.forEach((s,k)=>loadList(k,s));check()}};
+$('close').onclick=()=>dlg.close();
+dlg.addEventListener('close',()=>{check();electionToolbox.persist()});
+$('keep').onclick=()=>{draftReviewed=true;dlg.close();render()};
+$('preset').onclick=()=>{if(confirm('以預設的 50 位理事及 20 位監事取代兩份名單？')){defaults.forEach((s,k)=>loadList(k,s));check();electionToolbox.persist()}};
 $('begin').onclick=()=>{
   const r=check();if(r.errors.length)return;
-  if(r.warnings.length&&!confirm(r.warnings.join('\n')+'\n確認依目前名單計票？'))return;
+  const demo=demoLists();
+  const notices=demo.concat(r.warnings);
+  if(notices.length&&!confirm(notices.join('\n')+'\n\n'+confirmationSummary(r)+'\n\n確認依目前名單計票？'))return;
   if(current&&!confirm('另開一次計票並保留原結果？同票須重新抽籤。'))return;
   if(current){archive.push(current);current=null}
-  pending=r;dlg.close();render();
+  r.demo=demo.join(' ');
+  viewed=null;pending=r;clearResultSearch();dlg.close();render();
   if(r.draws.length)drawView();else finish();
 };
 
 // 每一組只在第一次按下抽籤時取得亂數。重播及恢復只讀取已確定的順序。
 function bindSpeed(id){
   $(id).value=$('velocity').value;
-  $(id).onchange=()=>{$('velocity').value=$(id).value};
+  $(id).onchange=()=>{$('velocity').value=$(id).value;electionToolbox.persist()};
 }
 function play(el,draw=false){
   const t=motion();
@@ -4587,22 +4769,23 @@ function play(el,draw=false){
   el.classList.add('el-play');
   return t*(draw?2950:2180);
 }
-function drawView(index){
-  const r=pending||current;
+function drawView(index,record){
+  const r=record||pending;
+  const inProgress=r===pending;
   const unprocessed=r.draws.findIndex(b=>!b.order);
   const i=index??(unprocessed<0?r.draws.length-1:unprocessed),b=r.draws[i],g=r.groups[b.k],done=!!b.order;
   const list=done?b.order:b.list;
-  tie.innerHTML=`<header class="el-head"><h2>同票抽籤中心　${i+1} / ${r.draws.length}</h2><div>${pending&&unprocessed===0?btn('correct','返回修正','ghost'):''} ${btn('pause',pending?'暫停':'關閉','ghost')}</div></header>
+  tie.innerHTML=`<header class="el-head"><h2>同票抽籤中心　${i+1} / ${r.draws.length}</h2><div>${inProgress&&!r.draws.some(item=>item.order)?btn('correct','返回修正','ghost'):''} ${btn('pause',inProgress?'暫停':'關閉','ghost')}</div></header>
   <div class="el-content"><div class="el-queue">${r.draws.map((item,j)=>`<span class="${i===j?'el-focus':''}">${item.order?'✓ ':''}${j+1}. ${sides[item.k]}　${item.votes} 票 · ${item.list.length} 人</span>`).join('')}</div>
   <div class="el-stage el-drawing"><h2>${g.label}同票　${b.votes} 票</h2><p>${list.length} 人抽順位　${summary(g,b)}</p>
   <div class="el-deck">${list.map((p,j)=>`<div class="el-tile"><b>${done?'第 '+(j+1)+' 順位':'候選人 '+(j+1)}</b><strong>${esc(p.label)}</strong><small>${done?positions(g,b.start+j).join('、'):'待抽籤'}</small></div>`).join('')}</div></div>
   <p class="hint">${done?'抽定時間 '+esc(b.time)+'。重播不會改變順位。':'本組一次決定全部順位，確認後不能重抽。'}</p></div>
-  <footer class="el-foot el-line">${speed('tempo')}<div>${done?btn('again','重播動畫')+(pending?btn('next',i===r.draws.length-1?'公布選舉結果':'下一組抽籤','primary'):''):btn('draw','同票數自動抽籤','primary')}</div></footer>`;
+  <footer class="el-foot el-line">${speed('tempo')}<div>${done?btn('again','重播動畫')+(inProgress?btn('next',i===r.draws.length-1?'公布選舉結果':'下一組抽籤','primary'):''):btn('draw','同票數自動抽籤','primary')}</div></footer>`;
   if(!tie.open)tie.showModal();
   bindSpeed('tempo');$('pause').onclick=()=>tie.close();
   if($('correct'))$('correct').onclick=()=>{
     if(pending.draws.some(b=>b.order))return;
-    pending=null;tie.close();configure();
+    pending=null;tie.close();render();configure();
   };
   if(!done){
     $('draw').onclick=()=>{
@@ -4622,31 +4805,46 @@ function drawView(index){
       setTimeout(()=>{animating=false;buttons.forEach(el=>el.disabled=false)},ms);
     };
     $('again').onclick=replay;
-    if(pending)$('next').onclick=()=>{if(i===r.draws.length-1)finish();else drawView(i+1)};
+    if(inProgress)$('next').onclick=()=>{if(i===r.draws.length-1)finish();else drawView(i+1)};
     replay();
   }
 }
 tie.oncancel=e=>{if(animating)e.preventDefault()};
 function finish(){
   if(!pending||pending.draws.some(b=>!b.order))return;
-  tie.close();current=pending;pending=null;current.groups.forEach(allocate);
+  tie.close();current=pending;pending=viewed=null;current.groups.forEach(allocate);
   current.log.push([stamp(),'完成快速得票排名']);
   render();
   if(conflicts(current).length)resolveNotice();else show(0);
 }
 function resolveNotice(){
-  display.scrollIntoView({block:'start'});
+  focusElectionResult();
   $('conflict')?.focus();
 }
 const roleTitle=role=>`<span class="el-role" style="--role:${iconMap[role][1]}">${iconMap[role][0]} ${role}</span>`;
+document.addEventListener('change',event=>{
+  if(!event.target.matches('[data-chair-toggle]'))return;
+  showChairRoles=event.target.checked;
+  document.querySelectorAll('[data-chair-toggle]').forEach(input=>input.checked=showChairRoles);
+  document.querySelectorAll('[data-chair-role]').forEach(row=>row.hidden=!showChairRoles);
+  const ranking=$('director-ranking');
+  const r=shownResult();
+  if(r&&ranking)ranking.innerHTML=tableHTML(rankingReport(r.groups[0],showChairRoles));
+  filterElectionResults();
+  electionToolbox.persist();
+  fit();
+});
 function tiles(g){
-  return sections(g).map(([role,list])=>`<div class="el-row">${roleTitle(role)}<div class="el-people">${list.length?list.map((p,i)=>`<span class="el-tile"><i>${i+1}</i><span>${esc(p.label)}</span>${p.dup?'':`<small>${p.votes}票</small>`}</span>`).join(''):'—'}</div></div>`).join('');
+  return sections(g).map(([role,list])=>{
+    return `<div class="el-row" ${isChairRole(role)?(showChairRoles?'data-chair-role':'data-chair-role hidden'):''}>${roleTitle(role)}<div class="el-people">${list.length?list.map((p,i)=>`<span class="el-tile" data-person-id="${p.id}"><i>${i+1}</i><span>${esc(p.label)}</span>${p.dup?'':`<small>${p.votes}票</small>`}</span>`).join(''):'—'}</div></div>`;
+  }).join('');
 }
 function projection(){
-  const r=current,g=r.groups[page];
+  const r=shownResult(),g=r.groups[page];
   project.innerHTML=`<div id="el-screen" class="el-stage"><div id="el-sheet">
     <header><div class="el-project-unit">${esc(r.unit)}</div><small>投票日期 ${r.date}</small><h2>第${chinese(r.term)}屆${g.label}當選名單</h2></header>${tiles(g)}
-    </div></div><div class="el-controls">${btn('first','1　理事',page?'':'primary')+btn('second','2　監事',page?'primary':'')+speed('showSpeed')+btn('repeat','重播動畫')+btn('exit','結束投影')}</div>`;
+    </div></div><div class="el-controls">${chairToggle()+btn('first','1　理事',page?'':'primary')+btn('second','2　監事',page?'primary':'')+speed('showSpeed')}${projectionSizePicker()}${btn('repeat','重播動畫')+btn('exit','結束投影')}</div>`;
+  $('font-size').onchange=()=>{projectionSize=$('font-size').value;fit();electionToolbox.persist()};
   bindSpeed('showSpeed');$('first').onclick=()=>show(0);$('second').onclick=()=>show(1);
   $('exit').onclick=leave;$('repeat').onclick=()=>play($('screen'));
   fit();requestAnimationFrame(fit);play($('screen'));
@@ -4655,8 +4853,10 @@ function fit(){
   if(project.hidden)return;
   const paper=$('sheet'),box=$('screen');
   let pt=Math.min(36,Math.max(17,box.clientWidth/(page?38:52)));
+  if(projectionSize==='small')pt=Math.round(pt*.85);
+  if(projectionSize==='large')pt=Math.round(pt*1.2);
   paper.style.fontSize=pt+'px';
-  while(paper.scrollHeight>box.clientHeight-16&&pt>12){pt--;paper.style.fontSize=pt+'px'}
+  if(projectionSize!=='large')while(paper.scrollHeight>box.clientHeight-16&&pt>12){pt--;paper.style.fontSize=pt+'px'}
   box.scrollTop=0;
 }
 function show(i){
@@ -4670,7 +4870,7 @@ function show(i){
 function leave(){
   project.hidden=true;document.body.classList.remove('el-projecting');
   if(document.fullscreenElement===project)document.exitFullscreen().catch(()=>{});
-  display.scrollIntoView({block:'start'});play($('result'));
+  focusElectionResult();play($('result'));
 }
 document.addEventListener('fullscreenchange',()=>{if(!project.hidden&&!document.fullscreenElement)leave()});
 window.addEventListener('resize',fit);
@@ -4679,7 +4879,7 @@ project.onkeydown=e=>{
   if(e.target.tagName==='SELECT')return;
   if(['ArrowLeft','ArrowRight','PageDown','PageUp'].includes(e.key)){e.preventDefault();show(['ArrowLeft','PageUp'].includes(e.key)?0:1)}
   if(e.key==='Tab'){
-    const controls=[...project.querySelectorAll('button,select')];
+    const controls=[...project.querySelectorAll('button,select,input')];
     if(e.shiftKey&&[project,controls[0]].includes(e.target)){e.preventDefault();controls.at(-1).focus()}
     else if(!e.shiftKey&&e.target===controls.at(-1)){e.preventDefault();controls[0].focus()}
   }
@@ -4690,60 +4890,526 @@ function resignation(r){
   const g=r.groups.find(g=>g.ranked.some(p=>p.id===id)),p=g?.ranked.find(p=>p.id===id);
   if(!p||p.out)return;
   const next=g.winners.includes(p)?g.reserve[0]:null;
-  const msg=g.label+'名單的 '+p.label+' 放棄「'+p.roles.join('、')+'」。'+(next?'由 '+next.label+' 遞補。':'不另增候補。')+'其餘職務將依原順位重排。';
+  const message=showChairs=>g.label+'名單的 '+p.label+' 放棄「'+reportRoles(p.roles,showChairs)+'」。'+(next?'由 '+next.label+' 遞補。':'不另增候補。')+'其餘職務將依原順位重排。';
+  const msg=message(true),withoutChairs=message(false);
   if(!confirm(msg+'\n確定辦理？'))return;
-  p.out=true;allocate(g);r.log.push([stamp(),msg]);r.confirmed=false;render(true);
+  p.out=true;allocate(g);r.log.push([stamp(),msg,withoutChairs]);r.confirmed=false;render();
 }
-function render(advanced=false){
-  const target=$('result'),r=current;
-  $('note').textContent='選舉紀錄僅保留於本頁，請在關閉前匯出。';
-  $('config').disabled=!!r?.locked;
-  $('top').textContent=pending?'繼續抽籤':'開始投票';$('top').disabled=!!r?.locked;
-  const history=archive.length?`<details><summary>本頁先前結果（${archive.length} 場）</summary>${archive.map((item,i)=>`<p>${esc(title(item))}　${item.date}　${esc(item.log[0][0])} <button class="btn compact" data-old="${i}">下載完整 XLSX</button></p>`).join('')}</details>`:'';
+function render(){
+  const target=$('result'),r=shownResult();
+  const draft=check();
+  syncElectionTemplateControls();
+  $('open').title=pending?'繼續尚未完成的同票抽籤':current?.locked?'目前場次已鎖定，跳到選舉結果':'開啟選舉設定';
+  $('top').textContent=pending?'繼續抽籤':'開始投票';
+  $('top').hidden=!!current||(!pending&&!draftReviewed);
+  $('top').disabled=!pending&&!!draft.errors.length;
+  renderHistory();
+  electionToolbox.persist();
   if(!r){
-    target.innerHTML=`<div class="el-empty"><h3>${pending?'抽籤進度 '+pending.draws.filter(b=>b.order).length+' / '+pending.draws.length:'理監事、正副理事長選舉'}</h3>${btn('resume',pending?'繼續抽籤':'開啟選舉設定','primary')}</div>${history}`;
-    $('resume').onclick=configure;return;
+    target.innerHTML=pending?`<div class="el-empty"><p>已抽定 ${pending.draws.filter(b=>b.order).length}／${pending.draws.length} 組</p>${btn('resume','繼續抽籤','primary')}</div>`:'<p class="el-empty">完成計票後，當選名單與統計會顯示在這裡。</p>';
+    if(pending)$('resume').onclick=configure;
+    return;
   }
   const cross=conflicts(r),hold=cross.length&&!r.confirmed;
-  const advancedOn=advanced||panel.querySelector('[data-mode="group"][data-advanced="true"]').getAttribute('aria-pressed')==='true';
+  const advancedOn=isAdvanced();
   const tables=reports(r);
-  target.innerHTML=`<div class="el-line"><h3>${esc(title(r))}</h3><b>${r.locked?'已鎖定':hold?'待核對':'選舉完成'}</b></div>
-  <div class="el-result-unit">${esc(r.unit)}</div><p class="hint">投票日期 ${r.date}　·　依得票數及同票抽籤順位排列</p>
-  ${hold?`<div class="el-warning" id="el-conflict" tabindex="-1">理監事正取或候補出現同名　${cross.map(esc).join('、')}。若為同一人，請在進階操作中辦理其中一方放棄並遞補。${btn('distinct','確認均為不同人')}</div>`:''}
+  target.innerHTML=`<div class="el-line"><h3>${esc(title(r))}</h3><b>${viewed?'歷史場次 · ':''}${r.locked?'已鎖定':hold?'待核對':'選舉完成'}</b></div>
+  <div class="el-result-unit">${esc(r.unit)}</div><p class="hint">投票日期 ${r.date}　·　總投票人數 ${r.voters} 人　·　依得票數及同票抽籤順位排列</p>
+  ${r.demo?`<p class="el-warning">${esc(r.demo)}</p>`:''}
+  ${viewed?btn('return-current','返回目前場次'):''}
+  ${hold?`<div class="el-warning" id="el-conflict" tabindex="-1">理監事正取或候補出現同名　${cross.map(esc).join('、')}。${viewed?'本歷史場次有待核對紀錄。':'若為同一人，請切換上方的「進階」，再辦理其中一方放棄並遞補。'+btn('distinct','確認均為不同人')}</div>`:''}
   <div class="el-actions">${btn('project','全螢幕投影','primary')+btn('pptx','下載 PPTX','soft')+['txt','csv','xlsx'].map(x=>btn(x,x.toUpperCase())).join('')}</div>
   <div class="el-actions"><select id="el-format" aria-label="列印格式"><option value="0">選舉結果－公告用簡報</option><option value="1">當選公告表</option><option value="2">完整選舉結果表</option><option value="3">同票抽籤紀錄表</option></select>${btn('pdf','列印／另存 PDF')}</div>
-  <div id="el-announcement">${r.groups.map(g=>`<section class="el-announcement-group" data-election-group="${g.k}"><h4>${g.label}當選名單</h4>${tiles(g)}</section>`).join('')}</div>
-  <h4>選舉統計</h4>${tableHTML(tables[4][1])}
-  <details><summary>完整選舉結果</summary>${tables.slice(1,3).map(([t,a])=>'<h4>'+t+'</h4>'+tableHTML(a)).join('')}</details>
+  <label class="el-search">搜尋當選名單<input id="el-search-winners" type="search" placeholder="輸入候選人姓名" value="${esc(winnerQuery)}"></label><p id="el-winner-matches" class="hint" role="status" hidden></p>
+  <div id="el-announcement">${r.groups.map(g=>`<section class="el-announcement-group" data-election-group="${g.k}"><div class="el-announcement-heading"><h4>${g.label}當選名單</h4>${g.k===0?chairToggle():''}</div>${tiles(g)}</section>`).join('')}</div>
+  <h4>選舉統計</h4>${voteStatsTable(tables[4][1])}
+  <details><summary>完整選舉結果</summary><label class="el-search">搜尋完整排名<input id="el-search-ranking" type="search" placeholder="輸入候選人姓名" value="${esc(rankingQuery)}"></label><p id="el-ranking-matches" class="hint" role="status" hidden></p><h4>${tables[1][0]}</h4><div id="el-director-ranking">${tableHTML(rankingReport(r.groups[0],showChairRoles))}</div><h4>${tables[2][0]}</h4><div id="el-supervisor-ranking">${tableHTML(tables[2][1])}</div></details>
   <details><summary>同票抽籤紀錄（${r.draws.length} 組）</summary>${r.draws.map((b,i)=>`<button type="button" class="btn compact" data-replay="${i}">重播 ${sides[b.k]} ${b.votes} 票</button>`).join('')}${r.draws.length?tableHTML(tables[3][1]):'無同票抽籤'}</details>
-  <details id="el-manage" ${advancedOn||hold?'open':''}><summary>進階操作・放棄遞補與鎖定</summary>
+  ${viewed?'':`<details id="el-manage" ${advancedOn?'open':'hidden'}><summary>進階操作・放棄遞補與鎖定</summary>
   ${r.locked?'本場結果已鎖定。':`<p class="hint">放棄後只從原候補遞補，兼任職務依新順位更新。</p><div class="el-actions"><select id="el-withdraw" aria-label="選擇放棄人員"><option value="">請選擇人員</option>${r.groups.flatMap(g=>g.winners.concat(g.reserve).map(p=>`<option value="${p.id}">${esc(p.label)}　${p.roles.join('、')}</option>`)).join('')}</select>${btn('decline','放棄並遞補')+btn('lock','鎖定選舉結果','primary')}</div>`}
-  ${tableHTML(tables[5][1])}${btn('new','另開新場次','ghost')}</details>${history}`;
-  if(hold)$('distinct').onclick=()=>{if(confirm('已查核所有跨名單同名者均為不同人？')){r.confirmed=true;r.log.push([stamp(),'確認跨名單同名者均為不同人']);render();show(0)}};
+  ${tableHTML(tables[5][1])}${btn('new','另開新場次','ghost')}</details>`}`;
+  $('search-winners').oninput=e=>{winnerQuery=e.target.value;filterElectionResults()};
+  $('search-ranking').oninput=e=>{rankingQuery=e.target.value;filterElectionResults()};
+  filterElectionResults();
+  if(hold&&!viewed)$('distinct').onclick=()=>{if(confirm('已查核所有跨名單同名者均為不同人？')){r.confirmed=true;r.log.push([stamp(),'確認跨名單同名者均為不同人']);render();show(0)}};
   for(const id of ['project','pptx','txt','csv','xlsx','pdf']){
     $(id).disabled=!!hold;
     $(id).onclick=async()=>{
       const control=$(id);control.disabled=true;
-      try{if(id==='project')show(0);else await output(r,id)}catch(e){alert('輸出失敗。'+e.message)}finally{control.disabled=false}
+      try{if(id==='project')show(0);else await output(r,id,showChairRoles)}catch(e){alert('輸出失敗。'+e.message)}finally{control.disabled=false}
     };
+  }
+  if(viewed){
+    $('return-current').onclick=()=>{viewed=null;clearResultSearch();render();focusElectionResult()};
+    return;
   }
   if(!r.locked){
     $('decline').onclick=()=>resignation(r);
     $('lock').disabled=!!hold;
-    $('lock').onclick=()=>{if(confirm('鎖定後本場不得再更改票數、重抽或遞補。確認鎖定？')){r.locked=true;r.log.push([stamp(),'鎖定選舉結果']);render(true)}};
+    $('lock').onclick=()=>{if(confirm('鎖定後本場不得再更改票數、重抽或遞補。確認鎖定？')){r.locked=true;r.log.push([stamp(),'鎖定選舉結果']);render()}};
   }
-  $('new').onclick=()=>{if(confirm('將本場結果留在本頁先前紀錄，沿用設定另開一場？')){archive.push(r);current=null;configure()}};
+  $('new').onclick=()=>{
+    if(!confirm('將本場結果移至歷史場次，沿用設定另開一場？'))return;
+    archive.push(r);current=null;draftReviewed=false;clearResultSearch();render();
+    $('open').focus();
+  };
 }
 $('result').onclick=e=>{
   const a=e.target.dataset;
-  if(a.replay!==undefined)drawView(+a.replay);
-  if(a.old!==undefined)output(archive[+a.old],'xlsx').catch(e=>alert(e.message));
+  if(a.replay!==undefined)drawView(+a.replay,shownResult());
 };
-panel.addEventListener('click',e=>{
-  const b=e.target.closest('[data-mode="group"]');
-  if(b&&active&&$('manage'))$('manage').open=b.dataset.advanced==='true';
+const sharedModeObserver=new MutationObserver(()=>{
+  const manage=$('manage'),advanced=isAdvanced();
+  if(manage&&manage.hidden===advanced){
+    manage.hidden=!advanced;
+    manage.open=advanced;
+  }
 });
-window.addEventListener('beforeunload',e=>{if(pending||current||archive.length){e.preventDefault();e.returnValue=''}});
+sharedModeObserver.observe(advancedButton,{attributes:true,attributeFilter:['aria-pressed']});
+
+// 備份只記錄輸入、抽定順位及異動。還原時重新建立排名及席次的資料關聯。
+const electionFields=['unit','date','term','voters','list0','list1','n0','n1','alt0','alt1',
+  'limit0','limit1','exec0','exec1','chair','vice','velocity'];
+const draftChecks=['strict','zero'];
+const fontSizes=['auto','small','large'];
+const electionBackupSize=5*1024*1024;
+let draftReviewed=false,projectionSize='auto',templateId='default';
+
+function electionDraft(){
+  return Object.fromEntries([
+    ...electionFields.map(id=>[id,$(id).value]),...draftChecks.map(id=>[id,checked(id)])
+  ]);
+}
+function applyElectionDraft(draft){
+  for(const id of electionFields)$(id).value=draft[id];
+  for(const id of draftChecks)$(id).checked=draft[id];
+  for(const k of [0,1])grow($('list'+k),true);
+}
+function checkVoteLimits(g,voters){
+  if(voters<=0)return;
+  for(const p of g.people){
+    if(p.votes>voters)g.errors.push('第 '+p.line+' 行「'+p.name+'」得票超過總投票人數 '+voters+' 人');
+  }
+  if(g.sum>voters*g.limit)g.errors.push('得票合計 '+g.sum+' 票超過理論上限 '+(voters*g.limit)+' 票');
+}
+function extraVoteStats(g,voters){
+  const ceiling=voters>0?voters*g.limit:0;
+  const last=g.winners.at(-1), firstReserve=g.reserve[0];
+  const rounded=n=>Math.round(n*100)/100;
+  return [
+    ['正取應選人數',g.n],['候補設定人數',g.alt],
+    ['理論票數上限',ceiling||'—'],
+    ['票數使用率',ceiling?rounded(g.sum/ceiling*100)+'%':'—'],
+    ['距理論上限差額',ceiling?ceiling-g.sum:'—'],
+    ['平均每人投票數',ceiling?rounded(g.sum/voters):'—'],
+    ['候補最低票數',g.reserve.at(-1)?.votes??'—'],
+    ['最後正取與第一候補票差',last&&firstReserve?last.votes-firstReserve.votes:'—']
+  ];
+}
+function packRound(r){
+  if(!r)return null;
+  return {
+    unit:r.unit,date:r.date,term:r.term,voters:r.voters,demo:r.demo||'',
+    locked:!!r.locked,confirmed:!!r.confirmed,log:r.log,
+    groups:r.groups.map(({source,n,limit,alt,exec,chair,vice,zero,people})=>({
+      source,n,limit,alt,exec,chair,vice,zero,out:people.filter(p=>p.out).map(p=>p.id)
+    })),
+    draws:r.draws.map(b=>b.order?{ids:b.order.map(p=>p.id),time:b.time}:null)
+  };
+}
+function invalidElection(){
+  throw new Error('選舉備份資料格式或抽籤順位不一致。');
+}
+function savedText(value,max){
+  if(typeof value!=='string'||value.length>max)invalidElection();
+  return value;
+}
+function savedInt(value,min,max){
+  if(!Number.isSafeInteger(value)||value<min||value>max)invalidElection();
+  return value;
+}
+function savedBool(value){
+  if(typeof value!=='boolean')invalidElection();
+  return value;
+}
+function savedArray(value,max){
+  if(!Array.isArray(value)||value.length>max)invalidElection();
+  return value;
+}
+function readRound(data,finished){
+  if(!data||!Array.isArray(data.groups)||data.groups.length!==2)invalidElection();
+  const date=savedText(data.date,12);
+  const [,year,m,d]=date.match(/^([1-9][0-9]{0,2})-(\d{2})-(\d{2})$/)||[];
+  if(!year)invalidElection();
+  const iso=(1911+Number(year))+'-'+m+'-'+d;
+  const parsedDate=new Date(iso);
+  if(!Number.isFinite(+parsedDate)||parsedDate.toISOString().slice(0,10)!==iso)invalidElection();
+  const r={
+    unit:savedText(data.unit,80),date,term:savedInt(data.term,1,999),voters:savedInt(data.voters,0,99999999),
+    demo:savedText(data.demo,400),locked:savedBool(data.locked),confirmed:savedBool(data.confirmed),
+    log:savedArray(data.log,electionBackupSize).map(entry=>{
+      if(!Array.isArray(entry)||entry.length<2||entry.length>3)invalidElection();
+      return entry.map(value=>savedText(value,electionBackupSize));
+    })
+  };
+  if(!r.unit||(!finished&&(r.locked||r.confirmed||r.log.length)))invalidElection();
+  if(finished&&!r.log.length)invalidElection();
+  r.groups=data.groups.map((group,k)=>{
+    if(!group)invalidElection();
+    const source=savedText(group.source,electionBackupSize);
+    const g=parseList(source,k);
+    const n=savedInt(group.n,1,999),chair=savedInt(group.chair,0,k?0:1);
+    Object.assign(g,{source,n,chair,limit:savedInt(group.limit,1,n),alt:savedInt(group.alt,0,999),
+      exec:savedInt(group.exec,0,k?1:n),vice:savedInt(group.vice,0,k?0:Math.min(3,n-chair)),zero:savedBool(group.zero)});
+    checkVoteLimits(g,r.voters);
+    if(g.errors.length)invalidElection();
+    prepare(g,false);
+    return g;
+  });
+  nameLabels(r.groups);
+  r.draws=r.groups.flatMap(g=>g.blocks.filter(b=>b.draw));
+  if(!Array.isArray(data.draws)||data.draws.length!==r.draws.length||(!finished&&!r.draws.length))invalidElection();
+  let unprocessed=false;
+  r.draws.forEach((b,i)=>{
+    const saved=data.draws[i];
+    if(saved===null&&!finished){unprocessed=true;return}
+    if(unprocessed||!saved||!Array.isArray(saved.ids)||saved.ids.length!==b.list.length)invalidElection();
+    const available=new Map(b.list.map(p=>[p.id,p]));
+    b.order=saved.ids.map((id,j)=>{
+      const p=available.get(id);
+      if(!p)invalidElection();
+      available.delete(id);
+      p.drawRank=j+1;
+      return p;
+    });
+    b.time=savedText(saved.time,100);
+    if(!b.time)invalidElection();
+  });
+  r.groups.forEach((g,k)=>{
+    const out=savedArray(data.groups[k].out,g.main+g.count);
+    if(!finished&&out.length)invalidElection();
+    const seated=new Map(g.blocks.flatMap(b=>b.order||b.list).slice(0,g.main+g.count).map(p=>[p.id,p]));
+    for(const id of out){
+      const person=seated.get(id);
+      if(!person)invalidElection();
+      person.out=true;
+      seated.delete(id);
+    }
+    if(finished)allocate(g);
+  });
+  if(r.locked&&conflicts(r).length&&!r.confirmed)invalidElection();
+  return r;
+}
+window.electionBackupAPI={
+  markSaved(data){lastBackup=JSON.stringify(data)},
+  snapshot(){
+    return {draft:electionDraft(),templateId,draftReviewed,projectionSize,showChairRoles,
+      current:packRound(current),pending:packRound(pending),archive:archive.map(packRound)};
+  },
+  validate(data){
+    if(!data?.draft||!electionTemplates.some(t=>t.id===data.templateId)||!fontSizes.includes(data.projectionSize))invalidElection();
+    const draft={};
+    for(const id of electionFields){
+      const isRoster=id.startsWith('list');
+      draft[id]=savedText(data.draft[id],isRoster?electionBackupSize:id==='unit'?80:32);
+      if($(id).type==='number'&&draft[id]!==''&&!Number.isFinite(Number(draft[id])))invalidElection();
+    }
+    if(draft.date&&!/^\d{4}-\d{2}-\d{2}$/.test(draft.date))invalidElection();
+    if(![...$('velocity').options].some(o=>o.value===draft.velocity))invalidElection();
+    for(const id of draftChecks)draft[id]=savedBool(data.draft[id]);
+    if(data.current!==null&&data.pending!==null)invalidElection();
+    return {draft,templateId:data.templateId,draftReviewed:savedBool(data.draftReviewed),
+      projectionSize:data.projectionSize,showChairRoles:savedBool(data.showChairRoles),
+      current:data.current===null?null:readRound(data.current,true),
+      pending:data.pending===null?null:readRound(data.pending,false),
+      archive:savedArray(data.archive,electionBackupSize).map(r=>readRound(r,true))};
+  },
+  restore(state){
+    ({current,pending,archive,showChairRoles,projectionSize,templateId,draftReviewed}=state);
+    viewed=null;
+    clearResultSearch();
+    applyElectionDraft(state.draft);
+    dlg.querySelector('[data-chair-toggle]').checked=showChairRoles;
+    render();
+  }
+};
+
+const initialDraft=electionDraft();
+function candidateLetters(index,width){
+  const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  let code='';
+  for(let place=0;place<width;place++){
+    code=alphabet[index%alphabet.length]+code;
+    index=Math.floor(index/alphabet.length);
+  }
+  return code;
+}
+function sampleNames(label,count,voters,limit){
+  const base=Math.min(Math.floor(voters*.75),Math.floor(voters*limit*.85/count+(count-1)/2));
+  const width=count<=9?1:2;
+  return Array.from({length:count},(_,i)=>label+'候選人 '+candidateLetters(i,width)+' '+(base-i));
+}
+function makeDemo(id,label,n0,alt0,n1,alt1,voters,modify){
+  const directors=sampleNames('理事',n0+alt0+4,voters,n0);
+  const supervisors=sampleNames('監事',n1+alt1+3,voters,n1);
+  modify?.(directors,supervisors);
+  return {id,label,info:`理事 ${n0} 人、候補 ${alt0} 人｜監事 ${n1} 人、候補 ${alt1} 人`,
+    draft:{...initialDraft,unit:label,voters,n0,alt0,n1,alt1,limit0:n0,limit1:n1,exec0:Math.min(7,n0),
+      vice:Math.min(2,n0-1),list0:directors.join('\n'),list1:supervisors.join('\n')}};
+}
+const electionTemplates=[
+  {id:'default',label:'動漫及歷史人物協會（預設）',info:'50 位理事候選人、20 位監事候選人',draft:initialDraft},
+  makeDemo('small','小型選舉示範',9,3,3,1,40),
+  makeDemo('medium','中型選舉示範',15,5,5,1,90),
+  makeDemo('large','大型選舉示範',35,10,11,3,300),
+  makeDemo('ties','同票抽籤示範',15,5,5,1,100,(d,s)=>{
+    const directorVotes=d[15].match(/\d+$/)[0],supervisorVotes=s[1].match(/\d+$/)[0];
+    for(let i=13;i<=17;i++)d[i]=d[i].replace(/\d+$/,directorVotes);
+    for(let i=0;i<3;i++)s[i]=s[i].replace(/\d+$/,supervisorVotes);
+  }),
+  makeDemo('duplicate','重複姓名示範',9,3,3,1,40,(d,s)=>{
+    d[0]='王小明 30';d[1]='王小明 29';s[0]='王小明 27';
+  }),
+  {id:'blank',label:'空白選舉範本',info:'清空單位名稱及兩份名單，名額與總投票人數可自行調整。',
+    draft:{...initialDraft,unit:'',list0:'',list1:''}}
+];
+const demoRows=[0,1].map(k=>new Set(electionTemplates.filter(t=>t.id!=='blank').flatMap(t=>t.draft['list'+k].split('\n'))));
+function demoLists(){
+  const hits=sides.filter((_,k)=>$('list'+k).value.split(/\r?\n/).some(row=>demoRows[k].has(row.trim())));
+  return hits.length?['示範資料提醒。'+hits.join('、')+'名單包含範本候選人，請確認本次用途。']:[];
+}
+function confirmationSummary(r){
+  const count=n=>Number(n).toLocaleString('zh-TW');
+  return [
+    title(r)+'｜'+r.date+'｜總投票人數 '+count(r.voters)+' 人',
+    ...r.groups.map(g=>`${g.label}｜候選 ${count(g.people.length)} 人，正取 ${g.main}/${g.n} 人，候補 ${g.count}/${g.alt} 人，得票 ${count(g.sum)} 票`),
+    '同票待抽籤 '+r.draws.length+' 組'
+  ].join('\n');
+}
+function updateElectionSummary(draft,issues){
+  const result=current;
+  const r=result||pending||draft;
+  const date=result||pending||$('date').value?r.date:'未填';
+  const done=pending?pending.draws.filter(b=>b.order).length:0;
+  const waitingForPublication=pending&&done===pending.draws.length;
+  const hold=result&&conflicts(result).length&&!result.confirmed;
+  const template=electionTemplates.find(t=>t.id===templateId);
+  const demo=result?result.demo:demoLists().join(' ');
+  const status=hold?'待核對同名候選人':result?(result.locked?'結果已鎖定':'選舉完成'):
+    waitingForPublication?'同票已抽定，待公布':pending?(done?`已完成 ${done}／${pending.draws.length} 組`:'等待同票抽籤'):
+    issues.length?(templateId==='blank'&&!$('list0').value&&!$('list1').value?'尚未設定':'名單待修正'):'名單檢查完成';
+  $('status').textContent=status;
+  const state=result?(hold?3:4):pending?(waitingForPublication?3:2):issues.length?0:1;
+  const progress=[...$('progress').children];
+  progress.forEach((step,i)=>{
+    step.dataset.status=i<state?'done':i===state?'current':'todo';
+    if(i===state)step.setAttribute('aria-current','step');else step.removeAttribute('aria-current');
+  });
+  if(result&&!result.draws.length)progress[2].dataset.status='skip';
+  progress[2].textContent=result&&!result.draws.length?'同票抽籤（免抽）':'同票抽籤';
+  const qty=n=>Number(n).toLocaleString('zh-TW');
+  const item=(name,value)=>`<div><dt>${name}</dt><dd>${value}</dd></div>`;
+  $('summary-body').innerHTML=`
+    <p class="el-summary-title">${esc(title(r))}</p>
+    <p class="hint">投票日期 ${esc(date)}　·　總投票人數 ${qty(r.voters)} 人</p>
+    ${!result&&!pending?`<p class="hint">套用範本　${esc(template.label)}</p>`:''}
+    ${demo?`<p class="el-warning">${esc(demo)}</p>`:''}
+    ${!result&&!pending&&(issues.length||draft.warnings.length)?`<p class="el-summary-notice">${esc((issues.length?issues:draft.warnings).slice(0,4).join('、'))}</p>`:''}
+    <div class="el-summary-groups">${r.groups.map(g=>`<div><h4>${g.label}選舉</h4><dl>${
+      item('候選人數',qty(g.people.length)+' 人')+item('正取／候補名額',g.n+'／'+g.alt+' 人')+
+      item('常務'+g.label,g.exec+' 人')+(g.k?'':item('理事長／副理事長',g.chair+'／'+g.vice+' 人'))+
+      item('單人至多可投',g.limit+' 票')+item('得票合計',qty(g.sum)+' 票')+
+      item('平均票數',g.people.length?qty(Math.round(g.sum/g.people.length*100)/100)+' 票':'—')
+    }</dl></div>`).join('')}</div>`;
+  if($('top')&&!pending)$('top').disabled=!!draft.errors.length;
+}
+function focusElectionResult(){
+  $('result-title').focus({preventScroll:true});
+  display.scrollIntoView({block:'start'});
+}
+
+const templatesDialog=document.createElement('dialog');
+templatesDialog.id='el-template-dialog';
+templatesDialog.setAttribute('aria-labelledby','el-template-title');
+templatesDialog.innerHTML=`<div class="dialog-head"><h2 id="el-template-title">載入選舉範本</h2>${btn('template-close','關閉')}</div>
+  <div class="dialog-body"><p class="hint">選擇範本後，可在左側開啟選舉設定，編輯名額及候選名單。</p>
+    <div class="el-template-list">${electionTemplates.map(t=>`<button type="button" class="template-option" data-el-template="${t.id}">
+      <strong>${esc(t.label)}</strong><small>${esc(t.info)}</small></button>`).join('')}</div>
+  </div>`;
+document.body.append(templatesDialog);
+$('quick-templates').innerHTML=electionTemplates.map(t=>`<button type="button" class="catalog-quick" data-el-template="${t.id}" aria-pressed="false">
+  <strong>${esc(t.label)}</strong><small>${esc(t.info)}</small></button>`).join('');
+const quickTemplateButtons=[...$('quick-templates').querySelectorAll('button')];
+function syncElectionTemplateControls(){
+  $('templates').disabled=$('templates-top').disabled=!!pending;
+  for(const button of quickTemplateButtons){
+    button.disabled=!!pending;
+    button.setAttribute('aria-pressed',String(button.dataset.elTemplate===templateId));
+  }
+}
+$('templates').onclick=$('templates-top').onclick=()=>templatesDialog.showModal();
+$('template-close').onclick=()=>templatesDialog.close();
+templatesDialog.onclick=e=>{
+  const button=e.target.closest('[data-el-template]');
+  if(button)loadElectionTemplate(button.dataset.elTemplate);
+};
+$('quick-templates').onclick=e=>{
+  const button=e.target.closest('[data-el-template]');
+  if(button)loadElectionTemplate(button.dataset.elTemplate);
+};
+function loadElectionTemplate(id){
+  if(pending)return;
+  const template=electionTemplates.find(t=>t.id===id);
+  const changed=JSON.stringify(electionDraft())!==JSON.stringify(initialDraft);
+  if((id!==templateId||current||changed)&&!confirm('要套用「'+template.label+'」並取代目前設定與候選名單？'+
+    (current?'目前的選舉結果會移到歷史場次。':'')))return;
+  if(current)archive.push(current);
+  viewed=current=null;
+  templateId=template.id;
+  draftReviewed=false;
+  const draft={...template.draft,date:$('date').value||initialDraft.date,velocity:$('velocity').value};
+  applyElectionDraft(draft);
+  clearResultSearch();
+  if(templatesDialog.open)templatesDialog.close();
+  render();
+  $('open').focus();
+}
+
+let winnerQuery='',rankingQuery='',historyQuery='';
+const searchKey=text=>text.normalize('NFKC').trim().toLocaleLowerCase('zh-TW');
+function clearResultSearch(){winnerQuery=rankingQuery=''}
+function filterElectionResults(){
+  if(!$('announcement'))return;
+  const query=searchKey(winnerQuery),rankQuery=searchKey(rankingQuery);
+  const people=new Set();
+  for(const row of $('announcement').querySelectorAll('.el-row')){
+    let matches=0;
+    for(const tile of row.querySelectorAll('.el-tile')){
+      const name=tile.children[1].textContent;
+      tile.hidden=!!query&&!searchKey(name).includes(query);
+      if(!tile.hidden)matches++;
+    }
+    // 以候選人識別碼去重，保留同名的不同人。
+    row.hidden=!!(row.hasAttribute('data-chair-role')&&!showChairRoles)||!!(query&&!matches);
+    if(!row.hidden)for(const tile of row.querySelectorAll('.el-tile:not([hidden])'))people.add(tile.dataset.personId);
+  }
+  $('winner-matches').hidden=!query;
+  $('winner-matches').textContent=people.size?`找到 ${people.size} 位符合條件的當選或候補人員`:'找不到符合條件的人員';
+  let count=0;
+  for(const row of $('result').querySelectorAll('#el-director-ranking tbody tr,#el-supervisor-ranking tbody tr')){
+    row.hidden=!!rankQuery&&!searchKey(row.cells[1].textContent).includes(rankQuery);
+    if(!row.hidden)count++;
+  }
+  $('ranking-matches').hidden=!rankQuery;
+  $('ranking-matches').textContent=count?`排名中找到 ${count} 筆符合條件的候選人`:'排名中找不到符合條件的候選人';
+}
+function filterHistory(){
+  const q=searchKey(historyQuery);
+  for(const row of $('history').querySelectorAll('[data-history-row]')){
+    row.hidden=!!q&&!searchKey(row.textContent).includes(q);
+  }
+  $('history-empty').hidden=!!$('history').querySelector('[data-history-row]:not([hidden])');
+}
+function renderHistory(){
+  const root=$('history');
+  if(!archive.length){root.innerHTML='';return}
+  const open=root.querySelector('details')?.open;
+  root.innerHTML=`<details ${open||viewed?'open':''}><summary>歷史場次（${archive.length} 場）</summary>
+    <label class="el-search">搜尋場次<input type="search" id="el-history-search" value="${esc(historyQuery)}" placeholder="單位名稱、屆次或投票日期"></label>
+    <ul class="el-history-list">${archive.map((r,i)=>`<li data-history-row><span>${esc(title(r))}　${r.date}　${r.locked?'已鎖定':'已結束'}</span>
+      <button type="button" class="btn compact" data-view-round="${i}" ${viewed===r?'disabled':''}>${viewed===r?'查看中':'查看場次'}</button>
+      <button type="button" class="btn compact" data-old="${i}" ${conflicts(r).length&&!r.confirmed?'disabled':''}>下載完整 XLSX</button></li>`).reverse().join('')}</ul>
+    <p class="hint" id="el-history-empty" hidden>找不到符合條件的場次。</p></details>`;
+  $('history-search').oninput=e=>{historyQuery=e.target.value;filterHistory()};
+  filterHistory();
+}
+$('history').onclick=e=>{
+  const {viewRound,old}=e.target.dataset;
+  if(viewRound!==undefined){
+    viewed=archive[Number(viewRound)];
+    clearResultSearch();render();focusElectionResult();
+  }
+  if(old!==undefined)output(archive[Number(old)],'xlsx',showChairRoles).catch(err=>alert(err.message));
+};
+const voteStatsHelp={
+  '總投票人數':'選舉設定填入的投票人數。理事與監事使用同一個設定值。',
+  '候選人':'本組名單的人數，包含零票和放棄者。計算方式為符合名單格式的候選人筆數。',
+  '當選':'目前正式當選的人數，包含已遞補的正取人員。同一人兼任其他職務仍只計 1 人。',
+  '候補':'目前仍列在候補名單的人數。已遞補為正取或已放棄者不列入。',
+  '正取缺額':'正取應選人數 − 目前當選人數。',
+  '候補缺額':'候補設定人數 − 目前候補人數。',
+  '未當選':'候選人數 − 當選人數 − 候補人數 − 放棄人數。包含未獲席次的零票者。',
+  '放棄':'已辦理放棄的候選人數，包含放棄正取與放棄候補者。',
+  '得票合計':'將本組所有候選人的得票相加，包含零票及事後放棄者的原始得票。',
+  '平均票數':'本組得票合計 ÷ 候選人數。結果四捨五入到小數點後兩位。',
+  '最高票':'本組所有候選人中，得票數的最大值。',
+  '最低票':'本組所有候選人中，得票數的最小值，包含零票。',
+  '當選最低票':'目前正取名單最後一名的得票數。無正取時顯示「—」。',
+  '同票抽籤':'本組實際辦理抽籤的同票組數。一組同票候選人計為 1 組。',
+  '單人上限':'選舉設定中，每位投票人可投給本組候選人的最多票數。',
+  '當選率':'當選人數 ÷ 候選人數 × 100%，四捨五入到小數點後一位。',
+  '正取應選人數':'選舉設定填入的理事或監事正取名額。',
+  '候補設定人數':'選舉設定填入的理事或監事候補名額。',
+  '理論票數上限':'總投票人數 × 本組單人投票上限。總投票人數填 0 時顯示「—」。',
+  '票數使用率':'本組得票合計 ÷ 理論票數上限 × 100%，四捨五入到小數點後兩位。無法計算上限時顯示「—」。',
+  '距理論上限差額':'理論票數上限 − 本組得票合計。這是可投票數的差額，無法據此判定廢票張數。',
+  '平均每人投票數':'本組得票合計 ÷ 總投票人數。結果四捨五入到小數點後兩位，總投票人數填 0 時顯示「—」。',
+  '候補最低票數':'目前候補名單最後一名的得票數。無候補時顯示「—」。',
+  '最後正取與第一候補票差':'最後一名正取得票 − 第一名候補得票。同票時為 0，任一名單無人時顯示「—」。',
+  '結果狀態':'顯示本場選舉是否已執行「鎖定選舉結果」。'
+};
+function voteStatsTable([header,...rows]){
+  return `<table id="el-vote-stats"><thead><tr>${header.map(label=>`<th scope="col">${esc(label)}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(([label,...values])=>`<tr title="${esc(voteStatsHelp[label])}"><td>${esc(label)}</td>${values.map(value=>`<td>${esc(value)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+function projectionSizePicker(){
+  return `<select id="el-font-size" class="el-speed" aria-label="投影字體大小" title="放大時可在投影內捲動查看完整名單">${[
+    ['auto','字體自動'],['small','字體縮小'],['large','字體放大']
+  ].map(([key,label])=>`<option value="${key}" ${key===projectionSize?'selected':''}>${label}</option>`).join('')}</select>`;
+}
+
+let lastBackup='';
+const backupText=()=>JSON.stringify(electionBackupAPI.snapshot());
+$('backup').onclick=()=>{
+  try{
+    const data=electionBackupAPI.snapshot();
+    electionBackupAPI.validate(data);
+    const text=JSON.stringify({format:'activity-studio-election',version:1,data},null,2);
+    if(new Blob([text]).size>electionBackupSize)throw new Error('完整選舉備份超過 5 MB。');
+    const draft=check(),r=current||pending||draft;
+    const name=current||pending||$('date').validity.valid&&$('date').value?
+      fileName(r).replace(/理監事當選名單/,'理監事選舉'):'理監事選舉-設定草稿';
+    electionToolbox.download(name+'-完整備份.json',text,'application/json;charset=utf-8');
+    lastBackup=backupText();
+    $('note').textContent='選舉備份已下載，可由「還原選舉備份」繼續。';
+  }catch(err){$('note').textContent='下載失敗。'+err.message}
+};
+$('restore').onclick=()=>$('restore-file').click();
+$('restore-file').onchange=async()=>{
+  const field=$('restore-file'),file=field.files[0];
+  field.value='';
+  if(!file)return;
+  try{
+    if(file.size>electionBackupSize)throw new Error('檔案超過 5 MB。');
+    const backup=JSON.parse(await file.text());
+    if(backup?.format!=='activity-studio-election'||backup.version!==1)throw new Error('請選擇由「下載選舉備份」取得的 JSON。');
+    const restored=electionBackupAPI.validate(backup.data);
+    if(!confirm('還原後會取代目前的選舉設定、抽籤進度、結果與歷史場次。確定還原？'))return;
+    electionBackupAPI.restore(restored);
+    lastBackup=backupText();
+    $('note').textContent='選舉備份已還原，可依原進度接續。';
+  }catch(err){$('note').textContent='還原失敗。'+err.message}
+};
+document.addEventListener('DOMContentLoaded',()=>{
+  render();
+  if(!lastBackup&&!current&&!pending&&!archive.length)lastBackup=backupText();
+},{once:true});
+window.addEventListener('beforeunload',e=>{
+  const text=backupText();
+  if(text===lastBackup||text===JSON.stringify(electionToolbox.savedElection()))return;
+  e.preventDefault();
+  e.returnValue='';
+});
 
 })();
 </script>
