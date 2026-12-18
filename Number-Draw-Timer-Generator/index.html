@@ -1024,6 +1024,11 @@ body.el-projecting{overflow:hidden}
 .el-result-head{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:15px 22px;border-bottom:1px solid #dae4f0}
 .el-result-head h3{margin:0}
 #el-status{background:#eaf0fa;color:#224b79;font-size:.85rem;font-weight:750;border-radius:6px;padding:4px 8px}
+#el-conflict{margin:10px 0 14px;border:1px solid #deaf53;border-inline-start:5px solid #b36b0f;color:#633b10}
+#el-conflict-title{display:block;font-size:1.15rem}
+#el-conflict p{margin:6px 0 0;line-height:1.55}
+#el-distinct{margin-top:10px;min-height:52px;min-width:min(100%,15rem);padding:10px 22px;font-size:1.0625rem;font-weight:750;white-space:normal}
+#el-distinct-help{font-size:.92rem}
 #el-result .el-empty{margin:0;padding:12px;color:#4e6580}
 #el-history{padding:0 22px}
 #el-history details{border:1px solid #dce4ef;border-radius:10px;padding:10px 14px;margin:0 0 16px}
@@ -1232,7 +1237,7 @@ body.el-projecting{overflow:hidden}
 <details class="formula"><summary><svg class="ico"><use href="#i-info"/></svg>計時公式與注意事項</summary><div id="timer-formula" class="formula-content"></div></details></div></div>
 </section>
 </main>
-<p class="subnote" style="text-align:center;margin-top:25px">所有運算在此裝置完成。需要保留名單與活動紀錄時，可使用「資料備份」。<br>修改日期：115/12/18-1256</p>
+<p class="subnote" style="text-align:center;margin-top:25px">所有運算在此裝置完成。需要保留名單與活動紀錄時，可使用「資料備份」。<br>修改日期：115/12/18-1725</p>
 </div>
 <dialog id="templates-dialog" aria-labelledby="templates-title"><div class="dialog-head"><h2 id="templates-title">載入範本</h2><button class="btn ghost" data-close-dialog aria-label="關閉範本"><svg class="ico"><use href="#i-close"/></svg></button></div><div class="dialog-body"><p class="hint" style="margin:0 0 16px">只填入目前工具的設定，不會自動開始。其他工具的資料會保留。</p><div class="template-grid" id="template-options"></div></div></dialog>
 <dialog id="g-numbered-dialog" aria-labelledby="g-numbered-title" style="width:min(520px,calc(100vw - 28px));margin:auto"><form id="g-numbered-form" novalidate>
@@ -4384,37 +4389,54 @@ async function workbook(r,tables){
   return zip.generateAsync({type:'uint8array',compression:'DEFLATE'});
 }
 // 沿用 4:3 範本。理事頁依欄往下排列，監事頁左右分列正取與候補。
-function pages(r){
+function pages(r,{supervisorCapacity=7,balance=false}={}){
   const result=[];
   for(const g of r.groups){
     const records=(list,alt)=>list.map((p,i)=>[String(i+1),(alt?'候補':'')+g.label,p.label]);
     const a=records(g.winners,false),b=records(g.reserve,true);
-    const columns=g.k?2:3,capacity=g.k?7:11;
-    const total=Math.max(1,Math.ceil((g.k?Math.max(a.length,b.length):(a.length+b.length)/columns)/capacity));
+    const columns=g.k?2:3,capacity=g.k?supervisorCapacity:11;
+    const entries=a.concat(b);
+    const slotsPerRow=g.k?1:columns;
+    const slots=g.k?Math.max(a.length,b.length):entries.length;
+    const slotsPerPage=capacity*slotsPerRow;
+    const total=Math.max(1,Math.ceil(slots/slotsPerPage));
+    const commonRows=Math.max(1,Math.ceil(slots/total/slotsPerRow));
+    let first=0;
     for(let i=0;i<total;i++){
-      const first=i*capacity,items=a.concat(b).slice(first*columns,(first+capacity)*columns);
-      const count=Math.max(1,Math.min(capacity,g.k?Math.max(a.length,b.length)-first:Math.ceil(items.length/columns)));
-      const rows=Array.from({length:count},(_,j)=>Array.from({length:columns},(_,c)=>(g.k?[a,b][c][first+j]:items[c*count+j])||['','','']).flat());
+      const size=balance?Math.floor(slots/total)+Number(i<slots%total):Math.min(slotsPerPage,slots-first);
+      const items=g.k?null:entries.slice(first,first+size);
+      const count=balance?commonRows:Math.max(1,Math.ceil(size/slotsPerRow));
+      const rows=Array.from({length:count},(_,j)=>Array.from({length:columns},(_,c)=>{
+        const entry=g.k?(j<size?[a,b][c][first+j]:null):items[c*count+j];
+        return entry||['','',''];
+      }).flat());
       result.push({k:g.k,heading:'第'+chinese(r.term)+'屆'+g.label+'、候補'+g.label+'名單',rows});
+      first+=size;
     }
   }
   return result;
 }
-function cellSize(str,width,height,maxSize){
+function cellSize(str,width,height,maxSize,{maxLines=6,lineHeight=1.5,wrapPadding=1}={}){
   const units=Array.from(str).reduce((s,c)=>s+(/[\x00-\x7f]/.test(c)?.72:1),0);
-  if(units<=width/maxSize&&maxSize*1.5<=height)return maxSize;
+  if(units<=width/maxSize&&maxSize*lineHeight<=height)return maxSize;
   // 為換行標點及 PowerPoint 的字型行距保留空間，避免文字撐高表格。
-  const fitted=Math.max(...[1,2,3,4,5,6].map(n=>Math.min(width/(Math.ceil(units/n)+(n>1?1:0)),height/(1.5*n))));
+  const fitted=Math.max(...Array.from({length:maxLines},(_,i)=>{
+    const lines=i+1;
+    return Math.min(width/(Math.ceil(units/lines)+(lines>1?wrapPadding:0)),height/(lineHeight*lines));
+  }));
   return Math.max(2,Math.min(maxSize,Math.floor(fitted*10)/10));
 }
-function slideTable(slide){
+function slideTable(slide,entryCount=0){
   const frame=nodes(slide,'graphicFrame')[0],transform=nodes(frame,'xfrm')[0];
   const table=nodes(frame,'tbl')[0],rows=nodes(table,'tr');
   const offset=nodes(transform,'off')[0],headerHeight=+rows[0].getAttribute('h');
   const footerTop=Math.min(...nodes(slide,'sp').slice(0,3).map(shape=>+nodes(shape,'off')[0].getAttribute('y')));
   const footerGap=16*12700;
   const availableHeight=footerTop-(+offset.getAttribute('y'))-footerGap-headerHeight;
-  const rowHeight=Math.min(+rows[1].getAttribute('h'),Math.floor(availableHeight/(rows.length-1)));
+  const templateRowHeight=+rows[1].getAttribute('h');
+  const rowHeight=entryCount
+    ?Math.floor(availableHeight/entryCount)
+    :Math.min(templateRowHeight,Math.floor(availableHeight/(rows.length-1)));
   return {
     transform,rows,offset,
     widths:nodes(table,'gridCol').map(col=>+col.getAttribute('w')),
@@ -4430,7 +4452,8 @@ async function presentation(r){
   const ids=nodes(master,'sldId'),baseRel=nodes(rel,'Relationship').find(x=>x.getAttribute('Target')==='slides/slide1.xml');
   const type=nodes(types,'Override').find(x=>x.getAttribute('PartName')==='/ppt/slides/slide1.xml');
   const slideRel=await z.file('ppt/slides/_rels/slide1.xml.rels').async('string');
-  const slides=pages(r);
+  // PPTX 先分配每頁人數，同類名單共用列高。
+  const slides=pages(r,{supervisorCapacity:11,balance:true});
   function resize(el,pt){for(const tag of ['rPr','endParaRPr'])for(const x of nodes(el,tag))x.setAttribute('sz',Math.round(pt*100))}
   slides.forEach(({k,rows,heading},i)=>{
     const d=source[k].cloneNode(true),shapes=nodes(d,'sp'),number=i+1;
@@ -4440,10 +4463,14 @@ async function presentation(r){
     nodes(shapes[2],'t')[0].textContent=number;
     for(const t of nodes(shapes[3],'t'))t.textContent=t.textContent.replace('○',chinese(r.term));
     if(heading.length>13)resize(shapes[3],480/heading.length);
-    const {transform,rows:tr,widths,headerHeight,rowHeight,rowFont}=slideTable(d);
+    const {transform,rows:tr,widths,headerHeight,rowHeight,rowFont}=slideTable(d,rows.length);
     const samples=tr.slice(1).flatMap(row=>nodes(row,'tc')).filter(c=>nodes(c,'t').length).map(c=>c.cloneNode(true));
     const sourceCells=nodes(source[k],'tr').slice(1).map(row=>nodes(row,'tc'));
     const sample=t=>samples.find(c=>nodes(c,'t').map(x=>x.textContent).join('')===t);
+    while(tr.length<=rows.length){
+      const styleRow=tr[1+(tr.length-1)%2];
+      tr.push(tr[0].parentNode.appendChild(styleRow.cloneNode(true)));
+    }
     for(const [j,row] of tr.slice(1).entries()){
       if(!rows[j]){row.remove();continue}
       row.setAttribute('h',rowHeight);
@@ -4454,16 +4481,26 @@ async function presentation(r){
           body.replaceWith(nodes(sample(v),'txBody')[0].cloneNode(true));
         }else{
           const alt=rows[j][col-col%3+1].startsWith('候補');
-          const matching=sourceCells[j][col];
+          const matching=(sourceCells[j]||sourceCells[j%2])[col];
           const sourceCell=col%3===0&&alt?sourceCells[k?0:3][k?3:6]:
             col%3===0?sourceCells[0][0]:nodes(matching,'t').length?matching:sample('○○○');
           const fresh=nodes(sourceCell,'txBody')[0].cloneNode(true);
           nodes(fresh,'t').forEach((t,j)=>t.textContent=j?'':v);
           body.replaceWith(fresh);
         }
-        const cellWidth=widths[col]/12700-(col%3===2?9:3);
-        const pt=cellSize(v,cellWidth,rowHeight/12700,rowFont);
-        if(pt<rowFont)resize(c,pt);
+        const isName=col%3===2,isRole=col%3===1,wrap=isName||isRole;
+        const cellWidth=widths[col]/12700-(isName?9:3);
+        nodes(c,'bodyPr')[0].setAttribute('wrap',wrap?'square':'none');
+        const lineHeight=isName?1.3:isRole?1.15:1.5;
+        const pt=cellSize(v,cellWidth,rowHeight/12700,rowFont,{maxLines:isName?6:isRole?2:1,lineHeight,wrapPadding:isRole?0:1});
+        resize(c,pt);
+        if(wrap)for(const props of nodes(c,'pPr')){
+          const drawingNS=props.namespaceURI;
+          const spacing=nodes(props,'lnSpc')[0]||props.insertBefore(d.createElementNS(drawingNS,'a:lnSpc'),props.firstChild);
+          const points=d.createElementNS(drawingNS,'a:spcPts');
+          points.setAttribute('val',Math.round(pt*lineHeight*100));
+          spacing.replaceChildren(points);
+        }
       });
     }
     nodes(transform,'ext')[0].setAttribute('cy',headerHeight+rows.length*rowHeight);
@@ -4917,7 +4954,14 @@ function render(){
   <div class="el-result-unit">${esc(r.unit)}</div><p class="hint">投票日期 ${r.date}　·　總投票人數 ${r.voters} 人　·　依得票數及同票抽籤順位排列</p>
   ${r.demo?`<p class="el-warning">${esc(r.demo)}</p>`:''}
   ${viewed?btn('return-current','返回目前場次'):''}
-  ${hold?`<div class="el-warning" id="el-conflict" tabindex="-1">理監事正取或候補出現同名　${cross.map(esc).join('、')}。${viewed?'本歷史場次有待核對紀錄。':'若為同一人，請切換上方的「進階」，再辦理其中一方放棄並遞補。'+btn('distinct','確認均為不同人')}</div>`:''}
+  ${hold?`<section class="el-warning" id="el-conflict" tabindex="-1" aria-labelledby="el-conflict-title">
+    <strong id="el-conflict-title">請先核對同名候選人</strong>
+    <p>理監事正取或候補中出現同名者　<strong>${cross.map(esc).join('、')}</strong></p>
+    ${viewed?'<p>本歷史場次有待核對紀錄。</p>':`
+      <button type="button" class="btn primary" id="el-distinct" aria-describedby="el-distinct-help">確認均為不同人</button>
+      <p id="el-distinct-help">請先核對姓名相同者的身分。確認皆為不同人後再按，接著會開啟全螢幕投影，並可下載結果。</p>
+      <p>若為同一人，請切換上方「進階」，辦理其中一方放棄並遞補。</p>`}
+  </section>`:''}
   <div class="el-actions">${btn('project','全螢幕投影','primary')+btn('pptx','下載 PPTX','soft')+['txt','csv','xlsx'].map(x=>btn(x,x.toUpperCase())).join('')}</div>
   <div class="el-actions"><select id="el-format" aria-label="列印格式"><option value="0">選舉結果－公告用簡報</option><option value="1">當選公告表</option><option value="2">完整選舉結果表</option><option value="3">同票抽籤紀錄表</option></select>${btn('pdf','列印／另存 PDF')}</div>
   <label class="el-search">搜尋當選名單<input id="el-search-winners" type="search" placeholder="輸入候選人姓名" value="${esc(winnerQuery)}"></label><p id="el-winner-matches" class="hint" role="status" hidden></p>
@@ -5134,6 +5178,172 @@ window.electionBackupAPI={
   }
 };
 
+const electionDemoRosters={
+  small:[
+    `練藥師 蕭炎 26
+魂師 唐三 25
+修仙者 韓立 24
+航海王 魯夫 23
+鍊金術師 愛德華·愛力克 22
+獵人 小傑·富力士 21
+萬事屋老闆 坂田銀時 20
+聖鬥士 星矢 19
+靈界偵探 浦飯幽助 18
+籃球員 櫻木花道 17
+大魔導師 何布 16
+驅魔師 亞連·沃克 15
+鬼殺隊劍士 竈門炭治郎 14
+死神代理 黑崎一護 13
+光頭英雄 埼玉 12
+史萊姆 利姆路·坦派斯特 11`,
+    `木匠 魯班 17
+神醫 華佗 16
+酒聖 杜康 15
+茶聖 陸羽 14
+書聖 王羲之 13
+畫聖 吳道子 12
+廚師 易牙 11`
+  ],
+  medium:[
+    `親族眾 武田信繁 59
+親族眾 武田信廉 58
+御一門眾 穴山信君 57
+御一門眾 一條信龍 56
+武田四名臣 馬場信春 55
+武田四名臣 山縣昌景 54
+武田四名臣 高坂昌信 53
+武田四名臣 內藤昌豐 52
+宿老 板垣信方 51
+宿老 甘利虎泰 50
+譜代家老 飯富虎昌 49
+足輕大將 原虎胤 48
+足輕大將 小幡虎盛 47
+足輕大將 橫田高松 46
+足輕大將 多田滿賴 45
+足輕大將 山本勘助 44
+先方眾  真田幸隆 43
+先方眾 真田信綱 42
+國眾 小山田信茂 41
+譜代家老 秋山信友 40
+譜代家老  原昌胤 39
+近習 土屋昌次 38
+近習 三枝守友 37
+足輕大將 小幡昌盛 36`,
+    `伊賀忍者 霧隱鹿右衛門(霧隱才藏) 46
+破戒僧/豪傑 三好清海入道 45
+破戒僧/豪傑 三好伊三入道 44
+武士/槍術家/影武者 穴山小助 43
+武士/鎖鐮使/槍術家 由利鎌之助 42
+鐵砲隊隊長/狙擊手 筧十藏 41
+家臣/參謀 海野六郎 40
+海賊頭領/影武者 根津甚八 39
+甲賀忍者/火藥專家 望月六郎 38`
+  ],
+  large:[
+    `亞歷山大大帝(亞歷山大三世) 206
+諸葛孔明(諸葛亮) 205
+成吉思汗(孛兒只斤·鐵木真) 204
+拿破崙(拿破崙·波拿巴) 203
+秦始皇(嬴政) 202
+漢尼拔(漢尼拔·巴卡) 201
+曹孟德(曹操) 200
+孫武(孫武) 199
+孔子(孔丘) 198
+蘇格拉底(蘇格拉底) 197
+唐太宗(李世民) 196
+柏拉圖(亞里斯多克勒斯) 195
+亞里斯多德(亞里斯多德) 194
+達文西(李奧納多·達·文西) 193
+牛頓(艾薩克·牛頓) 192
+漢武帝(劉徹) 191
+查理曼大帝(查理一世) 190
+薩拉丁(優素福·本·阿尤布) 189
+織田信長(織田信長) 188
+豐臣秀吉(木下藤吉郎) 187
+德川家康(松平竹千代) 186
+明太祖(朱元璋) 185
+康熙大帝(愛新覺羅·玄燁) 184
+華盛頓(喬治·華盛頓) 183
+林肯(亞伯拉罕·林肯) 182
+愛因斯坦(阿爾伯特·愛因斯坦) 181
+伽利略(伽利略·伽利萊) 180
+哥白尼(尼古拉·哥白尼) 179
+莎士比亞(威廉·莎士比亞) 178
+釋迦牟尼(喬達摩·悉達多) 177
+摩西(摩西) 176
+伊莉莎白一世(伊莉莎白·都鐸) 175
+特斯拉(尼古拉·特斯拉) 174
+司馬遷(司馬遷) 173
+漢高祖(劉邦) 172
+唐玄宗(李隆基) 171
+宋太祖(趙匡胤) 170
+周公(姬旦) 169
+老子(李耳) 168
+孟子(孟軻) 167
+莊子(莊周) 166
+王陽明(王守仁) 165
+孫中山(孫文) 164
+武則天(武曌) 163
+阿基米德(阿基米德) 162
+歐幾里得(歐幾里得) 161
+梵谷(文森·梵谷) 160
+畢卡索(巴勃羅·畢卡索) 159
+居禮夫人(瑪麗·居禮) 158`,
+    `西施(施夷光) 173
+王昭君(王嬙) 172
+貂蟬(任紅昌) 171
+楊貴妃(楊玉環) 170
+埃及豔后(克麗奧佩脫拉) 169
+海倫(斯巴達王后海倫) 168
+趙飛燕(趙宜主) 167
+甄宓(甄氏) 166
+大喬(橋氏) 165
+小喬(橋氏) 164
+奈費爾蒂蒂(奈費爾蒂蒂) 163
+陳圓圓(邢沅) 162
+柳如是(楊愛) 161
+董小宛(董白) 160
+李師師(李師師) 159
+褒姒(姒姓) 158
+妲己(蘇妲己) 157`
+  ],
+  ties:[
+    `織田四天王 柴田勝家 64
+織田四天王 丹羽長秀 63
+織田四天王  明智光秀 62
+織田四天王 瀧川一益 61
+織田五大將 羽柴秀吉 60
+宿老 林秀貞 59
+譜代家老 佐久間信盛 58
+譜代家老 森可成 57
+美濃軍師 竹中重治(竹中半兵衛) 56
+播磨軍師 黑田孝高(黑田官兵衛) 55
+赤母衣眾 前田利家 54
+黑母衣眾 佐佐成政 53
+母衣眾 堀秀政 52
+九鬼水軍 九鬼嘉隆 49
+奉行眾 村井貞勝 49
+奉行眾 松井友閒 49
+側近眾 武井夕庵 49
+一門眾 織田信忠 49
+外樣眾 細川藤孝(細川幽齋) 46
+外樣眾 蒲生氏鄉 45
+美濃三人眾 稻葉一鐵(稻葉良通) 44
+殿軍 池田恆興 43
+雜賀眾 鈴木重秀(雜賀孫市) 42
+小姓眾 森蘭丸(森成利) 41`,
+    `上杉四天王 柿崎景家 50
+上杉四天王 宇佐美定滿 50
+上杉四天王 直江景綱 50
+上杉四天王 甘粕景持 48
+筆頭家老 直江兼續 47
+揚北眾 小島彌太郎(鬼小島彌太郎) 46
+揚北眾 本庄繁長 45
+越後重臣 齋藤朝信 44
+奉行眾 山吉豐守 43`
+  ]
+};
+
 const initialDraft=electionDraft();
 function candidateLetters(index,width){
   const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -5150,23 +5360,23 @@ function sampleNames(label,count,voters,limit){
   return Array.from({length:count},(_,i)=>label+'候選人 '+candidateLetters(i,width)+' '+(base-i));
 }
 function makeDemo(id,label,n0,alt0,n1,alt1,voters,modify){
-  const directors=sampleNames('理事',n0+alt0+4,voters,n0);
-  const supervisors=sampleNames('監事',n1+alt1+3,voters,n1);
-  modify?.(directors,supervisors);
+  let rosters=electionDemoRosters[id];
+  if(!rosters){
+    const directors=sampleNames('理事',n0+alt0+4,voters,n0);
+    const supervisors=sampleNames('監事',n1+alt1+3,voters,n1);
+    modify(directors,supervisors);
+    rosters=[directors.join('\n'),supervisors.join('\n')];
+  }
   return {id,label,info:`理事 ${n0} 人、候補 ${alt0} 人｜監事 ${n1} 人、候補 ${alt1} 人`,
     draft:{...initialDraft,unit:label,voters,n0,alt0,n1,alt1,limit0:n0,limit1:n1,exec0:Math.min(7,n0),
-      vice:Math.min(2,n0-1),list0:directors.join('\n'),list1:supervisors.join('\n')}};
+      vice:Math.min(2,n0-1),list0:rosters[0],list1:rosters[1]}};
 }
 const electionTemplates=[
   {id:'default',label:'動漫及歷史人物協會（預設）',info:'50 位理事候選人、20 位監事候選人',draft:initialDraft},
   makeDemo('small','小型選舉示範',9,3,3,1,40),
   makeDemo('medium','中型選舉示範',15,5,5,1,90),
   makeDemo('large','大型選舉示範',35,10,11,3,300),
-  makeDemo('ties','同票抽籤示範',15,5,5,1,100,(d,s)=>{
-    const directorVotes=d[15].match(/\d+$/)[0],supervisorVotes=s[1].match(/\d+$/)[0];
-    for(let i=13;i<=17;i++)d[i]=d[i].replace(/\d+$/,directorVotes);
-    for(let i=0;i<3;i++)s[i]=s[i].replace(/\d+$/,supervisorVotes);
-  }),
+  makeDemo('ties','同票抽籤示範',15,5,5,1,100),
   makeDemo('duplicate','重複姓名示範',9,3,3,1,40,(d,s)=>{
     d[0]='王小明 30';d[1]='王小明 29';s[0]='王小明 27';
   }),
