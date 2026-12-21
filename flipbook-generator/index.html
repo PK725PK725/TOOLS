@@ -53,7 +53,7 @@ progress::-moz-progress-bar{background:var(--progress-fill);border-radius:999px}
       <section class="card">
         <h2>1. 選擇 PDF</h2>
         <input id="pdf-input" type="file" accept="application/pdf,.pdf" hidden>
-        <button id="drop-zone" class="drop-zone" type="button" aria-describedby="pdf-help"><strong>拖曳 PDF 檔案到此處</strong><span>或按一下選擇檔案</span><small id="pdf-help">單頁 PDF、最多 250 頁、檔案上限 500 MB</small></button>
+        <button id="drop-zone" class="drop-zone" type="button" aria-describedby="pdf-help"><strong>拖曳 PDF 檔案到此處</strong><span>或按一下選擇檔案</span><small id="pdf-help">一次轉換一份 PDF，最多 250 頁，檔案上限 500 MB</small></button>
         <p id="pdf-status" class="file-status" aria-live="polite">尚未選擇 PDF。</p>
       </section>
       <section class="card fields">
@@ -127,8 +127,9 @@ window.DEFAULT_PAGE_TURN_MP3 = "//PkZAAfXfBYBT3rngYAGAAA/8AAH4412IWhSaVZPCEMpcJo
     start.disabled = true;
     progressText.textContent = "正在載入 PDF 引擎…";
     try {
-      pdfLibrary = await import(PDF_BASE + "build/pdf.min.mjs");
-      pdfLibrary.GlobalWorkerOptions.workerSrc = PDF_BASE + "build/pdf.worker.min.mjs";
+      const library = await import(PDF_BASE + "build/pdf.min.mjs");
+      library.GlobalWorkerOptions.workerSrc = PDF_BASE + "build/pdf.worker.min.mjs";
+      pdfLibrary = library;
     } catch (error) {
       console.error("PDF 引擎載入失敗", error);
       setResult(PDF_LOAD_ERROR, true);
@@ -141,7 +142,11 @@ window.DEFAULT_PAGE_TURN_MP3 = "//PkZAAfXfBYBT3rngYAGAAA/8AAH4412IWhSaVZPCEMpcJo
   function bindUpload(inputId, zoneId, accept) {
     const input = $(inputId), zone = $(zoneId);
     zone.addEventListener("click", () => input.click());
-    input.addEventListener("change", () => accept(input.files[0]));
+    input.addEventListener("change", () => {
+      const file = input.files[0];
+      input.value = "";
+      accept(file);
+    });
     ["dragenter", "dragover"].forEach((event) => zone.addEventListener(event, (e) => {
       e.preventDefault();
       zone.classList.add("dragover");
@@ -158,6 +163,7 @@ window.DEFAULT_PAGE_TURN_MP3 = "//PkZAAfXfBYBT3rngYAGAAA/8AAH4412IWhSaVZPCEMpcJo
     if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
       return setResult("請選擇 PDF 檔案。", true);
     }
+    if (!file.size) return setResult("PDF 檔案是空的。", true);
     if (file.size > 500 * 1024 * 1024) return setResult("PDF 超過 500 MB 上限。", true);
     selectedPdf = file;
     $("drop-zone").classList.add("has-file");
@@ -167,7 +173,7 @@ window.DEFAULT_PAGE_TURN_MP3 = "//PkZAAfXfBYBT3rngYAGAAA/8AAH4412IWhSaVZPCEMpcJo
 
   function acceptImage(file, zoneId, statusId, label, save) {
     if (!file) return;
-    if (!/^image\/(png|jpeg|webp|gif)$/i.test(file.type)) {
+    if (!imageExtension(file)) {
       return setResult(`${label}必須是 PNG、JPG、WebP 或 GIF 圖檔。`, true);
     }
     save(file);
@@ -190,33 +196,49 @@ window.DEFAULT_PAGE_TURN_MP3 = "//PkZAAfXfBYBT3rngYAGAAA/8AAH4412IWhSaVZPCEMpcJo
     $(id).addEventListener("input", updateGradientPreview));
   updateGradientPreview();
 
-  const safeName = (name) => name.replace(/[\\/:*?"<>|]+/g, "-").trim().replace(/[. ]+$/g, "") || "未命名翻頁書";
-  const imageExtension = (file) => ({ "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif" })[file.type.toLowerCase()];
+  function safeName(title) {
+    const name = title.replace(/[\u0000-\u001f\\/:*?"<>|]+/g, "-").trim().replace(/[. ]+$/g, "") || "未命名翻頁書";
+    return /^(con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³]) *(\.|$)/i.test(name) ? "_" + name : name;
+  }
+  function imageExtension(file) {
+    const type = /^image\/(png|jpeg|webp|gif)$/i.exec(file.type);
+    const extension = type?.[1].toLowerCase() || (!file.type && /\.(png|jpe?g|webp|gif)$/i.exec(file.name)?.[1].toLowerCase());
+    return extension === "jpeg" ? "jpg" : extension;
+  }
   const pageName = (number, digits) => String(number).padStart(digits, "0");
-  const blobFromCanvas = (canvas, quality) => new Promise((resolve, reject) => {
-    canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("無法產生 WebP 圖片。")), "image/webp", quality);
+  const blobFromCanvas = (canvas, type, quality) => new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("無法產生書頁圖片。")), type, quality);
   });
 
   async function pageBlobs(pdf) {
     if (pdf.numPages > 250) throw new Error(`PDF 共 ${pdf.numPages} 頁，超過 250 頁上限。`);
+    if (!pdf.numPages) throw new Error("PDF 沒有可轉換的頁面。");
     const digits = Math.max(3, String(pdf.numPages).length), output = new Map(), pageWidth = 1240;
-    let firstSize;
+    const pageRatios = [];
+    let imageType = "image/webp";
     for (let number = 1; number <= pdf.numPages; number += 1) {
       const page = await pdf.getPage(number), base = page.getViewport({ scale: 1 });
-      const viewport = page.getViewport({ scale: pageWidth / base.width });
       const canvas = document.createElement("canvas"), thumb = document.createElement("canvas");
       try {
-        canvas.width = Math.round(viewport.width);
-        canvas.height = Math.round(viewport.height);
-        await page.render({ canvas, canvasContext: canvas.getContext("2d", { alpha: false }), viewport }).promise;
-        const image = await blobFromCanvas(canvas, .82);
-        thumb.width = 240;
-        thumb.height = Math.max(1, Math.round(canvas.height * 240 / canvas.width));
+        if (!(base.width > 0 && base.height > 0 && Number.isFinite(base.width + base.height))) {
+          throw new Error(`第 ${number} 頁的尺寸無效。`);
+        }
+        const viewport = page.getViewport({ scale: Math.min(pageWidth / base.width, 4096 / base.height) });
+        canvas.width = Math.max(1, Math.ceil(viewport.width));
+        canvas.height = Math.max(1, Math.ceil(viewport.height));
+        await page.render({ canvas, viewport }).promise;
+        const image = await blobFromCanvas(canvas, imageType, .82);
+        imageType = image.type;
+        const extension = imageType === "image/webp" ? "webp" : "png";
+        const ratio = canvas.height / canvas.width;
+        const thumbScale = Math.min(240 / canvas.width, 360 / canvas.height);
+        thumb.width = Math.max(1, Math.round(canvas.width * thumbScale));
+        thumb.height = Math.max(1, Math.round(canvas.height * thumbScale));
         thumb.getContext("2d").drawImage(canvas, 0, 0, thumb.width, thumb.height);
-        const thumbnail = await blobFromCanvas(thumb, .72), stem = pageName(number, digits);
-        output.set(`pages/${stem}.webp`, image);
-        output.set(`thumbs/${stem}.webp`, thumbnail);
-        if (!firstSize) firstSize = { width: canvas.width, height: canvas.height };
+        const thumbnail = await blobFromCanvas(thumb, imageType, .72), stem = pageName(number, digits);
+        output.set(`pages/${stem}.${extension}`, image);
+        output.set(`thumbs/${stem}.${extension}`, thumbnail);
+        pageRatios.push(ratio);
       } finally {
         canvas.width = canvas.height = thumb.width = thumb.height = 0;
         page.cleanup();
@@ -224,7 +246,7 @@ window.DEFAULT_PAGE_TURN_MP3 = "//PkZAAfXfBYBT3rngYAGAAA/8AAH4412IWhSaVZPCEMpcJo
       progress.value = Math.round(number / pdf.numPages * 100);
       progressText.textContent = `正在轉換第 ${number}／${pdf.numPages} 頁…`;
     }
-    return { output, digits, firstSize };
+    return { output, digits, pageWidth, pageRatios, pageExtension: imageType === "image/webp" ? "webp" : "png" };
   }
 
   const viewerCss = `
@@ -236,6 +258,7 @@ body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100vh;height
 .logo{display:block;width:34px;height:34px;object-fit:contain;background:white;border-radius:5px}
 .book-area{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;min-width:0;min-height:0;gap:0}
 .stage{display:grid;align-items:safe center;justify-items:safe center;min-width:0;min-height:0;overflow:auto;touch-action:pan-y pinch-zoom}
+.stage.zoomed{touch-action:manipulation}
 .pages{position:relative;display:flex;perspective:2400px;filter:drop-shadow(0 10px 18px #0008)}
 .page{flex:1 1 0;min-width:0;height:100%;overflow:hidden;background:white}
 .page img{display:block;width:100%;height:100%;object-fit:contain}
@@ -277,12 +300,17 @@ button,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;curs
   function runReader() {
     const d = window.BOOK_DATA, $ = (id) => document.getElementById(id);
     const book = $("pages"), stage = $("stage"), go = $("go"), status = $("status");
+    if (!d?.pageCount) {
+      status.textContent = $("title").textContent = "無法載入書籍資料。請保留完整的翻頁書資料夾。";
+      for (const control of document.querySelectorAll("button, input")) control.disabled = true;
+      return;
+    }
     const TURN_DURATION = 1200;
     book.style.setProperty("--page-turn-duration", TURN_DURATION + "ms");
-    let p = 1, zoom = 1, touchX = 0, lastSwipe = 0, turning = false, renderedPages = "";
+    let p = 1, zoom = 1, touchStart = null, lastSwipe = 0, turning = false, renderedPages = "";
     const audio = d.audio ? new Audio(d.audio) : null;
     if (audio) { audio.preload = "auto"; audio.volume = .82; }
-    const src = (number, kind) => `${kind}/${String(number).padStart(d.pageDigits, "0")}.webp`;
+    const src = (number, kind) => `${kind}/${String(number).padStart(d.pageDigits, "0")}.${d.pageExtension || "webp"}`;
     const single = () => matchMedia("(max-width:780px), (orientation:portrait)").matches;
     function shown(pageNumber = p) {
       if (single() || pageNumber === 1) return [pageNumber];
@@ -314,9 +342,12 @@ button,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;curs
         status.textContent = `第 ${pages.join("–")} 頁／共 ${d.pageCount} 頁`;
       }
       const box = stage.getBoundingClientRect();
-      const scale = Math.max(0, Math.min((box.width - 4) / (d.pageWidth * pages.length), (box.height - 4) / d.pageHeight)) * zoom;
-      book.style.width = Math.floor(d.pageWidth * pages.length * scale) + "px";
-      book.style.height = Math.floor(d.pageHeight * scale) + "px";
+      const height = d.pageRatios
+        ? Math.max(...pages.map((number) => d.pageRatios[number - 1]))
+        : d.pageHeight / d.pageWidth;
+      const scale = Math.max(0, Math.min((box.width - 4) / pages.length, (box.height - 4) / height)) * zoom;
+      book.style.width = Math.floor(pages.length * scale) + "px";
+      book.style.height = Math.floor(height * scale) + "px";
       updateControls(pages);
     }
     function render() {
@@ -330,10 +361,10 @@ button,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;curs
       const direction = target < p ? "back" : "forward";
       const targetPages = shown(target);
       if (targetPages.join(",") === shown().join(",")) { p = target; render(); return true; }
-      const pages = book.querySelectorAll(":scope > .page");
+      const pages = book.querySelectorAll(":scope > .page"), wasSingle = single();
       const oldImage = (direction === "back" ? pages[0] : pages[pages.length - 1])?.querySelector("img");
       const frontImage = oldImage?.cloneNode(true);
-      const stationaryImage = !single() && pages.length === 2 && targetPages.length === 2
+      const stationaryImage = !wasSingle && pages.length === 2 && targetPages.length === 2
         ? (direction === "forward" ? pages[0] : pages[1]).querySelector("img")?.cloneNode(true) : null;
       turning = true;
       updateControls();
@@ -341,11 +372,12 @@ button,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;curs
       await Promise.all(targetPages.map((number) => {
         const image = new Image();
         image.src = src(number, "pages");
-        return image.decode().catch(() => {});
+        return image.decode?.().catch(() => {});
       }));
       p = target;
       render();
-      if (!frontImage || matchMedia("(prefers-reduced-motion:reduce)").matches) {
+      if (!frontImage || wasSingle !== single() || pages.length !== targetPages.length ||
+          matchMedia("(prefers-reduced-motion:reduce)").matches) {
         turning = false;
         updateControls();
       } else {
@@ -416,17 +448,27 @@ button,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;curs
     });
     $("zoom").onclick = () => {
       zoom = zoom === 1 ? 1.6 : 1;
+      stage.classList.toggle("zoomed", zoom !== 1);
       $("zoom").textContent = zoom === 1 ? "放大" : "縮小";
       updateLayout();
     };
     stage.addEventListener("click", (event) => {
-      if (Date.now() - lastSwipe < 500) return;
+      if (zoom !== 1 || Date.now() - lastSwipe < 500) return;
       event.clientX - stage.getBoundingClientRect().left < stage.clientWidth / 2 ? back() : forward();
     });
-    stage.addEventListener("touchstart", (event) => { touchX = event.changedTouches[0].clientX; }, { passive: true });
+    stage.addEventListener("touchstart", (event) => {
+      touchStart = zoom === 1 && event.touches.length === 1 ? event.touches[0] : null;
+    }, { passive: true });
+    stage.addEventListener("touchcancel", () => { touchStart = null; }, { passive: true });
     stage.addEventListener("touchend", (event) => {
-      const delta = event.changedTouches[0].clientX - touchX;
-      if (Math.abs(delta) > 40) { lastSwipe = Date.now(); delta < 0 ? forward() : back(); }
+      const start = touchStart, end = event.changedTouches[0];
+      touchStart = null;
+      if (!start || event.touches.length || start.identifier !== end.identifier) return;
+      const x = end.clientX - start.clientX, y = end.clientY - start.clientY;
+      if (Math.abs(x) > 40 && Math.abs(x) > Math.abs(y)) {
+        lastSwipe = Date.now();
+        x < 0 ? forward() : back();
+      }
     }, { passive: true });
     document.addEventListener("keydown", (event) => {
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -456,7 +498,12 @@ button,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;curs
       image.alt = `第 ${number} 頁縮圖`;
       image.loading = "lazy";
       button.append(image);
-      button.onclick = () => { move(number); $("thumbs").hidden = true; };
+      button.onclick = () => {
+        if (turning) return;
+        move(number);
+        $("thumbs").hidden = true;
+        $("thumb").focus();
+      };
       $("thumbgrid").append(button);
     }
     $("thumb").onclick = () => { $("thumbs").hidden = false; };
@@ -488,9 +535,20 @@ button,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;curs
   async function exportFiles(name, files, parent, fallbackReason) {
     if (parent) {
       try {
-        const folder = await parent.getDirectoryHandle(name, { create: true });
+        const createFolder = async () => {
+          const names = new Set();
+          for await (const entry of parent.keys()) names.add(entry.toLowerCase());
+          let folderName = name;
+          for (let suffix = 2; names.has(folderName.toLowerCase()); suffix += 1) {
+            folderName = `${name} (${suffix})`;
+          }
+          return parent.getDirectoryHandle(folderName, { create: true });
+        };
+        const folder = await (navigator.locks
+          ? navigator.locks.request("flipbook-export-folder", createFolder)
+          : createFolder());
         await writeDirectory(folder, files);
-        return `已在您選擇的位置建立「${name}」資料夾。請開啟其中的 index.html。`;
+        return `已在您選擇的位置建立「${folder.name}」資料夾。請開啟其中的 index.html。`;
       } catch (error) {
         console.warn("資料夾寫入失敗，改用 ZIP", error);
         fallbackReason = "資料夾寫入失敗，已改用 ZIP 下載。";
@@ -556,11 +614,24 @@ button,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;curs
       if (!parent && typeof JSZip === "undefined") {
         throw new Error("ZIP 元件載入失敗，請確認網路連線後重新整理頁面。");
       }
+      for (const [file, label] of [[logo, "Logo"], [backgroundImage, "背景圖檔"]]) {
+        if (!file) continue;
+        const image = new Image(), url = URL.createObjectURL(file);
+        try {
+          image.src = url;
+          await image.decode();
+        } catch {
+          throw new Error(`無法讀取${label}：${file.name}`);
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+      }
       progressText.textContent = "正在讀取 PDF…";
       loadingTask = pdfLibrary.getDocument({
         data: new Uint8Array(await pdfFile.arrayBuffer()),
         isEvalSupported: false,
         cMapUrl: PDF_BASE + "cmaps/", cMapPacked: true,
+        iccUrl: PDF_BASE + "iccs/",
         standardFontDataUrl: PDF_BASE + "standard_fonts/",
         wasmUrl: PDF_BASE + "wasm/"
       });
@@ -574,7 +645,9 @@ button,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;curs
         files.set(audio, new Blob([bytes], { type: "audio/mpeg" }));
       }
       const data = {
-        title, pageCount: pdf.numPages, pageWidth: rendered.firstSize.width, pageHeight: rendered.firstSize.height,
+        title, pageCount: pdf.numPages, pageWidth: rendered.pageWidth,
+        pageHeight: Math.round(rendered.pageWidth * rendered.pageRatios[0]),
+        pageRatios: rendered.pageRatios, pageExtension: rendered.pageExtension,
         pageDigits: rendered.digits, logo: logoData, background, effect: "A", audio
       };
       files.set("book.json", JSON.stringify(data, null, 2));
