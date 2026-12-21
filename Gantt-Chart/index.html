@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="zh-Hant">
 <head>
   <meta charset="utf-8">
@@ -81,6 +81,7 @@
     .time-cell{height:100%;min-width:0;flex:0 0 var(--cell-w);border-right:1px solid #3f4650;padding:6px 5px;text-align:center;font-size:12px;color:#fff;font-weight:720;overflow:hidden}
     .time-cell.weekend{background:#303846}.time-cell .top{display:block;color:#fff;font-size:13px;white-space:nowrap}
     .time-cell.compact{padding-inline:2px}.time-cell.compact .top{font-size:11px;letter-spacing:-.04em}.time-cell.partial{position:relative;z-index:2;overflow:visible}.time-cell.partial .top{position:absolute;top:6px;width:max-content;font-size:10px;letter-spacing:-.06em;overflow:visible}.time-cell.partial span:last-child{position:absolute;top:25px;width:max-content;font-size:10px}.time-cell.partial:first-child .top,.time-cell.partial:first-child span:last-child{left:2px}.time-cell.partial:last-child .top,.time-cell.partial:last-child span:last-child{right:2px;left:auto}
+    .period-cell.narrow,.time-cell.narrow{padding-inline:0;border-right:0}
     .timeline-body{position:relative;min-height:calc(var(--row-h) * 1)}
     .timeline-row{height:var(--row-h);border-bottom:1px solid #e6eeee;position:relative;background-image:repeating-linear-gradient(to right,transparent 0,transparent calc(var(--day-w) - 1px),#edf2f2 calc(var(--day-w) - 1px),#edf2f2 var(--day-w));background-size:auto 100%}
     div.timeline-row:nth-of-type(odd){background-color:#fff}div.timeline-row:nth-of-type(even){background-color:#fff7dc}
@@ -120,7 +121,7 @@
     details.advanced{margin:14px 0;border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:#fbfdfd}details.advanced summary{cursor:pointer;font-weight:820;color:var(--brand-dark)}
     .form-error{min-height:24px;color:var(--danger);font-weight:750;font-size:14px}.drawer-actions{display:flex;gap:8px;justify-content:space-between;margin-top:16px}.drawer-actions .left,.drawer-actions .right{display:flex;gap:8px}
     dialog{width:min(620px,calc(100% - 28px));border:0;border-radius:14px;padding:0;color:var(--ink);box-shadow:0 18px 50px rgba(0,0,0,.24)}dialog::backdrop{background:rgba(10,30,31,.52)}
-    .dialog-card{padding:22px}.dialog-card h2{margin:0 0 8px;font-size:21px}.dialog-card p{color:var(--muted)}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+    .dialog-card{padding:22px}.dialog-card h2{margin:0 0 8px;font-size:21px}.dialog-card p{color:var(--muted)}#confirmText{white-space:pre-line;overflow-wrap:anywhere}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
     .range-presets{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 8px}.range-presets .btn{min-height:38px;padding:7px 10px;font-size:13px}.range-summary{min-height:22px;margin:10px 0 0;font-weight:720;color:var(--brand-dark)!important}
     .import-summary{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.summary-chip{padding:5px 9px;border-radius:999px;background:var(--surface-2);font-size:13px;font-weight:750}.summary-chip.bad{background:#fff0ef;color:var(--danger)}
     .preview-wrap{max-height:250px;overflow:auto;border:1px solid var(--line);border-radius:8px}.preview-table{width:100%;border-collapse:collapse;font-size:13px}.preview-table th,.preview-table td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}.preview-table th{position:sticky;top:0;background:#f3f8f7}
@@ -220,9 +221,9 @@
       <div class="drawer-actions"><div class="left"><button type="button" class="btn danger" id="deleteBtn">刪除任務</button><button type="button" class="btn" id="copyBtn">複製任務</button></div><div class="right"><button type="button" class="btn" id="cancelBtn">取消</button><button class="btn primary" type="submit">儲存任務</button></div></div>
     </form>
   </aside>
-  <dialog id="confirmDialog"><div class="dialog-card"><h2 id="confirmTitle">確認操作</h2><p id="confirmText"></p><div class="dialog-actions"><button class="btn" id="confirmCancel">取消</button><button class="btn danger" id="confirmOk">確定</button></div></div></dialog>
+  <dialog id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmText"><div class="dialog-card"><h2 id="confirmTitle">確認操作</h2><p id="confirmText"></p><div class="dialog-actions"><button class="btn" id="confirmCancel">取消</button><button class="btn danger" id="confirmOk">確定</button></div></div></dialog>
   <dialog id="rangeDialog"><div class="dialog-card"><h2>目前顯示範圍</h2><p>只顯示與此日期範圍有交集的任務；任務原始日期不會被修改，輸出 PDF、PNG 與「全圖」也會套用此範圍。</p><div class="two-col"><label>開始日期<input id="rangeStart" type="date"></label><label>結束日期<input id="rangeEnd" type="date"></label></div><div class="range-presets" aria-label="日期範圍快速選擇"><button type="button" class="btn" data-range-preset="tasks">全部任務範圍</button><button type="button" class="btn" data-range-preset="month">本月</button><button type="button" class="btn" data-range-preset="quarter">本季</button><button type="button" class="btn" data-range-preset="next30">未來 30 天</button></div><p class="range-summary" id="rangeSummary" aria-live="polite"></p><p class="form-error" id="rangeError"></p><div class="dialog-actions"><button class="btn" id="rangeClear">取消日期限制</button><button class="btn" id="rangeCancel">取消</button><button class="btn primary" id="rangeApply">套用範圍</button></div></div></dialog>
-  <dialog id="csvDialog"><div class="dialog-card"><h2>匯入 CSV 預覽</h2><p>請先確認資料，再選擇加入或取代目前任務。</p><div id="importSummary" class="import-summary"></div><div id="csvPreview" class="preview-wrap"></div><div id="csvErrors" class="error-list"></div><div class="import-modes"><label><input type="radio" name="importMode" value="append" checked>加入目前專案</label><label><input type="radio" name="importMode" value="replace">取代目前任務</label></div><div class="dialog-actions"><button class="btn" id="csvCancel">取消</button><button class="btn primary" id="csvApply">匯入有效資料</button></div></div></dialog>
+  <dialog id="csvDialog" aria-labelledby="csvDialogTitle"><div class="dialog-card"><h2 id="csvDialogTitle">匯入 CSV 預覽</h2><p>請先確認資料，再選擇加入或取代目前任務。</p><div id="importSummary" class="import-summary"></div><p id="csvImportRange"></p><div id="csvPreview" class="preview-wrap"></div><div id="csvErrors" class="error-list"></div><div class="import-modes"><label><input type="radio" name="importMode" value="append" checked>加入目前專案</label><label><input type="radio" name="importMode" value="replace">取代目前任務</label></div><p id="csvEffect" role="status"></p><div class="dialog-actions"><button class="btn" id="csvCancel">取消</button><button class="btn primary" id="csvApply">匯入有效資料</button></div></div></dialog>
   <div class="drag-tip" id="dragTip" role="status"></div>
   <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastText"></span><button id="toastUndo" hidden>復原</button></div>
   <script>
@@ -235,7 +236,19 @@
     const localISO=(d=new Date())=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
     const fromISO=s=>new Date(`${s}T00:00:00Z`);
     const isoUTC=d=>d.toISOString().slice(0,10);
-    const addDays=(s,n)=>{const d=fromISO(s);d.setUTCDate(d.getUTCDate()+n);return isoUTC(d)};
+    const MIN_DATE='0001-01-01',MAX_DATE='9999-12-31';
+    const addDays=(s,n)=>{
+      const date=fromISO(s);
+      date.setUTCDate(date.getUTCDate()+n);
+      if(date.getUTCFullYear()<1)return MIN_DATE;
+      if(date.getUTCFullYear()>9999)return MAX_DATE;
+      return isoUTC(date);
+    };
+    const endOfMonth=(s,count=1)=>{
+      const date=fromISO(s);
+      date.setUTCMonth(date.getUTCMonth()+count,0);
+      return date.getUTCFullYear()>9999?MAX_DATE:isoUTC(date);
+    };
     const daysBetween=(a,b)=>Math.round((fromISO(b)-fromISO(a))/86400000);
     const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
     const rowHeight=()=>Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--row-h'))||56;
@@ -269,7 +282,7 @@
       if(strict&&duplicateIds.size)throw Error('備份檔包含重複的任務 ID，請修正後再匯入。');
       const usedIds=new Set();
       const uniqueId=id=>{if(typeof id==='string'&&id&&!usedIds.has(id)){usedIds.add(id);return id}let next;do{next=newId()}while(reservedIds.has(next)||usedIds.has(next));usedIds.add(next);return next};
-      const tasks=data.tasks.map((t,i)=>{const start=validDate(t.start)?t.start:fallback;let end=validDate(t.end)?t.end:start;if(end<start)end=start;const isOldDefaultFeatured=sourceVersion<4&&t.name==='製作主要內容'&&t.color==='#7c3aed'&&Number(t.progress)===25&&daysBetween(start,end)===8;return {id:uniqueId(t.id),name:String(t.name||`未命名任務 ${i+1}`).slice(0,100),start,end,progress:clamp(Number(t.progress)||0,0,100),color:/^#[0-9a-f]{6}$/i.test(t.color||'')?t.color:'#0d8278',notes:String(t.notes||'').slice(0,1000),assignee:String(t.assignee||'').slice(0,60),milestone:Boolean(t.milestone),featured:Boolean(t.featured)||isOldDefaultFeatured,dependsOn:typeof t.dependsOn==='string'?t.dependsOn:''}});
+      const tasks=data.tasks.map((t,i)=>{const start=validDate(t.start)?t.start:fallback;let end=validDate(t.end)?t.end:start;if(end<start)end=start;const isOldDefaultFeatured=sourceVersion<4&&t.name==='製作主要內容'&&t.color==='#7c3aed'&&Number(t.progress)===25&&daysBetween(start,end)===8;return {id:uniqueId(t.id),name:String(t.name||`未命名任務 ${i+1}`).slice(0,100),start,end,progress:clamp(Math.round(Number(t.progress)||0),0,100),color:/^#[0-9a-f]{6}$/i.test(t.color||'')?t.color:'#0d8278',notes:String(t.notes||'').slice(0,1000),assignee:String(t.assignee||'').slice(0,60),milestone:Boolean(t.milestone),featured:Boolean(t.featured)||isOldDefaultFeatured,dependsOn:typeof t.dependsOn==='string'?t.dependsOn:''}});
       const linkError=dependencyError(tasks);if(strict&&linkError)throw Error(linkError);
       const byId=new Map(tasks.map(t=>[t.id,t]));tasks.forEach(t=>{if(!byId.has(t.dependsOn)||t.dependsOn===t.id||duplicateIds.has(t.dependsOn))t.dependsOn='';if(t.milestone)t.end=t.start});
       if(!strict)tasks.forEach(t=>{const seen=new Set([t.id]);let id=t.dependsOn;while(id){if(seen.has(id)){t.dependsOn='';break}seen.add(id);id=byId.get(id)?.dependsOn||''}});
@@ -321,27 +334,80 @@
     }
     function reorderTask(sourceId,targetId){commit('已調整任務順序',()=>{const from=state.tasks.findIndex(t=>t.id===sourceId),to=state.tasks.findIndex(t=>t.id===targetId);if(from<0||to<0)return;const [item]=state.tasks.splice(from,1);state.tasks.splice(to,0,item)})}
     function moveTask(id,delta){const i=state.tasks.findIndex(t=>t.id===id),to=clamp(i+delta,0,state.tasks.length-1);if(i<0||i===to)return;commit('已調整任務順序',()=>{const [item]=state.tasks.splice(i,1);state.tasks.splice(to,0,item)});setTimeout(()=>els.list.querySelector(`[data-id="${CSS.escape(id)}"]`)?.focus(),0)}
-    function startOfWeek(s){const d=fromISO(s),day=d.getUTCDay()||7;d.setUTCDate(d.getUTCDate()-day+1);return isoUTC(d)}
+    function startOfWeek(s){return addDays(s,1-(fromISO(s).getUTCDay()||7))}
     const startOfMonth=s=>s.slice(0,7)+'-01';
-    function timelineRange(){const visual=currentVisualRange();if(visual)return visual;if(forcedRange)return forcedRange;if(state.project.fit)return exportRange(visibleTasks());let min=localISO(),max=min;state.tasks.forEach(t=>{if(t.start<min)min=t.start;if(t.end>max)max=t.end});const view=state.project.view;if(view==='day')return {start:addDays(min,-7),end:addDays(max,14)};if(view==='week')return {start:startOfWeek(addDays(min,-14)),end:addDays(startOfWeek(addDays(max,21)),6)};const start=startOfMonth(addDays(min,-31)),m=fromISO(startOfMonth(addDays(max,62))),end=isoUTC(new Date(Date.UTC(m.getUTCFullYear(),m.getUTCMonth()+1,0)));return {start,end}}
-    function exportRange(tasks){if(!tasks.length){const today=localISO();return {start:today,end:today}}let min=tasks[0].start,max=tasks[0].end;tasks.forEach(t=>{if(t.start<min)min=t.start;if(t.end>max)max=t.end});if(state.project.view==='day')return {start:min,end:max};if(state.project.view==='week')return {start:startOfWeek(min),end:addDays(startOfWeek(max),6)};const start=startOfMonth(min),last=fromISO(startOfMonth(max));return {start,end:isoUTC(new Date(Date.UTC(last.getUTCFullYear(),last.getUTCMonth()+1,0)))}}
+    function timelineRange(){
+      const visual=currentVisualRange();
+      if(visual)return visual;
+      if(forcedRange)return forcedRange;
+      if(state.project.fit)return exportRange(visibleTasks());
+      const today=localISO(),range=actualTaskRange();
+      const min=range.start<today?range.start:today,max=range.end>today?range.end:today;
+      if(state.project.view==='day')return {start:addDays(min,-7),end:addDays(max,14)};
+      if(state.project.view==='week')return {start:startOfWeek(addDays(min,-14)),end:addDays(startOfWeek(addDays(max,21)),6)};
+      return {start:startOfMonth(addDays(min,-31)),end:endOfMonth(addDays(max,62))};
+    }
+    function exportRange(tasks){
+      const range=actualTaskRange(tasks);
+      if(!tasks.length||state.project.view==='day')return range;
+      if(state.project.view==='week')return {start:startOfWeek(range.start),end:addDays(startOfWeek(range.end),6)};
+      return {start:startOfMonth(range.start),end:endOfMonth(range.end)};
+    }
     const maxZoom=()=>state.project.view==='day'?4:6;
     function getTimeline(rangeOverride=null){
-      const range=rangeOverride||timelineRange(),totalDays=daysBetween(range.start,range.end)+1,base={day:40,week:14,month:5.2}[state.project.view],factor=Math.pow(state.project.view==='day'?1.25:1.32,state.project.zoom),fitLimit={day:120,week:72,month:28}[state.project.view],dateLabelPadding=(state.project.showTaskDates||printingPDF)?136:0;
-      const availableWidth=Math.max(180,els.board.clientWidth-(els.board.querySelector('.task-side')?.getBoundingClientRect().width||360));let pxPerDay=base*factor;if(printingPDF)pxPerDay=Math.min(fitLimit,(720-dateLabelPadding-2)/totalDays);else if(state.project.fit)pxPerDay=clamp((availableWidth-dateLabelPadding-2)/totalDays,2.5,fitLimit);
-      const cells=[];
-      if(state.project.view==='day'){for(let d=range.start;d<=range.end;d=addDays(d,1)){const D=fromISO(d);cells.push({start:d,end:d,width:pxPerDay,label:D.getUTCDate(),sub:['日','一','二','三','四','五','六'][D.getUTCDay()],weekend:[0,6].includes(D.getUTCDay())})}}
-      else if(state.project.view==='week'){for(let d=range.start;d<=range.end;){const e=addDays(d,Math.min(6,daysBetween(d,range.end))),D=fromISO(d),days=daysBetween(d,e)+1;cells.push({start:d,end:e,width:days*pxPerDay,label:`${D.getUTCMonth()+1}/${D.getUTCDate()}`,sub:'週',partial:days<7});d=addDays(e,1)}}
-      else{for(let d=range.start;d<=range.end;){const D=fromISO(d),monthStart=startOfMonth(d),monthEnd=isoUTC(new Date(Date.UTC(D.getUTCFullYear(),D.getUTCMonth()+1,0))),e=monthEnd<range.end?monthEnd:range.end,days=daysBetween(d,e)+1;cells.push({start:d,end:e,width:days*pxPerDay,label:`${D.getUTCFullYear()} 年 ${D.getUTCMonth()+1} 月`,sub:'月',partial:d!==monthStart||e!==monthEnd});d=addDays(e,1)}}
-      return {...range,totalDays,pxPerDay,cells,dateLabelPadding,totalWidth:totalDays*pxPerDay+dateLabelPadding}
+      const range=rangeOverride||timelineRange(),view=state.project.view,totalDays=daysBetween(range.start,range.end)+1;
+      const base={day:40,week:14,month:5.2}[view],factor=Math.pow(view==='day'?1.25:1.32,state.project.zoom),fitLimit={day:120,week:72,month:28}[view];
+      const availableWidth=Math.max(1,els.board.clientWidth-els.board.querySelector('.task-side').getBoundingClientRect().width);
+      const dateLabelPadding=printingPDF?136:state.project.showTaskDates?Math.min(136,availableWidth/2):0;
+      let pxPerDay=Math.min(base*factor,1000000/totalDays);
+      if(printingPDF||state.project.fit){
+        const width=printingPDF?720:availableWidth;
+        pxPerDay=Math.min(fitLimit,Math.max(1,width-dateLabelPadding-2)/totalDays);
+      }
+
+      const startDate=fromISO(range.start),endDate=fromISO(range.end);
+      const span=view==='day'?totalDays:view==='week'?Math.ceil((daysBetween(startOfWeek(range.start),range.end)+1)/7):
+        (endDate.getUTCFullYear()-startDate.getUTCFullYear())*12+endDate.getUTCMonth()-startDate.getUTCMonth()+1;
+      // 合併跨期欄位以限制節點數，保留逐日座標與實際任務日期。
+      const group=Math.ceil(span/2000),cells=[];
+      for(let start=range.start;;){
+        const date=fromISO(start),weekday=date.getUTCDay();
+        let end,label,sub,partial=false;
+        if(view==='day'){
+          end=addDays(start,group-1);
+          label=date.getUTCDate();
+          sub='日一二三四五六'[weekday];
+        }else if(view==='week'){
+          end=addDays(startOfWeek(start),group*7-1);
+          label=shortDate(start);
+          sub='週';
+          partial=start!==startOfWeek(start)||end>range.end;
+        }else{
+          end=endOfMonth(start,group);
+          label=date.getUTCFullYear()+' 年 '+(date.getUTCMonth()+1)+' 月';
+          sub='月';
+          partial=start!==startOfMonth(start)||end>range.end;
+        }
+        if(end>range.end)end=range.end;
+        const days=daysBetween(start,end)+1;
+        if(group>1){
+          label=shortDate(start)+'–'+shortDate(end);
+          sub=days+' 天';
+          partial=false;
+        }
+        cells.push({start,end,width:days*pxPerDay,label,sub,partial,weekend:view==='day'&&group===1&&(weekday===0||weekday===6)});
+        if(end===range.end)break;
+        start=addDays(end,1);
+      }
+      return {...range,totalDays,pxPerDay,cells,dateLabelPadding,totalWidth:totalDays*pxPerDay+dateLabelPadding};
     }
     function renderTimeline(tasks){
       const tl=getTimeline();els.timeline.style.width=`${tl.totalWidth}px`;els.timeline.replaceChildren();
       const head=document.createElement('div');head.className='timeline-head';
       const periodHead=document.createElement('div');periodHead.className='period-head';
       const periods=[];tl.cells.forEach(c=>{const d=fromISO(c.start),key=state.project.view==='month'?String(d.getUTCFullYear()):`${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}`,label=state.project.view==='month'?`${d.getUTCFullYear()} 年`:`${d.getUTCFullYear()} 年 ${d.getUTCMonth()+1} 月`;const last=periods.at(-1);if(last?.key===key)last.width+=c.width;else periods.push({key,label,width:c.width})});
-      periods.forEach(p=>{const cell=document.createElement('div');cell.className='period-cell';cell.style.setProperty('--period-w',`${p.width}px`);cell.textContent=p.label;periodHead.append(cell)});
-      const timeCells=document.createElement('div');timeCells.className='time-head-cells';tl.cells.forEach(c=>{const cell=document.createElement('div');cell.className=`time-cell${c.weekend?' weekend':''}${c.width<72?' compact':''}${c.partial?' partial':''}`;cell.style.setProperty('--cell-w',`${c.width}px`);const top=document.createElement('span');top.className='top';top.textContent=c.label;const sub=document.createElement('span');sub.textContent=c.sub;cell.append(top,sub);timeCells.append(cell)});head.append(periodHead,timeCells);els.timeline.append(head);
+      periods.forEach(p=>{const cell=document.createElement('div');cell.className='period-cell'+(p.width<20?' narrow':'');cell.style.setProperty('--period-w',`${p.width}px`);cell.textContent=p.label;periodHead.append(cell)});
+      const timeCells=document.createElement('div');timeCells.className='time-head-cells';tl.cells.forEach(c=>{const cell=document.createElement('div');cell.className=`time-cell${c.weekend?' weekend':''}${c.width<72?' compact':''}${c.partial?' partial':''}${c.width<8?' narrow':''}`;cell.style.setProperty('--cell-w',`${c.width}px`);const top=document.createElement('span');top.className='top';top.textContent=c.label;const sub=document.createElement('span');sub.textContent=c.sub;cell.append(top,sub);timeCells.append(cell)});head.append(periodHead,timeCells);els.timeline.append(head);
       const body=document.createElement('div');body.className='timeline-body';body.style.height=`${Math.max(1,tasks.length)*rowHeight()}px`;
       tasks.forEach((t,index)=>{const row=document.createElement('div');row.className='timeline-row';row.style.setProperty('--day-w',`${tl.pxPerDay}px`);row.dataset.id=t.id;row.append(createBar(t,tl,index));body.append(row)});
       if(!tasks.length){const e=document.createElement('div');e.className='empty';e.textContent='時間軸目前沒有可顯示的任務。';body.append(e)}
@@ -356,37 +422,133 @@
       const startHandle=document.createElement('button');startHandle.type='button';startHandle.className='resize-handle start';startHandle.setAttribute('aria-label',`調整 ${task.name} 的開始日期`);bindResize(startHandle,bar,task,tl,'start');
       const endHandle=document.createElement('button');endHandle.type='button';endHandle.className='resize-handle end';endHandle.setAttribute('aria-label',`調整 ${task.name} 的結束日期`);bindResize(endHandle,bar,task,tl,'end');bar.append(core);if(task.featured){const star=document.createElement('span');star.className='featured-star';star.textContent='★';bar.append(star)}if(!clipStart)bar.append(startHandle);if(!clipEnd)bar.append(endHandle);if(state.project.showTaskDates||printingPDF){const dateRange=document.createElement('span');dateRange.className='bar-date-range';dateRange.textContent=`${shortDate(task.start)}-${shortDate(task.end)}`;bar.append(dateRange)}return bar
     }
-    function dateAtPointer(clientX,tl){const rect=els.timeline.getBoundingClientRect(),day=clamp(Math.floor((clientX-rect.left)/tl.pxPerDay),0,tl.totalDays-1);return addDays(tl.start,day)}
     function showTip(target,text){const r=target.getBoundingClientRect();els.tip.textContent=text;els.tip.style.left=`${r.left+r.width/2}px`;els.tip.style.top=`${r.top}px`;els.tip.classList.add('show')}
     const hideTip=()=>els.tip.classList.remove('show');
     function bindMove(control,visual,task,tl,milestone){
-      control.addEventListener('click',e=>e.preventDefault());
-      control.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();const origin=e.clientX,originalStart=task.start,originalEnd=task.end,originalLeft=parseFloat(visual.style.left),span=daysBetween(originalStart,originalEnd),pointerId=e.pointerId;let delta=0,moved=false;control.setPointerCapture(pointerId);
-        const move=ev=>{const raw=Math.round((ev.clientX-origin)/tl.pxPerDay);if(raw===delta)return;delta=raw;moved=moved||Math.abs(ev.clientX-origin)>4;visual.style.left=`${originalLeft+delta*tl.pxPerDay}px`;const s=addDays(originalStart,delta),en=milestone?s:addDays(s,span);showTip(visual,milestone?s:`${s} → ${en}`)};
-        const finish=()=>{control.removeEventListener('pointermove',move);hideTip();if(moved&&delta!==0)commit('已移動任務日期',()=>{task.start=addDays(originalStart,delta);task.end=milestone?task.start:addDays(originalEnd,delta)});else{renderTimeline(visibleTasks());if(!moved)openTask(task.id)}};
-        control.addEventListener('pointermove',move);control.addEventListener('pointerup',finish,{once:true});control.addEventListener('pointercancel',()=>{hideTip();renderTimeline(visibleTasks())},{once:true})
+      const moveTaskDates=(start,end)=>commit('已移動任務日期',()=>{task.start=start;task.end=end});
+      const boundedDelta=(delta,start,end)=>clamp(delta,daysBetween(start,MIN_DATE),daysBetween(end,MAX_DATE));
+      control.addEventListener('pointerdown',event=>{
+        if(event.button!==0||!event.isPrimary)return;
+        event.preventDefault();
+        const pointerId=event.pointerId,initialLeft=parseFloat(visual.style.left);
+        const origin=event.clientX-els.timeline.getBoundingClientRect().left;
+        const {start,end}=task;
+        let moved=false,delta=0;
+        control.setPointerCapture(pointerId);
+        control.onpointermove=move=>{
+          if(move.pointerId!==pointerId)return;
+          const distance=move.clientX-els.timeline.getBoundingClientRect().left-origin;
+          moved||=Math.abs(distance)>4;
+          if(!moved)return;
+          delta=boundedDelta(Math.round(distance/tl.pxPerDay),start,end);
+          visual.style.left=initialLeft+delta*tl.pxPerDay+'px';
+          const nextStart=addDays(start,delta),nextEnd=addDays(end,delta);
+          showTip(visual,milestone?nextStart:nextStart+' → '+nextEnd);
+        };
+        const finish=finishEvent=>{
+          if(finishEvent.pointerId!==pointerId)return;
+          control.onpointermove=control.onpointerup=control.onlostpointercapture=null;
+          hideTip();
+          visual.style.left=initialLeft+'px';
+          if(finishEvent.type!=='pointerup')return;
+          if(delta)moveTaskDates(addDays(start,delta),addDays(end,delta));
+          else if(!moved){
+            control.focus({preventScroll:true});
+            openTask(task.id);
+          }
+        };
+        control.onpointerup=control.onlostpointercapture=finish;
       });
-      control.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openTask(task.id);return}if(e.altKey&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();const delta=(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?7:1);commit('已移動任務日期',()=>{task.start=addDays(task.start,delta);task.end=addDays(task.end,delta)})}})
+      control.addEventListener('keydown',event=>{
+        if(event.key==='Enter'||event.key===' '){event.preventDefault();openTask(task.id);return}
+        if(!event.altKey||!['ArrowLeft','ArrowRight'].includes(event.key))return;
+        event.preventDefault();
+        const delta=boundedDelta((event.key==='ArrowLeft'?-1:1)*(event.shiftKey?7:1),task.start,task.end);
+        if(!delta)return;
+        moveTaskDates(addDays(task.start,delta),addDays(task.end,delta));
+        els.timeline.querySelector('[data-id="'+CSS.escape(task.id)+'"] '+(milestone?'.milestone button':'.bar-core'))?.focus({preventScroll:true});
+      });
     }
     function bindResize(handle,bar,task,tl,side){
-      handle.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();e.stopPropagation();const originalStart=task.start,originalEnd=task.end,pointerId=e.pointerId;let next=side==='start'?originalStart:originalEnd,changed=false;handle.setPointerCapture(pointerId);
-        const move=ev=>{const date=dateAtPointer(ev.clientX,tl);if(side==='start'&&date<=originalEnd){next=date;changed=next!==originalStart;const left=daysBetween(tl.start,next)*tl.pxPerDay+3;bar.style.left=`${left}px`;bar.style.width=`${Math.max(18,(daysBetween(next,originalEnd)+1)*tl.pxPerDay-6)}px`}else if(side==='end'&&date>=originalStart){next=date;changed=next!==originalEnd;bar.style.width=`${Math.max(18,(daysBetween(originalStart,next)+1)*tl.pxPerDay-6)}px`}showTip(bar,`${side==='start'?next:originalStart} → ${side==='end'?next:originalEnd}`)};
-        const finish=()=>{handle.removeEventListener('pointermove',move);hideTip();if(changed)commit('已調整任務日期',()=>{task[side]=next});else renderTimeline(visibleTasks())};handle.addEventListener('pointermove',move);handle.addEventListener('pointerup',finish,{once:true});handle.addEventListener('pointercancel',()=>{hideTip();renderTimeline(visibleTasks())},{once:true})
+      handle.addEventListener('pointerdown',event=>{
+        if(event.button!==0||!event.isPrimary)return;
+        event.preventDefault();
+        event.stopPropagation();
+        const {start,end}=task,pointerId=event.pointerId;
+        const initialLeft=bar.style.left,initialWidth=bar.style.width;
+        const origin=event.clientX-els.timeline.getBoundingClientRect().left;
+        const original=task[side];
+        let next=original;
+        handle.setPointerCapture(pointerId);
+        handle.onpointermove=move=>{
+          if(move.pointerId!==pointerId)return;
+          const distance=move.clientX-els.timeline.getBoundingClientRect().left-origin;
+          next=addDays(original,Math.round(distance/tl.pxPerDay));
+          if(next<tl.start)next=tl.start;
+          if(next>tl.end)next=tl.end;
+          if(side==='start'&&next>end)next=end;
+          if(side==='end'&&next<start)next=start;
+          const previewStart=side==='start'?next:start,previewEnd=side==='end'?next:end;
+          const visibleStart=previewStart<tl.start?tl.start:previewStart,visibleEnd=previewEnd>tl.end?tl.end:previewEnd;
+          bar.style.left=daysBetween(tl.start,visibleStart)*tl.pxPerDay+3+'px';
+          bar.style.width=Math.max(18,(daysBetween(visibleStart,visibleEnd)+1)*tl.pxPerDay-6)+'px';
+          showTip(bar,previewStart+' → '+previewEnd);
+        };
+        const finish=finishEvent=>{
+          if(finishEvent.pointerId!==pointerId)return;
+          handle.onpointermove=handle.onpointerup=handle.onlostpointercapture=null;
+          hideTip();
+          bar.style.left=initialLeft;
+          bar.style.width=initialWidth;
+          if(finishEvent.type==='pointerup'&&next!==original)commit('已調整任務日期',()=>{task[side]=next});
+        };
+        handle.onpointerup=handle.onlostpointercapture=finish;
       });
-      handle.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const delta=(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?7:1),next=addDays(task[side],delta);if(side==='start'&&next>task.end||side==='end'&&next<task.start)return;commit('已調整任務日期',()=>{task[side]=next})})
+      handle.addEventListener('keydown',event=>{
+        if(!['ArrowLeft','ArrowRight'].includes(event.key))return;
+        event.preventDefault();
+        const delta=(event.key==='ArrowLeft'?-1:1)*(event.shiftKey?7:1),next=addDays(task[side],delta);
+        if(next===task[side]||(side==='start'&&next>task.end)||(side==='end'&&next<task.start))return;
+        commit('已調整任務日期',()=>{task[side]=next});
+        els.timeline.querySelector('[data-id="'+CSS.escape(task.id)+'"] .resize-handle.'+side)?.focus({preventScroll:true});
+      });
     }
+    const DEPENDENCY_COLOR='#54777a',DEPENDENCY_WIDTH=1.5;
+    function dependencyRoutes(tasks,tl,height){
+      if(!state.project.showAdvanced)return [];
+      const rows=new Map(tasks.map((task,index)=>[task.id,{task,index}]));
+      const routes=[];
+      tasks.forEach((task,index)=>{
+        const predecessor=rows.get(task.dependsOn);
+        if(!predecessor)return;
+        const x1=(daysBetween(tl.start,predecessor.task.end)+1)*tl.pxPerDay;
+        const x2=daysBetween(tl.start,task.start)*tl.pxPerDay;
+        const y1=(predecessor.index+.5)*height,y2=(index+.5)*height;
+        const mid=x1+(x2>x1?Math.max(10,(x2-x1)/2):14);
+        routes.push({x1,x2,y1,y2,mid});
+      });
+      return routes;
+    }
+
     function drawDependencies(body,tasks,tl){
-      if(!state.project.showAdvanced)return;const index=new Map(tasks.map((t,i)=>[t.id,i])),visibleIds=new Set(index.keys()),paths=[];
-      const h=rowHeight();tasks.forEach(t=>{if(!t.dependsOn||!visibleIds.has(t.dependsOn))return;const pred=state.tasks.find(x=>x.id===t.dependsOn);if(!pred)return;const x1=(daysBetween(tl.start,pred.end)+1)*tl.pxPerDay,x2=daysBetween(tl.start,t.start)*tl.pxPerDay,y1=index.get(pred.id)*h+h/2,y2=index.get(t.id)*h+h/2,mid=x2>x1?x1+Math.max(10,(x2-x1)/2):x1+14;paths.push(`<path d="M ${x1} ${y1} H ${mid} V ${y2} H ${x2}" fill="none" stroke="#54777a" stroke-width="1.5" marker-end="url(#arrow)"/>`) });
-      if(!paths.length)return;const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.classList.add('dependency-lines');svg.setAttribute('width',tl.totalWidth);svg.setAttribute('height',tasks.length*h);svg.innerHTML=`<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#54777a"/></marker></defs>${paths.join('')}`;body.prepend(svg)
+      const height=rowHeight(),routes=dependencyRoutes(tasks,tl,height);
+      if(!routes.length)return;
+      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      svg.classList.add('dependency-lines');
+      svg.setAttribute('width',tl.totalWidth);
+      svg.setAttribute('height',tasks.length*height);
+      const paths=routes.map(({x1,x2,y1,y2,mid})=>
+        `<path d="M ${x1} ${y1} H ${mid} V ${y2} H ${x2}" fill="none" stroke="${DEPENDENCY_COLOR}" stroke-width="${DEPENDENCY_WIDTH}" marker-end="url(#arrow)"/>`);
+      svg.innerHTML=`<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="${DEPENDENCY_COLOR}"/></marker></defs>${paths.join('')}`;
+      body.prepend(svg);
     }
     function setTaskColorPicker(task){els.color.querySelectorAll('[data-current-color]').forEach(option=>option.remove());const color=task?.color||'';if(!color){els.color.value='random';return}const match=[...els.color.options].find(option=>option.value.toLowerCase()===color.toLowerCase());if(match){els.color.value=match.value;return}if(/^#[0-9a-f]{6}$/i.test(color)){const option=new Option(`目前顏色（${color}）`,color);option.dataset.currentColor='true';els.color.add(option,1);els.color.value=color;return}els.color.value='random'}
     function openTask(id=null){
-      editingId=id;lastFocus=document.activeElement;const t=state.tasks.find(x=>x.id===id);els.drawerTitle.textContent=t?'編輯任務':'新增任務';els.del.hidden=!t;els.copy.hidden=!t;els.error.textContent='';els.taskName.value=t?.name||'';els.start.value=t?.start||localISO();els.end.value=t?.end||addDays(localISO(),1);els.progress.value=t?.progress??0;els.progressOut.textContent=`${els.progress.value}%`;setTaskColorPicker(t);els.notes.value=t?.notes||'';els.assignee.value=t?.assignee||'';els.milestone.checked=Boolean(t?.milestone);els.featured.checked=Boolean(t?.featured);els.end.disabled=els.milestone.checked;
+      editingId=id;if(!els.drawer.classList.contains('open'))lastFocus=document.activeElement;const t=state.tasks.find(x=>x.id===id);els.drawerTitle.textContent=t?'編輯任務':'新增任務';els.del.hidden=!t;els.copy.hidden=!t;els.error.textContent='';els.taskName.value=t?.name||'';els.start.value=t?.start||localISO();els.end.value=t?.end||addDays(localISO(),1);els.progress.value=t?.progress??0;els.progressOut.textContent=`${els.progress.value}%`;setTaskColorPicker(t);els.notes.value=t?.notes||'';els.assignee.value=t?.assignee||'';els.milestone.checked=Boolean(t?.milestone);els.featured.checked=Boolean(t?.featured);els.end.disabled=els.milestone.checked;
       els.depends.replaceChildren(new Option('無',''));state.tasks.filter(x=>x.id!==id).forEach(x=>els.depends.add(new Option(x.name,x.id)));els.depends.value=t?.dependsOn||'';els.advancedFields.open=state.project.showAdvanced||Boolean(t?.assignee||t?.dependsOn||t?.milestone);
       els.drawer.inert=false;els.drawer.classList.add('open');els.scrim.classList.add('show');els.drawer.setAttribute('aria-hidden','false');setTimeout(()=>els.taskName.focus(),30);renderList(visibleTasks())
     }
-    function closeDrawer(){editingId=null;els.drawer.classList.remove('open');els.scrim.classList.remove('show');els.drawer.setAttribute('aria-hidden','true');els.drawer.inert=true;renderList(visibleTasks());if(lastFocus&&document.contains(lastFocus))lastFocus.focus()}
+    function closeDrawer(){editingId=null;els.drawer.classList.remove('open');els.scrim.classList.remove('show');els.drawer.setAttribute('aria-hidden','true');els.drawer.inert=true;renderList(visibleTasks());const row=lastFocus?.closest('.task-row,.timeline-row');const replacement=row&&els.board.querySelector('.'+(row.classList.contains('task-row')?'task-row':'timeline-row')+'[data-id="'+CSS.escape(row.dataset.id)+'"]');(lastFocus?.isConnected?lastFocus:replacement?.querySelector('button')||$('#addBtn')).focus({preventScroll:true})}
     function createsCycle(id,dependsOn){let current=dependsOn,seen=new Set();while(current){if(current===id)return true;if(seen.has(current))return true;seen.add(current);current=state.tasks.find(t=>t.id===current)?.dependsOn||''}return false}
     function validateForm(){const name=els.taskName.value.trim(),start=els.start.value,end=els.milestone.checked?start:els.end.value;if(!name)return '請輸入任務名稱。';if(!validDate(start)||!validDate(end))return '請輸入有效的開始與結束日期。';if(start>end)return '結束日期不能早於開始日期。';if(editingId&&createsCycle(editingId,els.depends.value))return '前置任務會造成循環相依，請改選其他任務。';return ''}
     function openConfirm(title,text,action,danger=true){$('#confirmTitle').textContent=title;$('#confirmText').textContent=text;$('#confirmOk').className=`btn ${danger?'danger':'primary'}`;confirmAction=action;els.confirm.showModal()}
@@ -401,16 +563,111 @@
       const flushPeriod=()=>{if(periodStart!==null){text(periodLabel,sideW+periodStart+9,20,periodWidth-12,'#08685f','bold 13px Arial');c.fillStyle='#d5e3e2';c.fillRect(sideW+periodStart+periodWidth-1,0,1,30)}};
       tl.cells.forEach(cell=>{const d=fromISO(cell.start),label=state.project.view==='month'?`${d.getUTCFullYear()} 年`:`${d.getUTCFullYear()} 年 ${d.getUTCMonth()+1} 月`;if(periodLabel&&label!==periodLabel){flushPeriod();periodStart+=periodWidth;periodWidth=0}if(periodStart===null)periodStart=0;periodLabel=label;periodWidth+=cell.width});flushPeriod();
       tl.cells.forEach(cell=>{const x=sideW+daysBetween(tl.start,cell.start)*tl.pxPerDay,compact=cell.width<72,offset=compact?2:5,padding=compact?4:10,labelWidth=Math.max(0,cell.width-padding,cell.partial?58:0);if(cell.weekend){c.fillStyle='#303846';c.fillRect(x,30,cell.width,50)}c.fillStyle='#3f4650';c.fillRect(x,30,1,50);c.fillStyle='#d5e3e2';c.fillRect(x,headH,1,height-headH);text(cell.label,x+offset,58,labelWidth,'#fff',compact?'11px Arial':'13px Arial');text(cell.sub,x+offset,76,labelWidth,'#fff',compact?'11px Arial':'12px Arial')});
-      tasks.forEach((task,i)=>{const y=headH+i*ROW_H;if(i%2){c.fillStyle='#fff7dc';c.fillRect(0,y,width,ROW_H)}c.fillStyle='#e6eeee';c.fillRect(0,y+ROW_H-1,width,1);text(task.name,24,y+24,sideW-120,'#123436','bold 15px Arial');text(task.milestone?shortDate(task.start):`${shortDate(task.start)}–${shortDate(task.end)}・${duration(task)} 天`,24,y+43,sideW-120,'#607477','11px Arial');text(task.progress>=100?'✓ 已完成':task.progress<=0?'○ 未開始':`${task.progress}%`,sideW-72,y+30,62,task.progress>=100?'#087443':'#08685f','bold 12px Arial');if(task.milestone){const x=sideW+(daysBetween(tl.start,task.start)+.5)*tl.pxPerDay;c.save();c.translate(x,y+ROW_H/2);c.rotate(Math.PI/4);c.fillStyle=task.color;c.fillRect(-10,-10,20,20);c.restore();return}const visibleStart=task.start<tl.start?tl.start:task.start,visibleEnd=task.end>tl.end?tl.end:task.end,x=sideW+daysBetween(tl.start,visibleStart)*tl.pxPerDay+3,w=Math.max(18,(daysBetween(visibleStart,visibleEnd)+1)*tl.pxPerDay-6),doneEnd=addDays(task.start,Math.ceil(duration(task)*task.progress/100)-1),doneStart=task.start>visibleStart?task.start:visibleStart,doneVisibleEnd=doneEnd<visibleEnd?doneEnd:visibleEnd,doneW=task.progress>0&&doneVisibleEnd>=doneStart?Math.max(0,(daysBetween(doneStart,doneVisibleEnd)+1)*tl.pxPerDay-6):0;c.fillStyle=task.color;c.fillRect(x,y+6,w,36);if(doneW){c.fillStyle='rgba(255,255,255,.36)';c.fillRect(x,y+6,Math.min(w,doneW),36)}text(task.name,x+3,y+29,w-6,'#fff','bold 12px Arial');if(state.project.showTaskDates){const dateX=x+w+8;text(`${shortDate(task.start)}-${shortDate(task.end)}`,dateX,y+29,Math.max(0,sideW+tl.totalWidth-dateX),'#000','bold 13px Arial')}});
+      tasks.forEach((_,i)=>{
+        const y=headH+i*ROW_H;
+        if(i%2){c.fillStyle='#fff7dc';c.fillRect(0,y,width,ROW_H)}
+        c.fillStyle='#e6eeee';
+        c.fillRect(0,y+ROW_H-1,width,1);
+      });
+      const routes=dependencyRoutes(tasks,tl,ROW_H);
+      if(routes.length){
+        c.save();
+        c.beginPath();
+        c.rect(sideW,headH,tl.totalWidth,height-headH);
+        c.clip();
+        c.translate(sideW,headH);
+        c.strokeStyle=c.fillStyle=DEPENDENCY_COLOR;
+        c.lineWidth=DEPENDENCY_WIDTH;
+        for(const {x1,x2,y1,y2,mid} of routes){
+          c.beginPath();
+          c.moveTo(x1,y1);
+          c.lineTo(mid,y1);
+          c.lineTo(mid,y2);
+          c.lineTo(x2,y2);
+          c.stroke();
+          // 對應 SVG 的箭頭尺寸與錨點。
+          const direction=x2>=mid?1:-1;
+          c.beginPath();
+          c.moveTo(x2+direction*DEPENDENCY_WIDTH,y2);
+          c.lineTo(x2-direction*6*DEPENDENCY_WIDTH,y2-3.5*DEPENDENCY_WIDTH);
+          c.lineTo(x2-direction*6*DEPENDENCY_WIDTH,y2+3.5*DEPENDENCY_WIDTH);
+          c.closePath();
+          c.fill();
+        }
+        c.restore();
+      }
+      tasks.forEach((task,i)=>{const y=headH+i*ROW_H;if(task.milestone){const x=sideW+(daysBetween(tl.start,task.start)+.5)*tl.pxPerDay;c.save();c.translate(x,y+ROW_H/2);c.rotate(Math.PI/4);c.fillStyle=task.color;c.fillRect(-10,-10,20,20);c.restore();return}const visibleStart=task.start<tl.start?tl.start:task.start,visibleEnd=task.end>tl.end?tl.end:task.end,x=sideW+daysBetween(tl.start,visibleStart)*tl.pxPerDay+3,w=Math.max(18,(daysBetween(visibleStart,visibleEnd)+1)*tl.pxPerDay-6),doneEnd=addDays(task.start,Math.ceil(duration(task)*task.progress/100)-1),doneStart=task.start>visibleStart?task.start:visibleStart,doneVisibleEnd=doneEnd<visibleEnd?doneEnd:visibleEnd,doneW=task.progress>0&&doneVisibleEnd>=doneStart?Math.max(0,(daysBetween(doneStart,doneVisibleEnd)+1)*tl.pxPerDay-6):0;c.fillStyle=task.color;c.fillRect(x,y+6,w,36);if(doneW){c.fillStyle='rgba(255,255,255,.36)';c.fillRect(x,y+6,Math.min(w,doneW),36)}text(task.name,x+3,y+29,w-6,'#fff','bold 12px Arial');if(state.project.showTaskDates){const dateX=x+w+8;text(`${shortDate(task.start)}-${shortDate(task.end)}`,dateX,y+29,Math.max(0,sideW+tl.totalWidth-dateX),'#000','bold 13px Arial')}});
       tasks.forEach((task,i)=>{const y=headH+i*ROW_H,even=i%2===1,nameColor=even?'#653704':'#000',metaColor=even?'#6a4c12':'#000',statusText=task.progress>=100?'✓ 已完成':task.progress<=0?'○ 未開始':`${task.progress}%`,compactStatus=task.progress>=100||task.progress<=0,statusX=sideW-48,statusWidth=42,nameWidth=statusX-30;c.fillStyle=even?'#fff7dc':'#fff';c.fillRect(0,y,sideW,ROW_H);c.fillStyle='#e6eeee';c.fillRect(0,y+ROW_H-1,sideW,1);text(task.name,24,y+24,nameWidth,nameColor,'bold 15px Arial');text(task.milestone?shortDate(task.start):`${shortDate(task.start)}–${shortDate(task.end)}・${duration(task)} 天`,24,y+43,nameWidth,metaColor,'11px Arial');text(statusText,statusX,y+30,statusWidth,task.progress>=100?'#087443':'#08685f',compactStatus?'bold 8px Arial':'bold 12px Arial')});
       tasks.forEach((task,i)=>{if(!task.featured||task.milestone)return;const visibleStart=task.start<tl.start?tl.start:task.start,x=sideW+daysBetween(tl.start,visibleStart)*tl.pxPerDay+3,y=headH+i*ROW_H;c.save();c.beginPath();c.arc(x-10,y+24,8.5,0,Math.PI*2);c.fillStyle='#6d28d9';c.fill();c.font='13px Arial';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#f8d34b';c.fillText('★',x-10,y+24);c.restore()});
       const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob){showToast('PNG 產生失敗，請稍後再試');return}fileDownload(`${escFile(state.project.name)}-甘特圖-${stamp()}.png`,blob,'image/png');showToast('已下載 PNG 圖檔')
     }
     function csvEscape(v){return `"${String(v??'').replaceAll('"','""')}"`}
-    function parseCSV(text){const rows=[];let row=[],cell='',quoted=false;for(let i=0;i<text.length;i++){const ch=text[i];if(ch==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++}else quoted=!quoted}else if(ch===','&&!quoted){row.push(cell);cell=''}else if((ch==='\n'||ch==='\r')&&!quoted){if(ch==='\r'&&text[i+1]==='\n')i++;row.push(cell);if(row.some(v=>v!==''))rows.push(row);row=[];cell=''}else cell+=ch}row.push(cell);if(row.some(v=>v!==''))rows.push(row);return rows}
+    function parseCSV(text){
+      const rows=[];
+      let row=[],cell='',quoted=false,closed=false,line=1,startLine=1;
+      for(let i=0;i<=text.length;i++){
+        const ch=text[i];
+        if(quoted){
+          if(ch===undefined)throw Error('第 '+startLine+' 列第 '+(row.length+1)+' 欄的引號未結束。');
+          if(ch==='"'){
+            if(text[i+1]==='"'){cell+='"';i++}
+            else{quoted=false;closed=true}
+          }else{
+            cell+=ch;
+            if(ch==='\n'||(ch==='\r'&&text[i+1]!=='\n'))line++;
+          }
+        }else if(ch===','||ch==='\r'||ch==='\n'||ch===undefined){
+          row.push(cell);
+          cell='';closed=false;
+          if(ch!==','){
+            if(row.some(value=>value!==''))rows.push({line:startLine,values:row});
+            if(ch==='\r'&&text[i+1]==='\n')i++;
+            row=[];startLine=++line;
+          }
+        }else if(closed||(ch==='"'&&cell!=='')){
+          throw Error('第 '+startLine+' 列第 '+(row.length+1)+' 欄的引號位置不正確。');
+        }else if(ch==='"')quoted=true;
+        else cell+=ch;
+      }
+      return rows;
+    }
     function prepareCSV(text){
-      const rows=parseCSV(String(text).replace(/^\ufeff/,''));if(rows.length<2)throw Error('CSV 沒有任務資料。');const headers=rows[0].map(v=>v.trim()),col=(...names)=>names.map(n=>headers.indexOf(n)).find(i=>i>=0)??-1,idx={name:col('任務名稱','Task Name'),start:col('開始日期','Start'),end:col('結束日期','End'),progress:col('完成進度','Progress %'),assignee:col('負責人','Resources'),milestone:col('里程碑','Milestone'),dependency:col('前置任務','Dependency'),color:col('顏色','Color'),notes:col('備註','Notes'),sourceId:col('任務 ID','Task ID'),dependencyId:col('前置任務 ID','Dependency ID')};if([idx.name,idx.start,idx.end].some(i=>i<0))throw Error('缺少「任務名稱、開始日期、結束日期」欄位。');
-      const tasks=[],errors=[];rows.slice(1).forEach((r,n)=>{const line=n+2,name=(r[idx.name]||'').trim(),start=normalizeImportDate(r[idx.start]),end=normalizeImportDate(r[idx.end]);if(!name||!start||!end||start>end){errors.push(`第 ${line} 列：名稱或日期無效`);return}const milestone=/^(1|true|yes|是|里程碑)$/i.test((r[idx.milestone]||'').trim()),color=(r[idx.color]||'').trim();tasks.push({id:newId(),name:name.slice(0,100),start,end:milestone?start:end,progress:clamp(Number.parseFloat(r[idx.progress]||0)||0,0,100),color:/^#[0-9a-f]{6}$/i.test(color)?color:'',notes:(r[idx.notes]||'').trim().slice(0,1000),assignee:(r[idx.assignee]||'').trim().slice(0,60),milestone,dependsOn:'',_dependencyName:(r[idx.dependency]||'').trim(),_sourceId:(r[idx.sourceId]||'').trim(),_dependencyId:(r[idx.dependencyId]||'').trim()})});const sourceIds=new Set();for(const task of tasks){if(task._sourceId&&sourceIds.has(task._sourceId))throw Error('CSV 包含重複的任務 ID，請修正後再匯入。');if(task._sourceId)sourceIds.add(task._sourceId)}return {tasks,errors,total:rows.length-1}}
+      const rows=parseCSV(String(text).replace(/^\ufeff/,''));
+      if(rows.length<2)throw Error('CSV 沒有任務資料。');
+      const headers=rows.shift().values.map(v=>v.trim());
+      const col=(...names)=>names.map(n=>headers.indexOf(n)).find(i=>i>=0)??-1;
+      const idx={
+        name:col('任務名稱','Task Name'),start:col('開始日期','Start'),end:col('結束日期','End'),
+        progress:col('完成進度','Progress %'),assignee:col('負責人','Resources'),milestone:col('里程碑','Milestone'),
+        dependency:col('前置任務','Dependency'),color:col('顏色','Color'),notes:col('備註','Notes'),
+        sourceId:col('任務 ID','Task ID'),dependencyId:col('前置任務 ID','Dependency ID'),featured:col('重點項目','Featured')
+      };
+      if([idx.name,idx.start,idx.end].some(i=>i<0))throw Error('缺少「任務名稱、開始日期、結束日期」欄位。');
+      const tasks=[],errors=[],sourceIds=new Set();
+      const checked=value=>/^(1|true|yes|是|里程碑|重點項目)$/i.test(value);
+      for(const {line,values} of rows){
+        const read=key=>(values[idx[key]]||'').trim();
+        const name=read('name'),start=normalizeImportDate(read('start')),end=normalizeImportDate(read('end'));
+        const progressText=read('progress'),progress=progressText===''?0:Number.parseFloat(progressText);
+        let error='';
+        if(values.length>headers.length)error='資料欄數超過標題欄數。';
+        else if(!name)error='「任務名稱」不可空白。';
+        else if(!start)error='「開始日期」無效。';
+        else if(!end||start>end)error='「結束日期」無效或早於開始日期。';
+        else if(!Number.isFinite(progress)||!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)\s*%?$/.test(progressText||'0'))error='「完成進度」格式無效。';
+        if(error){errors.push('第 '+line+' 列：'+error);continue}
+        const sourceId=read('sourceId');
+        if(sourceId&&sourceIds.has(sourceId))throw Error('CSV 包含重複的任務 ID，請修正後再匯入。');
+        if(sourceId)sourceIds.add(sourceId);
+        const milestone=checked(read('milestone')),color=read('color');
+        tasks.push({
+          id:newId(),name:name.slice(0,100),start,end:milestone?start:end,progress:clamp(Math.round(progress),0,100),
+          color:/^#[0-9a-f]{6}$/i.test(color)?color:'',notes:read('notes').slice(0,1000),assignee:read('assignee').slice(0,60),
+          milestone,featured:checked(read('featured')),dependsOn:'',_dependencyName:read('dependency'),_sourceId:sourceId,_dependencyId:read('dependencyId')
+        });
+      }
+      return {tasks,errors,total:rows.length};
+    }
     function resolveCSVTasks(raw,mode){
       const previous=mode==='replace'?'':state.tasks.at(-1)?.color||'',clean=randomizeImportColors(raw,previous).map(({_dependencyName,_sourceId,_dependencyId,...task})=>task),existing=mode==='replace'?[]:state.tasks,sourceIds=new Map(),importedNames=new Map(),existingNames=new Map(),existingIds=new Set(existing.map(t=>t.id));
       const indexName=(map,task)=>{const list=map.get(task.name)||[];list.push(task.id);map.set(task.name,list)};
@@ -418,9 +675,58 @@
       raw.forEach((task,i)=>{if(task._dependencyId){const id=sourceIds.get(task._dependencyId)||(existingIds.has(task._dependencyId)?task._dependencyId:'');if(!id)throw Error(`「${task.name}」的前置任務 ID 不存在。`);clean[i].dependsOn=id;return}if(!task._dependencyName)return;const matches=importedNames.get(task._dependencyName)||existingNames.get(task._dependencyName)||[];if(matches.length!==1)throw Error(matches.length?`「${task.name}」的前置任務「${task._dependencyName}」有同名項目，請提供「前置任務 ID」欄位。`:`「${task.name}」的前置任務「${task._dependencyName}」不存在。`);clean[i].dependsOn=matches[0]});
       const tasks=[...existing,...clean],error=dependencyError(tasks);if(error)throw Error(error);return tasks;
     }
-    function randomizeImportColors(tasks,previousColor=''){let last=previousColor;return tasks.map(task=>{const valid=/^#[0-9a-f]{6}$/i.test(task.color),choices=IMPORT_COLORS.filter(color=>color!==last),color=valid&&task.color!==last?task.color:choices[Math.floor(Math.random()*choices.length)];last=color;return {...task,color}})}
+    function randomizeImportColors(tasks,previousColor=''){let last=previousColor;return tasks.map(task=>{const choices=IMPORT_COLORS.filter(color=>color!==last),color=/^#[0-9a-f]{6}$/i.test(task.color)?task.color:choices[Math.floor(Math.random()*choices.length)];last=color;return {...task,color}})}
     function randomTaskColor(id='',extraBlocked=[]){const index=state.tasks.findIndex(t=>t.id===id),before=index<0?state.tasks.at(-1):state.tasks[index-1],after=index<0?null:state.tasks[index+1],blocked=new Set([before?.color,after?.color,...extraBlocked].filter(Boolean)),colors=[...els.color.options].map(option=>option.value).filter(color=>color!=='random'&&!blocked.has(color));return (colors.length?colors:[...els.color.options].map(option=>option.value).filter(color=>color!=='random'))[Math.floor(Math.random()*(colors.length||els.color.options.length-1))]}
-    function showCSVPreview(result){pendingImport=result;$('#importSummary').replaceChildren();[['有效',result.tasks.length,''],['無效',result.errors.length,'bad'],['總列數',result.total,'']].forEach(([label,count,cls])=>{const chip=document.createElement('span');chip.className=`summary-chip ${cls}`;chip.textContent=`${label}：${count}`;$('#importSummary').append(chip)});const table=document.createElement('table');table.className='preview-table';table.innerHTML='<thead><tr><th>任務</th><th>開始</th><th>結束</th><th>進度</th><th>負責人</th></tr></thead>';const tbody=document.createElement('tbody');result.tasks.slice(0,8).forEach(t=>{const tr=document.createElement('tr');[t.name,t.start,t.end,`${t.progress}%`,t.assignee||'—'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});tbody.append(tr)});table.append(tbody);$('#csvPreview').replaceChildren(table);$('#csvErrors').textContent=result.errors.length?`未匯入：${result.errors.slice(0,8).join('；')}${result.errors.length>8?'…':''}`:'';$('#csvApply').disabled=!result.tasks.length;els.csvDialog.showModal()}
+    function importDateLabel(tasks){
+      if(!tasks.length)return '無任務日期';
+      const {start,end}=actualTaskRange(tasks);
+      return start+' 至 '+end;
+    }
+
+    function updateCSVEffect(){
+      if(!pendingImport)return;
+      const count=pendingImport.tasks.length,current=state.tasks.length;
+      const replace=$('input[name="importMode"]:checked').value==='replace';
+      $('#csvEffect').textContent=replace
+        ?'將移除目前的 '+current+' 個任務，並匯入 '+count+' 個有效任務。'
+        :'將加入 '+count+' 個有效任務，匯入後共 '+(current+count)+' 個任務。';
+      const button=$('#csvApply');
+      button.textContent=replace?'取代並匯入':'加入任務';
+      button.classList.toggle('danger',replace);
+      button.classList.toggle('primary',!replace);
+      button.disabled=!count;
+    }
+
+    function showCSVPreview(result){
+      pendingImport=result;
+      const summary=$('#importSummary');
+      summary.replaceChildren();
+      const figures=[
+        ['有效',result.tasks.length,''],['無效',result.errors.length,'bad'],['總列數',result.total,'']
+      ];
+      for(const [label,count,kind] of figures){
+        const chip=document.createElement('span');
+        chip.className='summary-chip '+kind;
+        chip.textContent=label+'：'+count;
+        summary.append(chip);
+      }
+      $('#csvImportRange').textContent='有效任務日期：'+importDateLabel(result.tasks);
+      const table=document.createElement('table');
+      table.className='preview-table';
+      table.innerHTML='<thead><tr><th>任務</th><th>開始</th><th>結束</th><th>進度</th><th>負責人</th></tr></thead>';
+      const body=table.createTBody();
+      for(const task of result.tasks.slice(0,8)){
+        const row=body.insertRow();
+        for(const value of [task.name,task.start,task.end,task.progress+'%',task.assignee||'—'])row.insertCell().textContent=value;
+      }
+      $('#csvPreview').replaceChildren(table);
+      $('#csvErrors').textContent=result.errors.length
+        ?'未匯入：'+result.errors.slice(0,8).join('；')+(result.errors.length>8?'…':'')
+        :'';
+      $('input[name="importMode"][value="append"]').checked=true;
+      updateCSVEffect();
+      els.csvDialog.showModal();
+    }
     els.form.addEventListener('submit',e=>{e.preventDefault();const error=validateForm();els.error.textContent=error;if(error){(error.includes('名稱')?els.taskName:els.start).focus();return}const id=editingId||newId(),selectedColor=els.color.value,color=/^#[0-9a-f]{6}$/i.test(selectedColor)?selectedColor:randomTaskColor(editingId),data={id,name:els.taskName.value.trim(),start:els.start.value,end:els.milestone.checked?els.start.value:els.end.value,progress:+els.progress.value,color,notes:els.notes.value.trim(),assignee:els.assignee.value.trim(),milestone:els.milestone.checked,featured:els.featured.checked,dependsOn:els.depends.value};const i=state.tasks.findIndex(t=>t.id===editingId);commit(i>=0?'已更新任務':'已新增任務',()=>{if(i>=0)state.tasks[i]=data;else state.tasks.push(data)});closeDrawer()});
     els.del.onclick=()=>{const t=state.tasks.find(x=>x.id===editingId);if(!t)return;openConfirm('刪除任務？',`「${t.name}」會從甘特圖移除，依賴此任務的連結也會清除。`,()=>{commit(`已刪除「${t.name}」`,()=>{state.tasks=state.tasks.filter(x=>x.id!==t.id);state.tasks.forEach(x=>{if(x.dependsOn===t.id)x.dependsOn=''})});closeDrawer()})};
     els.copy.onclick=()=>{const source=state.tasks.find(x=>x.id===editingId);if(!source)return;const copy={...source,id:newId(),name:`${source.name}(複製)`.slice(0,100),color:randomTaskColor(source.id,[source.color])},index=state.tasks.findIndex(x=>x.id===source.id);commit(`已複製「${source.name}」`,()=>state.tasks.splice(index+1,0,copy));openTask(copy.id)};
@@ -439,11 +745,39 @@
     function setWorkspaceExpanded(expanded,scrollIntoView=false){els.board.classList.toggle('workspace-expanded',expanded);els.workspaceSize.setAttribute('aria-pressed',String(expanded));els.workspaceSize.textContent=expanded?'✓ 已展開｜恢復精簡':'↕ 展開工作區';els.workspaceSize.title=expanded?'恢復較低的預設高度':'增加甘特圖高度，方便瀏覽大量任務';if(expanded&&scrollIntoView)requestAnimationFrame(()=>els.board.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}))}
     els.workspaceSize.onclick=()=>setWorkspaceExpanded(!els.board.classList.contains('workspace-expanded'),true);els.taskDateBtn.onclick=()=>{state.project.showTaskDates=!state.project.showTaskDates;persist();render()};els.advanced.onclick=()=>{state.project.showAdvanced=!state.project.showAdvanced;persist();render()};els.search.oninput=()=>{ui.query=els.search.value;render()};els.filter.onchange=()=>{ui.filter=els.filter.value;render()};els.undo.onclick=undo;els.redo.onclick=redo;els.toastUndo.onclick=undo;
     $('#exportBtn').onclick=()=>{persist();fileDownload(`${escFile(state.project.name)}-備份-${stamp()}.json`,JSON.stringify(state,null,2),'application/json');showToast('已下載 JSON 備份')};
-    $('#csvBtn').onclick=()=>{const byId=new Map(state.tasks.map(t=>[t.id,t.name])),rows=[['任務名稱','開始日期','結束日期','完成進度','負責人','里程碑','前置任務','顏色','備註','任務 ID','前置任務 ID'],...state.tasks.map(t=>[t.name,t.start,t.end,`${t.progress}%`,t.assignee,t.milestone?'是':'',byId.get(t.dependsOn)||'',t.color,t.notes,t.id,t.dependsOn])];fileDownload(`${escFile(state.project.name)}-任務-${stamp()}.csv`,`\ufeff${rows.map(r=>r.map(csvEscape).join(',')).join('\r\n')}`,'text/csv;charset=utf-8');showToast('已下載 CSV')};
-    $('#importBtn').onclick=()=>els.file.click();els.file.onchange=e=>{const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const next=migrate(JSON.parse(reader.result),{strict:true});if(!next)throw Error();openConfirm('匯入備份？','匯入後將取代目前專案內容，但仍可使用「復原」還原。',()=>commit('備份已匯入',()=>state=next),false)}catch(error){showToast(error instanceof SyntaxError?'這不是有效的甘特圖備份檔':error.message||'這不是有效的甘特圖備份檔')}finally{e.target.value=''}};reader.readAsText(file,'utf-8')};
-    $('#csvImportBtn').onclick=()=>els.csvFile.click();els.csvFile.onchange=e=>{const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{showCSVPreview(prepareCSV(reader.result))}catch(error){showToast(error.message||'CSV 格式不正確')}finally{e.target.value=''}};reader.readAsText(file,'utf-8')};
-    $('#csvCancel').onclick=()=>{pendingImport=null;els.csvDialog.close()};$('#csvApply').onclick=()=>{if(!pendingImport)return;const mode=$('input[name="importMode"]:checked').value,raw=pendingImport.tasks;let tasks;try{tasks=resolveCSVTasks(raw,mode)}catch(error){$('#csvErrors').textContent=`未匯入：${error.message}`;return}commit(`已匯入 ${raw.length} 個任務`,()=>state.tasks=tasks);pendingImport=null;els.csvDialog.close()};
-    $('#confirmCancel').onclick=()=>{confirmAction=null;els.confirm.close()};$('#confirmOk').onclick=()=>{const action=confirmAction;confirmAction=null;els.confirm.close();action?.()};
+    $('#csvBtn').onclick=()=>{const byId=new Map(state.tasks.map(t=>[t.id,t.name])),rows=[['任務名稱','開始日期','結束日期','完成進度','負責人','里程碑','前置任務','顏色','備註','任務 ID','前置任務 ID','重點項目'],...state.tasks.map(t=>[t.name,t.start,t.end,`${t.progress}%`,t.assignee,t.milestone?'是':'',byId.get(t.dependsOn)||'',t.color,t.notes,t.id,t.dependsOn,t.featured?'是':''])];fileDownload(`${escFile(state.project.name)}-任務-${stamp()}.csv`,`\ufeff${rows.map(r=>r.map(csvEscape).join(',')).join('\r\n')}`,'text/csv;charset=utf-8');showToast('已下載 CSV')};
+    let importSequence=0;
+    function bindFileImport(trigger,input,apply,errorMessage){
+      trigger.onclick=()=>input.click();
+      input.onchange=async ()=>{
+        const file=input.files[0];
+        input.value='';
+        if(!file)return;
+        const sequence=++importSequence;
+        try{
+          const contents=await file.text();
+          if(sequence===importSequence)apply(contents);
+        }catch(error){
+          if(sequence===importSequence)showToast(error instanceof Error&&error.name==='Error'?error.message||errorMessage:errorMessage);
+        }
+      };
+    }
+    bindFileImport($('#importBtn'),els.file,text=>{
+      const next=migrate(JSON.parse(text.replace(/^\ufeff/,'')),{strict:true});
+      if(!next)throw Error('這不是有效的甘特圖備份檔');
+      const details=[
+        '專案名稱：'+next.project.name,
+        '任務數：'+next.tasks.length+' 個',
+        '日期範圍：'+importDateLabel(next.tasks),
+        '',
+        '匯入後將取代目前專案及其中的 '+state.tasks.length+' 個任務，可使用「復原」還原。'
+      ];
+      openConfirm('匯入備份？',details.join('\n'),()=>commit('備份已匯入',()=>state=next));
+    },'無法讀取有效的甘特圖備份檔');
+    bindFileImport($('#csvImportBtn'),els.csvFile,text=>showCSVPreview(prepareCSV(text)),'無法讀取 CSV 檔案');
+    $$('input[name="importMode"]').forEach(input=>input.addEventListener('change',updateCSVEffect));
+    els.csvDialog.addEventListener('close',()=>{if(!els.csvDialog.open)pendingImport=null});$('#csvCancel').onclick=()=>els.csvDialog.close();$('#csvApply').onclick=()=>{if(!pendingImport)return;const mode=$('input[name="importMode"]:checked').value,raw=pendingImport.tasks;let tasks;try{tasks=resolveCSVTasks(raw,mode)}catch(error){$('#csvErrors').textContent=`未匯入：${error.message}`;return}commit(`已匯入 ${raw.length} 個任務`,()=>state.tasks=tasks);pendingImport=null;els.csvDialog.close()};
+    els.confirm.addEventListener('cancel',()=>{confirmAction=null});$('#confirmCancel').onclick=()=>{confirmAction=null;els.confirm.close()};$('#confirmOk').onclick=()=>{const action=confirmAction;confirmAction=null;els.confirm.close();action?.()};
     const syncVerticalScroll=(source,target)=>source.addEventListener('scroll',()=>{if(source.dataset.syncing==='1'){source.dataset.syncing='';return}target.dataset.syncing='1';target.scrollTop=source.scrollTop},{passive:true});syncVerticalScroll(els.list,els.wrap);syncVerticalScroll(els.wrap,els.list);
     function printChartViewport(content,width,height){
       const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),foreign=document.createElementNS(svg.namespaceURI,'foreignObject');svg.setAttribute('class','print-chart-viewport');svg.setAttribute('viewBox',`0 0 ${width} ${height}`);svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('height',height);foreign.setAttribute('width',width);foreign.setAttribute('height',height);content.style.width=`${width}px`;foreign.append(content);svg.append(foreign);return svg;
@@ -470,7 +804,7 @@
     function printGantt(){preparePrint();showToast('請在列印視窗選擇「另存為 PDF」');try{window.print()}catch{restorePrintRange();showToast('無法開啟列印視窗，請使用瀏覽器的列印功能')}}
     $('#pdfBtn').onclick=printGantt;$('#pngBtn').onclick=exportPNG;$('#printBtn').onclick=printGantt;
     window.addEventListener('beforeprint',preparePrint);window.addEventListener('afterprint',restorePrintRange);
-    window.addEventListener('resize',()=>{if(state.project.fit)renderTimeline(visibleTasks())});document.addEventListener('keydown',e=>{if(e.defaultPrevented)return;if((e.ctrlKey||e.metaKey)&&e.target instanceof HTMLElement&&(e.target.isContentEditable||e.target.closest('input,textarea,select')))return;if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}else if((e.ctrlKey||e.metaKey)&&(e.key.toLowerCase()==='y'||e.shiftKey&&e.key.toLowerCase()==='z')){e.preventDefault();redo()}else if(e.key==='Escape'&&els.drawer.classList.contains('open'))closeDrawer();else if(e.key==='Escape'&&els.board.classList.contains('workspace-expanded'))setWorkspaceExpanded(false)});
+    window.addEventListener('resize',()=>{if(state.project.fit)renderTimeline(visibleTasks())});document.addEventListener('keydown',e=>{if(e.defaultPrevented||$('dialog[open]'))return;if((e.ctrlKey||e.metaKey)&&e.target instanceof HTMLElement&&(e.target.isContentEditable||e.target.closest('input,textarea,select')))return;if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}else if((e.ctrlKey||e.metaKey)&&(e.key.toLowerCase()==='y'||e.shiftKey&&e.key.toLowerCase()==='z')){e.preventDefault();redo()}else if(e.key==='Escape'&&els.drawer.classList.contains('open'))closeDrawer();else if(e.key==='Escape'&&els.board.classList.contains('workspace-expanded'))setWorkspaceExpanded(false)});
     persist('已自動儲存');render();setTimeout(()=>$('#todayBtn').click(),60);
   })();
   </script>

@@ -1720,7 +1720,7 @@
               <output id="qualityValue">90%</output>
             </div>
             <div class="help">數值越低，檔案越小；若是一般活動照片，70% 通常足夠平衡品質與容量。<br></div>
-            <div class="help" style="color:#ffff00">一般照片留存建議選擇90%，網路上傳照片建議選擇70%。</span></div>
+            <div class="help" style="color:#ffff00">一般照片留存建議選擇90%，網路上傳照片建議選擇70%。</div>
           </div>
 
 
@@ -1746,7 +1746,7 @@
               <button class="btn warn stage-export stage-conditional" id="exportBtn" disabled>
                 <span>匯出照片</span>
               </button>
-              <button class="btn secondary stage-export stage-conditional" id="openStandaloneBtn" type="button">
+              <button class="btn secondary" id="openStandaloneBtn" type="button">
                 <span>開啟獨立模式</span>
               </button>
               <button class="btn secondary" id="resetBtn" type="button">
@@ -2085,6 +2085,7 @@
     const resetRow = document.createElement('div');
     resetRow.className = 'import-actions';
     if (els.resetBtn) resetRow.appendChild(els.resetBtn);
+    if (els.openStandaloneBtn) resetRow.appendChild(els.openStandaloneBtn);
     const sourceSummary = document.createElement('div');
     sourceSummary.className = 'source-summary';
     sourceSummary.textContent = '尚未匯入照片。完成後會在這裡顯示匯入數量。';
@@ -2187,7 +2188,6 @@
     const exportButtons = document.createElement('div');
     exportButtons.className = 'primary-action-row';
     if (els.exportBtn) exportButtons.appendChild(els.exportBtn);
-    if (els.openStandaloneBtn) exportButtons.appendChild(els.openStandaloneBtn);
     exportActions.appendChild(exportButtons);
     exportLayout.appendChild(exportActions);
 
@@ -2499,7 +2499,7 @@
         attachDropMeta(file, { relativePath: rel });
         out.push(file);
       } else if (includeSubfolders && name.toLowerCase() !== 'output') {
-        out.push(...await readFilesFromDirectoryHandle(handle, rel, true));
+        for (const file of await readFilesFromDirectoryHandle(handle, rel, true)) out.push(file);
       }
     }
     return out;
@@ -2522,7 +2522,7 @@
       if (!batch.length) break;
       for (const child of batch) {
         if (child.isDirectory && (!includeSubfolders || child.name.toLowerCase() === 'output')) continue;
-        files.push(...await traverseEntry(child, nextPath, includeSubfolders));
+        for (const file of await traverseEntry(child, nextPath, includeSubfolders)) files.push(file);
       }
     }
     return files;
@@ -2593,82 +2593,62 @@
     state.stats = { total: 0, groups: 0, keep: 0, reject: 0 };
     if (els.exportCompleteNotice.open) closeExportComplete();
     els.groups.innerHTML = '';
-    els.lowClarityQueue.innerHTML = '';
-    els.previewHero.innerHTML = '<div class="empty">尚未選擇任何照片</div>';
-    els.previewMeta.innerHTML = '';
+    renderLowClarityQueue();
+    renderPreview(null);
     setProgress(0, '尚未開始');
   }
 
-  async function loadSelectedFolder(files, sourceHandle = null, includeSubfolders = false, sourceName = '') {
+  function loadSelectedFolder(files, sourceHandle = null, includeSubfolders = false, sourceName = '') {
     const rootName = sourceHandle?.name || sourceName || inferCommonRootName(files) || '';
     const allFiles = Array.from(files || []).filter(isSupportedFile).filter(file => {
       const parts = String(file.webkitRelativePath || file.name).split('/').filter(Boolean);
       // 有根目錄名稱時，只排除其下的 Output，不排除來源本身恰好叫 Output 的情況。
       return !parts.slice(1, -1).some(part => part.toLowerCase() === 'output');
     });
-    clearAnalysisResults();
-    state.includeSubfolders = !!includeSubfolders;
-    state.sourceFiles = state.includeSubfolders ? allFiles : allFiles.filter(file => {
+    const sourceFiles = includeSubfolders ? allFiles : allFiles.filter(file => {
       return String(file.webkitRelativePath || file.name).split('/').filter(Boolean).length <= 2;
     });
-    state.sourceDirHandle = sourceHandle;
-    state.sourceName = rootName || (allFiles.length ? '已選擇圖片' : '未選擇');
-    els.outputStatus.textContent = sourceHandle ? '匯出時詢問' : 'ZIP 備援可用';
-    if (state.sourceFiles.length) {
-      setDragFeedback('success', `已成功匯入 ${state.sourceFiles.length} 張圖片。`, sourceHandle
-        ? `來源資料夾已辨識：${escapeHtml(state.sourceName)}。匯出時將在裡面建立 Output。`
-        : '目前只有讀取權限；匯出時可授權同一個來源資料夾，或下載 ZIP。');
-    } else {
-      setDragFeedback('error', '沒有找到可匯入的圖片。', '請確認最上層有圖片，或開啟「包含子資料夾」後重新匯入。Output 會自動略過。');
-    }
     els.sourceFolderInput.value = '';
+    if (!sourceFiles.length) {
+      const message = '沒有找到可匯入的圖片。請確認最上層有圖片，或開啟「包含子資料夾」後重新匯入。Output 會自動略過。';
+      setDragFeedback('error', message, state.sourceFiles.length ? '目前已匯入的照片與覆核結果仍保留。' : '');
+      setBanner(message, 'error');
+      return;
+    }
+    clearAnalysisResults();
+    state.includeSubfolders = !!includeSubfolders;
+    state.sourceFiles = sourceFiles;
+    state.sourceDirHandle = sourceHandle;
+    state.sourceName = rootName || '已選擇圖片';
+    els.outputStatus.textContent = sourceHandle ? '匯出時詢問' : 'ZIP 備援可用';
+    const status = `已匯入 ${sourceFiles.length} 張圖片。`;
+    const note = sourceHandle
+      ? '現在可開始分析；匯出時會要求寫入權限並建立 Output。'
+      : '目前只有讀取權限；匯出時可授權同一個來源資料夾，或下載 ZIP。';
+    setDragFeedback('success', status, note);
+    els.noticeBox.className = 'notice';
+    els.noticeBox.textContent = status + note;
     updateStats();
   }
 
   function resetAll(quiet=false) {
     if (typeof stopFolderReadFeedback === 'function') stopFolderReadFeedback();
+    clearAnalysisResults();
     state.sourceFiles = [];
-    state.images = [];
-    state.groups = [];
     state.sourceName = '未選擇';
     state.sourceDirHandle = null;
     state.includeSubfolders = false;
-    state.outputDirHandle = null;
-    state.sourceLoaded = false;
     state.analyzing = false;
     state.exporting = false;
-    state.selectedPreview = null;
-    state.groupPage = 0;
-    state.outputLocation = '尚未設定';
-    state.outputFolderName = '';
     state.permissionCanceled = false;
-    state.failures = [];
     state.cancelRequested = false;
-    state.blurPage = 0;
     state.lastFocused = null;
-    if (els.exportCompleteNotice.open) closeExportComplete();
-    els.exportCompleteNotice.hidden = true;
-    state.exportPreset = 'archive';
-    state.reviewAdvanced = false;
-    state.exportCompleted = false;
-    state.outputDirty = false;
-    state.analysisDirty = false;
-    state.lastAnalyzedSimilarity = null;
     setReviewAdvanced(false);
-    if (typeof selectExportPreset === 'function') selectExportPreset('archive');
-    state.logs = [];
-    state.stats = { total: 0, groups: 0, keep: 0, reject: 0 };
-    els.groups.innerHTML = '';
+    selectExportPreset('archive');
+    els.sourceFolderInput.value = '';
     if (els.sourceRecursiveToggle) els.sourceRecursiveToggle.checked = false;
     if (els.convertJpg) els.convertJpg.checked = true;
     if (els.resizeToggle) els.resizeToggle.checked = true;
-    els.previewHero.innerHTML = `
-      <div class="empty" style="margin:0; min-height:0; width:100%;">
-        <div class="icon">🖼️</div>
-        <div>尚未選擇任何照片</div>
-        <div class="small-muted">匯入後可在這裡快速檢視原圖與資訊。</div>
-      </div>`;
-    els.previewMeta.innerHTML = '';
     els.noticeBox.className = isEmbeddedContext() ? 'notice warn' : 'notice';
     els.noticeBox.textContent = isEmbeddedContext()
       ? '目前是在 Google 協作平台內嵌環境中執行。請先按「開啟獨立模式」，再於新視窗完成來源資料夾授權與匯出。'
@@ -2683,25 +2663,16 @@
       dragStatus.className = 'dragStatus';
       dragStatus.textContent = '尚未匯入，拖曳圖片或資料夾後會在這裡顯示成功狀態。';
     }
-    els.exportBtn.disabled = true;
-    const exportLabelEl = els.exportBtn?.querySelector('span:last-child');
-    if (exportLabelEl) exportLabelEl.textContent = '匯出篩選照片';
-    setProgress(0, '尚未開始');
+    refreshSourceHint();
     updateStats();
     if (!quiet) setToast('已重置。', 'info', 1400);
   }
 
-  function popcountBigInt(x) {
-    let count = 0;
-    while (x) {
-      x &= x - 1n;
-      count++;
-    }
-    return count;
-  }
-
-  function hammingDistance(a, b) {
-    return popcountBigInt(a ^ b);
+  function popcount32(bits) {
+    bits -= (bits >>> 1) & 0x55555555;
+    bits = (bits & 0x33333333) + ((bits >>> 2) & 0x33333333);
+    bits = (bits + (bits >>> 4)) & 0x0F0F0F0F;
+    return Math.imul(bits, 0x01010101) >>> 24;
   }
 
   function clampPercent(value) {
@@ -2709,65 +2680,29 @@
     return Math.max(0, Math.min(100, value));
   }
 
-  function similarityFromDistance(distance, maxDistance) {
-    if (!Number.isFinite(distance) || !Number.isFinite(maxDistance) || maxDistance <= 0) return 0;
-    return clampPercent(100 * (1 - Math.max(0, Math.min(maxDistance, distance)) / maxDistance));
+  function hashSimilarity(a, b) {
+    const distance = popcount32(a[0] ^ b[0]) + popcount32(a[1] ^ b[1]);
+    return 100 - distance * (100 / 64);
   }
 
-  function compareImagesForGrouping(a, b) {
-    const am = a.metrics || {};
-    const bm = b.metrics || {};
+  function compareImagesForGrouping(a, b, threshold = 0) {
+    const am = a.metrics;
+    const bm = b.metrics;
+    const diffSim = hashSimilarity(am.diffHash, bm.diffHash);
+    const aSim = hashSimilarity(am.aHash, bm.aHash);
+    const aspectSim = clampPercent(100 * (1 - Math.abs(am.logAspect - bm.logAspect) / Math.log(4)));
+    const partial = diffSim * 0.38 + aSim * 0.22 + aspectSim * 0.10;
+    // 即使區域構圖比對取得滿分，仍達不到門檻時可提早結束。
+    if (partial + 30 < threshold - 0.5) return 0;
 
-    const diffDistance = Number(hammingDistance(am.diffHash || 0n, bm.diffHash || 0n));
-    const aDistance = Number(hammingDistance(am.aHash || 0n, bm.aHash || 0n));
-    const diffSim = similarityFromDistance(diffDistance, 64);
-    const aSim = similarityFromDistance(aDistance, 64);
-
-    const colorDist = Math.hypot(
-      (am.avgColor?.r || 0) - (bm.avgColor?.r || 0),
-      (am.avgColor?.g || 0) - (bm.avgColor?.g || 0),
-      (am.avgColor?.b || 0) - (bm.avgColor?.b || 0)
-    );
-    const colorSim = clampPercent(100 * (1 - Math.min(1, colorDist / (255 * Math.sqrt(3)))));
-
-    const aspectA = Math.max(0.1, am.aspect || 1);
-    const aspectB = Math.max(0.1, bm.aspect || 1);
-    const aspectDist = Math.abs(Math.log(aspectA / aspectB));
-    const aspectSim = clampPercent(100 * (1 - Math.min(1, aspectDist / Math.log(4))));
-
-    const blurDiff = Math.abs((am.blurRisk ?? 100) - (bm.blurRisk ?? 100));
-    const blurSim = clampPercent(100 * (1 - Math.min(1, blurDiff / 50)));
-
-    const exposureDiff = Math.abs((am.exposureBalance ?? 0) - (bm.exposureBalance ?? 0));
-    const exposureSim = clampPercent(100 * (1 - Math.min(1, exposureDiff / 0.45)));
-
-    const score = Math.round(
-      diffSim * 0.40 +
-      aSim * 0.18 +
-      colorSim * 0.18 +
-      aspectSim * 0.10 +
-      blurSim * 0.08 +
-      exposureSim * 0.06
-    );
-
-    const supportScores = [diffSim, aSim, colorSim, aspectSim, blurSim, exposureSim];
-    return {
-      score,
-      diffSim,
-      aSim,
-      colorSim,
-      aspectSim,
-      blurSim,
-      exposureSim,
-      supportScores,
-    };
-  }
-
-  function isStrongGroupMatch(a, b, threshold) {
-    const sim = compareImagesForGrouping(a, b);
-    const requiredSupport = threshold >= 92 ? 3 : 2;
-    const supportHits = sim.supportScores.filter(v => v >= Math.max(58, threshold - 10)).length;
-    return sim.score >= threshold && supportHits >= requiredSupport;
+    let layoutDistance = 0;
+    for (let i = 0; i < am.layout.length; i++) {
+      layoutDistance += Math.abs(am.layout[i] - bm.layout[i]);
+    }
+    const layoutSim = clampPercent(100 - 2.2 * layoutDistance / am.layout.length);
+    const score = Math.round(partial + layoutSim * 0.30);
+    if (threshold && layoutSim < Math.max(40, threshold - 18)) return 0;
+    return score;
   }
 
   async function fileToImage(file) {
@@ -2824,11 +2759,15 @@
     let edgeCount = 0;
     let weakEdgeCount = 0;
     let strongEdgeCount = 0;
+    let sharpEdgeCount = 0;
     let gxEnergy = 0;
     let gyEnergy = 0;
     let count = 0;
+    // 依取樣區域的對比調整邊緣門檻，保留昏暗照片中仍清楚的細節。
+    const edgeThreshold = Math.max(18, Math.min(58, contrast * 1.05));
 
     for (let y = 1; y < height - 1; y++) {
+      const tileY = Math.floor(y * tileRows / height);
       for (let x = 1; x < width - 1; x++) {
         const center = grayVals[idx(x, y)];
         const lap = (
@@ -2845,7 +2784,7 @@
           -grayVals[idx(x - 1, y - 1)] - 2 * grayVals[idx(x, y - 1)] - grayVals[idx(x + 1, y - 1)] +
            grayVals[idx(x - 1, y + 1)] + 2 * grayVals[idx(x, y + 1)] + grayVals[idx(x + 1, y + 1)];
 
-        const mag = Math.hypot(gx, gy);
+        const mag = Math.sqrt(gx * gx + gy * gy);
 
         lapSum += lap;
         lapSumSq += lap * lap;
@@ -2855,13 +2794,24 @@
         gradSqSum += mag * mag;
         gxEnergy += gx * gx;
         gyEnergy += gy * gy;
-        // 固定門檻會把昏暗但對焦正確的照片誤判為模糊；依全圖對比自適應。
-        const edgeThreshold = Math.max(18, Math.min(58, (contrast || 0) * 1.05));
         if (mag > edgeThreshold * 0.48) weakEdgeCount++;
         if (mag > edgeThreshold) edgeCount++;
-        if (mag > edgeThreshold * 1.75) strongEdgeCount++;
-        const tileX = Math.min(tileCols - 1, Math.floor(x * tileCols / width));
-        const tileY = Math.min(tileRows - 1, Math.floor(y * tileRows / height));
+        if (mag > edgeThreshold * 1.75) {
+          strongEdgeCount++;
+          if (Math.abs(lap) >= mag * 0.55) {
+            const horizontal = Math.abs(gx) >= Math.abs(gy);
+            const gradient = horizontal ? gx : gy;
+            const first = horizontal
+              ? grayVals[idx(x + 1, y - 1)] - grayVals[idx(x - 1, y - 1)]
+              : grayVals[idx(x - 1, y + 1)] - grayVals[idx(x - 1, y - 1)];
+            const last = horizontal
+              ? grayVals[idx(x + 1, y + 1)] - grayVals[idx(x - 1, y + 1)]
+              : grayVals[idx(x + 1, y + 1)] - grayVals[idx(x + 1, y - 1)];
+            // 真實邊緣會跨相鄰像素延伸。以兩側一致的梯度排除孤立噪點。
+            if (first / gradient >= 0.12 && last / gradient >= 0.12) sharpEdgeCount++;
+          }
+        }
+        const tileX = Math.floor(x * tileCols / width);
         const tileIndex = tileY * tileCols + tileX;
         tilePixelCounts[tileIndex]++;
         if (mag > edgeThreshold) tileEdgeCounts[tileIndex]++;
@@ -3001,6 +2951,7 @@
       edgeDensity,
       weakEdgeDensity,
       strongEdgeDensity,
+      sharpEdgeDensity: sharpEdgeCount / Math.max(1, count),
       edgeStrengthRatio,
       directionalBalance,
       tileEdgeP25,
@@ -3088,6 +3039,11 @@
       base.blurRisk >= 30 || center.blurRisk >= 38 || (base.edgeSpreadSignals ?? 0) >= 1
     );
     const regionalIndependent = regionalSevereHits >= 3;
+    const hasSharpSubject = base.edgeAcutance >= 0.45 && base.edgeAcutance <= 1.2 && base.edgeSpreadSignals < 3 &&
+      base.sharpEdgeDensity >= Math.max(0.004, base.strongEdgeDensity * 0.42) &&
+      regions.some(region => region.sharpEdgeDensity >= 0.012);
+    const noiseMasksDetail = base.edgeAcutance > 1.2 && half.edgeAcutance > 1.2 &&
+      base.edgeDensity > 0.6 && half.edgeDensity > 0.4 && half.localVariance < 150;
     const weightedRisk = base.blurRisk * 0.44 + center.blurRisk * 0.36 + Math.max(0, half.blurRisk - 5) * 0.20;
     let blurRisk = Math.round(Math.max(
       weightedRisk,
@@ -3095,12 +3051,16 @@
       center.blurRisk >= 64 ? 60 : 0,
       base.blurRisk >= 72 ? 66 : 0,
       (base.edgeSpreadSignals ?? 0) >= 4 ? 78 : (base.edgeSpreadSignals ?? 0) >= 3 ? 70 : (base.edgeSpreadSignals ?? 0) >= 2 ? 62 : 0,
-      regionalIndependent ? 76 : regionalCorroborated ? (regionalSevereHits >= 2 ? 72 : 64) : 0
+      regionalIndependent ? 76 : regionalCorroborated ? (regionalSevereHits >= 2 ? 72 : 64) : 0,
+      noiseMasksDetail ? 50 : 0
     ));
-    if (centerClearlySharp && votes < 3) blurRisk = Math.max(0, blurRisk - 7);
+    if (centerClearlySharp && votes < 3 && !noiseMasksDetail) blurRisk = Math.max(0, blurRisk - 7);
+    // 留白與暗部可能拉低全圖清晰度。局部清楚的連續邊緣可抵銷這類低細節投票。
+    if (hasSharpSubject) blurRisk = Math.min(blurRisk, 37);
     blurRisk = Math.max(0, Math.min(100, blurRisk));
 
     const reasons = [];
+    if (noiseMasksDetail) reasons.push('低對比區的雜訊可能掩蓋失焦細節');
     if (votes >= 2) reasons.push('多尺度均判定細節不足');
     if (center.blurRisk >= 52) reasons.push('中央主體疑似失焦');
     if (base.strongEdgeDensity < 0.018) reasons.push('強邊緣過少');
@@ -3111,7 +3071,7 @@
     if (base.directionalBalance < 0.055 && base.edgeStrengthRatio < 0.62 && base.weakEdgeDensity > 0.025) reasons.push('疑似方向性移動模糊');
     if (!reasons.length && blurRisk >= 42) reasons.push('多項清晰度指標偏低');
 
-    const priorityBlur = blurRisk >= 46 || (votes >= 2 && !centerClearlySharp) || center.blurRisk >= 64 || regionalCorroborated || regionalIndependent;
+    const priorityBlur = !hasSharpSubject && (blurRisk >= 46 || (votes >= 2 && !centerClearlySharp) || center.blurRisk >= 64 || regionalCorroborated || regionalIndependent);
     return {
       ...base,
       clarityScore: Math.max(0, Math.min(100, 100 - blurRisk)),
@@ -3122,7 +3082,7 @@
       crossCheckVotes: votes,
       regionalHits,
       regionalRisks,
-      reasons: reasons.slice(0, 4),
+      reasons: hasSharpSubject ? [] : reasons.slice(0, 4),
       passes: {
         full: base.blurRisk,
         center: center.blurRisk,
@@ -3183,8 +3143,8 @@
     const blur = combineBlurProfiles(baseBlur, centerBlur, halfBlur, regionalBlurs);
     const sharpness = blur.clarityScore;
 
-    let diffHash = 0n;
-    let bit = 0n;
+    const diffHash = new Uint32Array(2);
+    let bit = 0;
     const dhW = 9, dhH = 8;
     const dhCanvas = makeCanvas(dhW, dhH);
     const dhCtx = dhCanvas.getContext('2d', { willReadFrequently: true });
@@ -3196,13 +3156,12 @@
         const i2 = (y * dhW + x + 1) * 4;
         const g1 = gray([dh[i1], dh[i1+1], dh[i1+2]]);
         const g2 = gray([dh[i2], dh[i2+1], dh[i2+2]]);
-        if (g1 > g2) diffHash |= (1n << bit);
+        if (g1 > g2) diffHash[bit >>> 5] |= 1 << (bit % 32);
         bit++;
       }
     }
 
-    let aHash = 0n;
-    let aBit = 0n;
+    const aHash = new Uint32Array(2);
     const ahW = 8, ahH = 8;
     const ahCanvas = makeCanvas(ahW, ahH);
     const ahCtx = ahCanvas.getContext('2d', { willReadFrequently: true });
@@ -3216,12 +3175,16 @@
       ahMean += y;
     }
     ahMean /= ahGray.length || 1;
-    for (const y of ahGray) {
-      if (y >= ahMean) aHash |= (1n << aBit);
-      aBit++;
+    const layout = new Float32Array(4 * 4 * 3);
+    for (let i = 0; i < ahGray.length; i++) {
+      if (ahGray[i] >= ahMean) aHash[i >>> 5] |= 1 << (i % 32);
+      const pixel = i * 4;
+      const tile = ((i >>> 4) * 4 + ((i % 8) >>> 1)) * 3;
+      layout[tile] += (ahGray[i] - ahMean) / 4;
+      layout[tile + 1] += (ah[pixel] - ah[pixel + 1]) / 4;
+      layout[tile + 2] += (ah[pixel + 2] - ah[pixel + 1]) / 4;
     }
 
-    const aspect = w / h;
     const exposureBalance = 1 - Math.min(1, Math.abs(mean - 128) / 128);
     const fileSize = size; // placeholder; per-image file size applied elsewhere
     return {
@@ -3243,9 +3206,10 @@
       blurConfidence: blur.confidence,
       blurProfile: blur,
       exposureBalance,
-      aspect,
+      logAspect: Math.log(Math.max(0.1, w / h)),
       diffHash,
       aHash,
+      layout,
       fileSize,
     };
   }
@@ -3263,7 +3227,7 @@
         loadedUrl = url;
         const metrics = measureImageMetrics(img);
         images.push({
-          id: crypto.randomUUID(),
+          id: globalThis.crypto?.randomUUID?.() ?? String(i + 1),
           file,
           url,
           name: file.name,
@@ -3336,40 +3300,20 @@
     return b.size - a.size;
   }
 
-  function validateBlurSelection(group, candidate) {
-    const samples = group.samples;
-    const blurSorted = [...samples].sort((a, b) => (a.metrics.blurRisk ?? 100) - (b.metrics.blurRisk ?? 100) || compareKeepPriority(a, b));
-    const bestBlur = blurSorted[0];
-    const clearCandidates = samples.filter(img => !isPriorityBlur(img) && (img.metrics.blurRisk ?? 100) < 38);
-    const borderCandidates = samples.filter(img => !isPriorityBlur(img));
-
-    if (clearCandidates.length && (isPriorityBlur(candidate) || (candidate.metrics.blurRisk ?? 100) >= 38)) {
-      return clearCandidates.sort(compareKeepPriority)[0];
-    }
-
-    if (!clearCandidates.length && borderCandidates.length && isPriorityBlur(candidate)) {
-      return borderCandidates.sort(compareKeepPriority)[0];
-    }
-
-    if ((candidate.metrics.blurRisk ?? 100) - (bestBlur.metrics.blurRisk ?? 100) >= 10) {
-      return bestBlur;
-    }
-
-    return candidate;
-  }
-
   function applyRelativeBlurCheck(samples) {
     if (!samples || samples.length < 2) return;
-    const reference = [...samples].sort((a, b) => (a.metrics.blurRisk ?? 100) - (b.metrics.blurRisk ?? 100))[0];
+    const reference = samples.reduce((best, img) => compareKeepPriority(img, best) < 0 ? img : best);
     const ref = reference.metrics;
-    if ((ref.blurRisk ?? 100) >= 46) return;
+    if (isPriorityBlur(reference)) return;
 
     samples.forEach(img => {
       if (img === reference) return;
       const metrics = img.metrics;
+      // 相對判定需有邊緣確實變寬的證據，避免只因亮度或構圖改變而排除照片。
+      const acutance = metrics.blurProfile.edgeAcutance;
+      if (acutance > ref.blurProfile.edgeAcutance * 0.8 || acutance >= 0.62) return;
       const relativeSignals = [
         (metrics.blurRisk ?? 100) - (ref.blurRisk ?? 100) >= 14,
-        (metrics.focusScore ?? 0) < Math.max(1, (ref.focusScore ?? 1) * 0.76),
         (metrics.blurProfile?.strongEdgeDensity ?? 0) < Math.max(0.003, (ref.blurProfile?.strongEdgeDensity ?? 0) * 0.56),
         (metrics.blurProfile?.lapVar ?? 0) < Math.max(80, (ref.blurProfile?.lapVar ?? 0) * 0.52)
       ].filter(Boolean).length;
@@ -3384,6 +3328,8 @@
           metrics.blurProfile.priorityBlur = true;
           metrics.blurProfile.blurRisk = metrics.blurRisk;
           metrics.blurProfile.confidence = metrics.blurConfidence;
+          metrics.blurProfile.blurLabel = metrics.blurLabel;
+          metrics.blurProfile.clarityScore = metrics.focusScore;
           metrics.blurProfile.reasons = [...new Set([
             '與同組清晰照片比較後明顯較模糊',
             ...(metrics.blurProfile.reasons || [])
@@ -3394,8 +3340,10 @@
   }
 
   async function groupImages(images, similarityPct, progressStart = 62, progressEnd = 84) {
-    const threshold = Math.max(50, Math.min(95, Number(similarityPct) || 85));
+    const threshold = Math.max(50, Math.min(98, Number(similarityPct) || 85));
     const groups = [];
+    let comparisons = 0;
+    let nextYield = performance.now() + 16;
 
     for (let imageIndex = 0; imageIndex < images.length; imageIndex++) {
       if (state.cancelRequested) break;
@@ -3404,21 +3352,30 @@
       let bestScore = -1;
 
       for (const group of groups) {
-        const samplesToCheck = [
-          group.representative,
-          group.samples[Math.floor(group.samples.length / 2)],
-          group.samples[group.samples.length - 1]
-        ].filter(Boolean);
-
-        const sims = samplesToCheck.map(candidate => compareImagesForGrouping(img, candidate));
-        const strongMatches = sims.filter(sim => sim.score >= threshold && sim.supportScores.filter(v => v >= Math.max(58, threshold - 10)).length >= (threshold >= 92 ? 3 : 2));
-        const avgScore = sims.reduce((acc, sim) => acc + sim.score, 0) / Math.max(1, sims.length);
-
-        if (strongMatches.length >= Math.min(2, samplesToCheck.length) && avgScore >= threshold) {
-          if (avgScore > bestScore) {
-            bestScore = avgScore;
-            bestGroup = group;
+        if ((++comparisons & 255) === 0 && performance.now() >= nextYield) {
+          setProgress(progressStart + (imageIndex / images.length) * (progressEnd - progressStart), `建立相似群組… ${imageIndex} / ${images.length}`);
+          await new Promise(resolve => setTimeout(resolve, 0));
+          if (state.cancelRequested) return [];
+          nextYield = performance.now() + 16;
+        }
+        const representative = compareImagesForGrouping(img, group.representative, threshold);
+        if (representative < threshold) continue;
+        let average = representative;
+        const count = group.samples.length;
+        if (count >= 2) {
+          const last = compareImagesForGrouping(img, group.samples[count - 1], threshold);
+          if (count === 2) {
+            if (last < threshold) continue;
+            average = (representative + last) / 2;
+          } else {
+            const middle = compareImagesForGrouping(img, group.samples[Math.floor(count / 2)], threshold);
+            if (last < threshold && middle < threshold) continue;
+            average = (representative + last + middle) / 3;
           }
+        }
+        if (average >= threshold && average > bestScore) {
+          bestScore = average;
+          bestGroup = group;
         }
       }
 
@@ -3430,7 +3387,7 @@
         bestGroup.maxFileSize = Math.max(bestGroup.maxFileSize, img.size);
       } else {
         groups.push({
-          id: crypto.randomUUID(),
+          id: globalThis.crypto?.randomUUID?.() ?? img.id,
           representative: img,
           samples: [img],
           canceled: false,
@@ -3442,9 +3399,10 @@
           systemSelectedId: null
         });
       }
-      if (imageIndex % 12 === 0) {
+      if (imageIndex === 0 || performance.now() >= nextYield) {
         setProgress(progressStart + ((imageIndex + 1) / Math.max(1, images.length)) * (progressEnd - progressStart), `建立相似群組… ${imageIndex + 1} / ${images.length}`);
         await new Promise(resolve => setTimeout(resolve, 0));
+        nextYield = performance.now() + 16;
       }
     }
 
@@ -3454,8 +3412,9 @@
   async function finalizeGroups(groups) {
     const refined = [];
     for (const group of groups) {
+      if (state.cancelRequested) return;
       const cohesion = group.samples.length > 1
-        ? group.samples.slice(1).reduce((acc, img) => acc + compareImagesForGrouping(group.representative, img).score, 0) / Math.max(1, group.samples.length - 1)
+        ? group.samples.slice(1).reduce((acc, img) => acc + compareImagesForGrouping(group.representative, img), 0) / (group.samples.length - 1)
         : 100;
 
       const needsSplit = group.samples.length >= 6 && cohesion < 88;
@@ -3466,17 +3425,18 @@
 
       const splitThreshold = Math.min(98, Math.max(72, Math.round(cohesion + 4)));
         const subGroups = await groupImages(group.samples, splitThreshold, 84, 90);
-      if (subGroups.length > 1) {
-        refined.push(...subGroups);
+      if (subGroups.length && (subGroups.length > 1 || subGroups[0].samples.length < group.samples.length)) {
+        for (const subgroup of subGroups) refined.push(subgroup);
       } else {
         refined.push(group);
       }
     }
 
     groups.length = 0;
-    groups.push(...refined);
+    for (const group of refined) groups.push(group);
 
     for (let idx = 0; idx < groups.length; idx++) {
+      if (state.cancelRequested) return;
       const group = groups[idx];
       applyRelativeBlurCheck(group.samples);
       group.samples.forEach(img => {
@@ -3485,12 +3445,7 @@
 
       group.samples.sort(compareKeepPriority);
 
-      const clearCandidates = group.samples.filter(img => !isPriorityBlur(img) && (img.metrics.blurRisk ?? 100) < 38);
-      const borderCandidates = group.samples.filter(img => !isPriorityBlur(img));
-      const preferred = clearCandidates[0] || borderCandidates[0] || group.samples[0];
-      const validated = validateBlurSelection(group, preferred);
-
-      group.systemSelectedId = validated?.id || group.samples[0]?.id || null;
+      group.systemSelectedId = group.samples[0].id;
       group.selectedId = group.systemSelectedId;
 
       group.samples.forEach(img => {
@@ -3522,25 +3477,18 @@
   function isPriorityBlur(img) {
     const metrics = img?.metrics;
     if (!metrics) return true;
-    return metrics.priorityBlur === true ||
+    return metrics.priorityBlur ?? (
       (metrics.blurRisk ?? 0) >= 46 ||
       (metrics.blurProfile?.crossCheckVotes ?? 0) >= 2 ||
-      (metrics.blurProfile?.evidenceCount ?? 0) >= 5;
+      (metrics.blurProfile?.evidenceCount ?? 0) >= 5);
   }
 
   function shouldExportImage(img) {
     if (!img) return false;
-    const group = img.groupId ? state.groups.find(item => item.id === img.groupId) : null;
     // 只有逐張明確按下「保留」才能覆寫模糊排除；取消相似群組不得繞過模糊審核。
     if (img.manual) return true;
-    if (group?.canceled) return !isPriorityBlur(img);
-    // 模糊照片優先排除。即使整組都疑似模糊，也必須經人工確認才可輸出。
-    if (group) {
-      if (!img.keep) return false;
-      return !isPriorityBlur(img);
-    }
-    // 單張疑似模糊照片預設不輸出；使用者可在進階功能中手動保留。
-    return !isPriorityBlur(img);
+    // 取消群組會設定群組內每張照片的 keep，單張照片則沒有 groupId。
+    return (!img.groupId || img.keep) && !isPriorityBlur(img);
   }
 
   function countAutoExcludedBlur(images) {
@@ -3626,12 +3574,14 @@
           img.blurReviewed = true;
           setToast('維持不輸出。', 'info', 1200);
         }
-        if (action === 'next' || action === 'keep' || action === 'skip') {
-          if (action !== 'next') markExportChanged();
-          if (action === 'next') state.blurPage = Math.min(state.blurPage + 1, Math.max(0, items.length - 1));
-          computeStats();
-          updateStats();
+        if (action === 'next') {
+          state.blurPage = (state.blurPage + 1) % items.length;
           renderLowClarityQueue();
+        } else {
+          if (action === 'keep') markExportChanged();
+          computeStats();
+          renderGroups();
+          updateStats();
         }
       });
     });
@@ -3639,6 +3589,10 @@
 
   function renderGroups() {
     els.groups.innerHTML = '';
+    if (!state.selectedPreview && state.images.length) {
+      const group = state.groups[0];
+      renderPreview(group?.samples[0] || state.images[0], group);
+    }
     if (!state.groups.length) {
       els.groups.innerHTML = `
         <div class="empty">
@@ -3722,7 +3676,7 @@
         <div class="thumb-strip">
           ${group.samples.map((img, i) => `
             <button type="button" class="mini-thumb ${img.id === selected.id ? 'active' : ''}" data-thumb="${img.id}" aria-label="選擇第 ${i + 1} 張照片 ${escapeHtml(img.name)}" aria-pressed="${img.id === selected.id}">
-              <img src="${img.url}" alt="${escapeHtml(img.name)}">
+              <img src="${img.url}" alt="${escapeHtml(img.name)}" loading="lazy" decoding="async">
               <div class="thumb-badge ${img.id === sys.id ? 'system' : ''}" style="transform:scale(.9); top:6px; left:6px; ${img.id===selected.id ? 'box-shadow: 0 0 0 2px rgba(98,224,255,.9)' : ''}">
                 ${i+1}
               </div>
@@ -3788,9 +3742,6 @@
     }
 
     computeStats();
-    if (state.groups.length && !state.selectedPreview) {
-      renderPreview(state.groups[0].samples[0], state.groups[0]);
-    }
     renderLowClarityQueue();
   }
 
@@ -3804,14 +3755,7 @@
     state.analyzing = true;
     clearAnalysisResults();
     state.cancelRequested = false;
-    state.sourceLoaded = false;
-    state.exportCompleted = false;
     if (els.cancelAnalyzeBtn) els.cancelAnalyzeBtn.disabled = false;
-    state.images.forEach(img => URL.revokeObjectURL(img.url));
-    state.images = [];
-    state.groups = [];
-    state.groupPage = 0;
-    els.groups.innerHTML = '';
     els.noticeBox.className = 'notice warn';
     els.noticeBox.innerHTML = `${iconSvg('warn', 16)} 正在分析本機照片，請稍候。分析完成後會顯示相似群組與系統建議保留照片。`;
     updateStats();
@@ -3821,26 +3765,23 @@
     try {
       const images = await processFiles(state.sourceFiles);
       state.images = images;
-      state.stats.total = images.length;
       if (!images.length && !state.cancelRequested) {
         els.noticeBox.className = 'notice warn';
         els.noticeBox.textContent = `沒有可分析的照片，${state.failures.length} 張圖片無法讀取。請確認檔案格式及內容，或先轉成 JPG／PNG 後重新匯入。`;
         setProgress(0, '沒有可分析的照片');
         return;
       }
-      setProgress(68, `已分析 ${images.length} 張，開始分群…`);
-
       const sim = Number(els.similarity.value);
-      const groups = await groupImages(images, sim);
-      await finalizeGroups(groups);
-      state.groups = groups;
+      if (!state.cancelRequested) {
+        setProgress(62, `已分析 ${images.length} 張，開始分群…`);
+        state.groups = await groupImages(images, sim);
+        if (!state.cancelRequested) await finalizeGroups(state.groups);
+      }
 
       if (state.cancelRequested) {
+        clearAnalysisResults();
         els.noticeBox.className = 'notice warn';
         els.noticeBox.textContent = '分析已取消；尚未產生可匯出的結果。';
-        state.images.forEach(img => URL.revokeObjectURL(img.url));
-        state.images = [];
-        state.groups = [];
         setProgress(0, '已取消分析');
         return;
       }
@@ -3852,7 +3793,7 @@
       const blurHint = priorityBlurCount
         ? `<strong>已找出 ${priorityBlurCount} 張疑似模糊照片，系統預設不輸出；需要時可在下方開啟進階功能查看或保留。</strong>`
         : '<strong>多尺度、多區域嚴格核對後，未發現明顯模糊照片。</strong>';
-      if (!groups.length) {
+      if (!state.groups.length) {
         els.noticeBox.className = 'notice';
         const excluded = countAutoExcludedBlur(images);
         els.noticeBox.innerHTML = `${iconSvg('check', 16)} ${blurHint}<br>沒有找到明顯相似的照片群組。${excluded ? `目前共有 ${excluded} 張照片不會自動輸出。` : '其餘照片可直接匯出。'} ${failedHint}`;
@@ -3863,25 +3804,12 @@
       state.sourceLoaded = true;
       state.lastAnalyzedSimilarity = sim;
       state.analysisDirty = false;
-      computeStats();
       renderGroups();
-      updateStats();
       setProgress(100, '分析完成');
-      state.analyzing = false;
-      els.exportBtn.disabled = !state.groups.length && !state.images.length;
-      els.scanBadge.textContent = `已掃描 ${state.stats.total} 張`;
       setToast(`分析完成：已找出 ${priorityBlurCount} 張疑似模糊照片。`, 'info', 3200);
     } catch (err) {
       console.error(err);
-      state.images.forEach(img => URL.revokeObjectURL(img.url));
-      state.images = [];
-      state.groups = [];
-      state.sourceLoaded = false;
-      state.selectedPreview = null;
-      els.groups.innerHTML = '';
-      els.lowClarityQueue.innerHTML = '';
-      renderPreview(null);
-      state.analyzing = false;
+      clearAnalysisResults();
       els.noticeBox.className = 'notice warn';
       els.noticeBox.innerHTML = `${iconSvg('warn', 16)} 分析時發生錯誤。請確認瀏覽器是否可讀取圖片，或嘗試換一個資料夾。`;
       setToast('分析失敗，請稍後重試。', 'info', 2400);
@@ -4014,6 +3942,7 @@
       const name = suffix ? `${baseName}_${suffix + 1}` : baseName;
       try { await outputRoot.getDirectoryHandle(name); }
       catch (err) {
+        if (err?.name === 'TypeMismatchError') continue;
         if (err?.name !== 'NotFoundError') throw err;
         const handle = await outputRoot.getDirectoryHandle(name, { create: true });
         state.outputFolderName = name;
@@ -4067,7 +3996,10 @@
       els.outputStatus.textContent = '未授權／ZIP 備援';
       return null;
     }
-    if (typeof window.showDirectoryPicker !== 'function') return null;
+    if (typeof window.showDirectoryPicker !== 'function') {
+      els.outputStatus.textContent = 'ZIP 備援可用';
+      return null;
+    }
     try {
       setToast('請選擇匯入照片的原始來源資料夾並允許寫入。', 'info', 2600);
       const handle = await window.showDirectoryPicker({ mode: 'readwrite' });
@@ -4165,8 +4097,9 @@
       const totalToWrite = exportItems.length;
       if (!totalToWrite) {
         els.noticeBox.className = 'notice warn';
-        els.noticeBox.innerHTML = `${iconSvg('warn', 16)} 目前沒有可匯出的「不同的照片」。請重新分析，或調整相似度門檻後再試一次。`;
-        setToast('沒有可匯出的照片。', 'info', 1800);
+        els.noticeBox.innerHTML = `${iconSvg('warn', 16)} 目前沒有可匯出的照片。可在覆核結果開啟進階功能，確認是否保留疑似模糊照片。`;
+        setProgress(0, '沒有可匯出的照片');
+        setToast('目前沒有可匯出的照片，請先覆核疑似模糊照片。', 'info', 3200);
         return;
       }
 
@@ -4228,6 +4161,8 @@
       state.outputLocation = `瀏覽器下載位置／${zipName}（解壓縮後：Output／${state.outputFolderName}）`;
       state.exportCompleted = true;
       els.exportState.textContent = '已下載 zip';
+      els.noticeBox.className = 'notice';
+      els.noticeBox.textContent = `ZIP 已建立並啟動下載，內含 ${fallbackItems.length} 張照片。請確認瀏覽器下載完成。`;
       setProgress(100, 'ZIP 已建立，已啟動下載');
       setToast('ZIP 已建立，請確認瀏覽器下載狀態。', 'info', 2200);
       showExportComplete(`已完成 ${fallbackItems.length} 張照片處理，ZIP 已建立並啟動下載。實際儲存位置依瀏覽器設定；請確認下載完成後再解壓縮。`, state.outputLocation, fallbackItems.length, true);
@@ -4297,12 +4232,11 @@
     return table;
   })();
 
-  function crc32(bytes) {
-    let crc = 0xFFFFFFFF;
+  function updateZipCrc32(crc, bytes) {
     for (let i = 0; i < bytes.length; i++) {
       crc = ZIP_CRC32_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
     }
-    return (crc ^ 0xFFFFFFFF) >>> 0;
+    return crc;
   }
 
   function u16le(value) {
@@ -4359,12 +4293,19 @@
     let offset = 0;
     const { dosTime, dosDate } = dosDateTime(new Date());
 
-    for (const entry of entries) {
-      const data = new Uint8Array(await entry.blob.arrayBuffer());
+    for (let index = 0; index < entries.length; index++) {
+      const entry = entries[index];
       const name = String(entry.name).replace(/\\/g, '/');
       const nameBytes = encoder.encode(name);
-      const crc = crc32(data);
-      const size = data.length;
+      const size = entry.blob.size;
+      let crc = 0xFFFFFFFF;
+      const chunkSize = 1024 * 1024;
+      // 分段計算 CRC，ZIP 直接組合原有 Blob，避免整份照片再次複製到記憶體。
+      for (let start = 0; start < size; start += chunkSize) {
+        const chunk = await entry.blob.slice(start, start + chunkSize).arrayBuffer();
+        crc = updateZipCrc32(crc, new Uint8Array(chunk));
+      }
+      crc = (crc ^ 0xFFFFFFFF) >>> 0;
 
       const localHeader = concatBytes([
         u32le(0x04034b50),
@@ -4380,7 +4321,7 @@
         u16le(0),
         nameBytes
       ]);
-      localParts.push(localHeader, data);
+      localParts.push(localHeader, entry.blob);
 
       const centralHeader = concatBytes([
         u32le(0x02014b50),
@@ -4403,12 +4344,15 @@
         nameBytes
       ]);
       centralParts.push(centralHeader);
-      offset += localHeader.length + data.length;
-      await new Promise(resolve => setTimeout(resolve, 0));
+      offset += localHeader.length + size;
+      const packed = index + 1;
+      if (packed % 16 === 0 || packed === entries.length) {
+        if (state.exporting) setProgress(90 + 9 * packed / entries.length, `封裝 ZIP… ${packed} / ${entries.length}`);
+        await new Promise(resolve => setTimeout(resolve, 0));
+      }
     }
 
     const centralSize = centralParts.reduce((sum, part) => sum + part.length, 0);
-    const centralOffset = localParts.reduce((sum, part) => sum + part.length, 0);
     const eocd = concatBytes([
       u32le(0x06054b50),
       u16le(0),
@@ -4416,7 +4360,7 @@
       u16le(entries.length),
       u16le(entries.length),
       u32le(centralSize),
-      u32le(centralOffset),
+      u32le(offset),
       u16le(0)
     ]);
 
@@ -4524,12 +4468,9 @@
     setDragFeedback('idle', '正在讀取拖入內容…');
     try {
       // 不可在取得 DataTransfer 快照前等待影格或其他非同步操作。
-      const dropped = await getDroppedFiles(dt, !!els.sourceRecursiveToggle?.checked);
-      await loadSelectedFolder(dropped.files, dropped.sourceHandle, !!els.sourceRecursiveToggle?.checked, dropped.sourceName);
-      els.noticeBox.className = 'notice';
-      els.noticeBox.textContent = state.sourceFiles.length
-        ? `已匯入 ${state.sourceFiles.length} 張圖片。${dropped.sourceHandle ? '已自動使用拖入資料夾作為來源，匯出時會要求寫入權限並建立 Output。' : '目前瀏覽器未提供可寫入的來源資料夾；可在匯出時授權或下載 ZIP。'}`
-        : '來源資料夾沒有可匯入的圖片；可調整「包含子資料夾」後重新匯入。';
+      const includeSubfolders = !!els.sourceRecursiveToggle?.checked;
+      const dropped = await getDroppedFiles(dt, includeSubfolders);
+      loadSelectedFolder(dropped.files, dropped.sourceHandle, includeSubfolders, dropped.sourceName);
     } finally {
       state.importing = false;
       stopFolderReadFeedback();
@@ -4548,11 +4489,7 @@
       const handle = await window.showDirectoryPicker({ mode: 'read' });
       startFolderReadFeedback();
       const files = await readFilesFromDirectoryHandle(handle, handle.name, includeSubfolders);
-      await loadSelectedFolder(files, handle, includeSubfolders);
-      els.noticeBox.className = 'notice';
-      els.noticeBox.textContent = state.sourceFiles.length
-        ? `已選擇來源資料夾，共 ${state.sourceFiles.length} 張圖片。現在可開始分析；匯出時會要求寫入權限並建立 Output。`
-        : '來源資料夾沒有可匯入的圖片；可調整「包含子資料夾」後重新匯入。';
+      loadSelectedFolder(files, handle, includeSubfolders);
     } catch (err) {
       if (err?.name !== 'AbortError') {
         console.error(err);
@@ -4568,13 +4505,10 @@
     }
   }
   els.pickSourceBtn.addEventListener('click', openSourcePicker);
-  els.sourceFolderInput.addEventListener('change', async (e) => {
+  els.sourceFolderInput.addEventListener('change', (e) => {
     if (sourceBusy() || !e.target.files?.length) return;
-    await loadSelectedFolder(e.target.files, null, !!els.sourceRecursiveToggle?.checked);
-    els.noticeBox.className = 'notice warn';
-    els.noticeBox.textContent = '已匯入照片。瀏覽器目前只提供讀取權限；匯出時可選擇同一個來源資料夾並授權寫入，或使用 ZIP 備援。';
+    loadSelectedFolder(e.target.files, null, !!els.sourceRecursiveToggle?.checked);
     refreshSourceHint();
-    updateStats();
   });
 
 
@@ -4606,7 +4540,9 @@
         await ingestDropped(e.dataTransfer);
       } catch (err) {
         console.error(err);
-        setBanner(prettyError(err), 'error', true);
+        const message = prettyError(err);
+        setDragFeedback('error', escapeHtml(message));
+        setBanner(message, 'error');
       }
     }, false);
     els.dragDropZone.addEventListener('click', openSourcePicker);
@@ -4725,6 +4661,7 @@
 
   els.analyzeBtn.addEventListener('click', analyze);
   els.cancelAnalyzeBtn?.addEventListener('click', () => {
+    if (!state.analyzing) return;
     state.cancelRequested = true;
     els.cancelAnalyzeBtn.disabled = true;
     setToast('正在停止分析…', 'loading', 1600);
@@ -4739,7 +4676,6 @@
 
   els.resetBtn.addEventListener('click', () => {
     if (state.images.length && !window.confirm('重新選擇來源會清除目前的分析與覆核結果，確定要繼續嗎？')) return;
-    state.images.forEach(img => URL.revokeObjectURL(img.url));
     resetAll();
   });
 
