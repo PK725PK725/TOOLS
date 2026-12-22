@@ -98,6 +98,78 @@
 @media(max-width:1100px){.results-panel .metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:540px){.results-panel .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 10px}}
 </style>
+  <style id="tool-return-style">
+    a.tool-return-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 10px 18px;
+      border: 1px solid #0d4fb3;
+      border-radius: 999px;
+      color: #fff;
+      background: linear-gradient(135deg, #1769e0, #0d4fb3);
+      text-decoration: none;
+      font-weight: 900;
+      white-space: nowrap;
+      box-shadow: 0 10px 22px rgba(23, 105, 224, .22);
+      box-sizing: border-box;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 16px;
+      line-height: 1.58;
+      letter-spacing: normal;
+    }
+
+    a.tool-return-link:focus-visible {
+      outline: 3px solid #4e97fc;
+      outline-offset: 3px;
+    }
+
+    @keyframes toolReturnPress {
+      0% { transform: scale(1); }
+      28% { transform: scale(1.08); }
+      62% { transform: scale(.985); }
+      100% { transform: scale(1); }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      a.tool-return-link:active {
+        animation: toolReturnPress .42s cubic-bezier(.2, 1.4, .35, 1);
+      }
+    }
+
+    @media screen {
+      :where(.tool-return-header) { position: relative; }
+
+      :is(header, nav, div, section, main).tool-return-header {
+        padding-inline-end: calc(var(--return-inset, 27px) + 190px);
+        min-height: calc(var(--return-top, 27px) + 61px);
+      }
+
+      .tool-return-header > a.tool-return-link {
+        position: absolute;
+        top: var(--return-top, 27px);
+        right: var(--return-inset, 27px);
+        z-index: 1;
+      }
+
+      @media (max-width: 1100px) {
+        :is(header, nav, div, section, main).tool-return-header {
+          --return-top: 21px;
+          --return-inset: 17px;
+          padding-inline-end: var(--return-mobile-padding, 17px);
+          padding-top: 82px;
+        }
+
+        .topbar-inner.tool-return-header { flex-wrap: wrap; }
+
+      }
+    }
+
+    @media print {
+      a.tool-return-link { display: none; }
+    }
+  </style>
 </head>
 <body>
   <div class="app-loader" id="appLoader" aria-labelledby="appLoaderTitle" aria-busy="true">
@@ -177,7 +249,7 @@
 <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></symbol>
 <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
 </defs></svg>
-<header class="topbar"><div class="topbar-inner"><a class="brand" href="#main" aria-label="前往主要內容"><span class="brand-mark"><svg class="icon"><use href="#i-stack"/></svg></span><span class="gradient-title">批次最佳化與壓縮 PPTX、DOCX、PDF 檔</span></a><div class="top-actions"><span class="privacy-pill"><svg class="icon"><use href="#i-lock"/></svg>全程本機・離線可用</span><button class="button ghost" id="helpButton"><svg class="icon"><use href="#i-info"/></svg>使用指南</button></div></div></header>
+<header class="topbar"><div class="tool-return-header topbar-inner"><a class="brand" href="#main" aria-label="前往主要內容"><span class="brand-mark"><svg class="icon"><use href="#i-stack"/></svg></span><span class="gradient-title">批次最佳化與壓縮 PPTX、DOCX、PDF 檔</span></a><div class="top-actions"><span class="privacy-pill"><svg class="icon"><use href="#i-lock"/></svg>全程本機・離線可用</span><button class="button ghost" id="helpButton"><svg class="icon"><use href="#i-info"/></svg>使用指南</button></div><a class="tool-return-link" href="https://sites.google.com/view/pkpk725/" target="_blank" rel="noopener noreferrer">回 榮生的小程式區</a></div></header>
 <main id="main" class="shell">
 <section class="hero"><div class="hero-copy"><h1>讓文件輕一點，<br><span>分享快一點。</span></h1><p>一次整理 PowerPoint、Word 與 PDF。<br class="mobile-only">拖入檔案，選擇方式，輕鬆完成批次壓縮。</p><div class="hero-facts"><span><svg class="icon"><use href="#i-shield"/></svg>原檔保留</span><span><svg class="icon"><use href="#i-check"/></svg>輸出重新驗證</span><span><svg class="icon"><use href="#i-lock"/></svg>文件不上傳</span></div></div><aside class="hero-note"><div class="note-graphic"><svg class="icon"><use href="#i-stack"/></svg><span>更輕巧</span></div><p>小一些的文件，<br>一樣清楚的工作。</p><small>實際縮小幅度依文件內容而定</small></aside></section>
 <ol class="steps" aria-label="操作步驟"><li class="active" id="step1"><span>1</span>加入檔案</li><li id="step2"><span>2</span>選擇與處理</li><li id="step3"><span>3</span>下載結果</li></ol>

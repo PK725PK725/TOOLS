@@ -143,7 +143,79 @@
 .repair-legend[hidden]{display:none!important}.repair-legend-caption{color:#aabbd0;font-size:12px;flex-basis:100%}
 .repair-legend-tag{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:#e8eef8;overflow-wrap:anywhere}
 .repair-legend-tag::before{content:"";display:inline-block;width:15px;height:12px;border:2px dashed var(--repair-color);flex:none}
-</style></head>
+</style>  <style id="tool-return-style">
+    a.tool-return-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 10px 18px;
+      border: 1px solid #0d4fb3;
+      border-radius: 999px;
+      color: #fff;
+      background: linear-gradient(135deg, #1769e0, #0d4fb3);
+      text-decoration: none;
+      font-weight: 900;
+      white-space: nowrap;
+      box-shadow: 0 10px 22px rgba(23, 105, 224, .22);
+      box-sizing: border-box;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 16px;
+      line-height: 1.58;
+      letter-spacing: normal;
+    }
+
+    a.tool-return-link:focus-visible {
+      outline: 3px solid #4e97fc;
+      outline-offset: 3px;
+    }
+
+    @keyframes toolReturnPress {
+      0% { transform: scale(1); }
+      28% { transform: scale(1.08); }
+      62% { transform: scale(.985); }
+      100% { transform: scale(1); }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      a.tool-return-link:active {
+        animation: toolReturnPress .42s cubic-bezier(.2, 1.4, .35, 1);
+      }
+    }
+
+    @media screen {
+      :where(.tool-return-header) { position: relative; }
+
+      :is(header, nav, div, section, main).tool-return-header {
+        padding-inline-end: calc(var(--return-inset, 27px) + 190px);
+        min-height: calc(var(--return-top, 27px) + 61px);
+      }
+
+      .tool-return-header > a.tool-return-link {
+        position: absolute;
+        top: var(--return-top, 27px);
+        right: var(--return-inset, 27px);
+        z-index: 1;
+      }
+
+      @media (max-width: 900px) {
+        :is(header, nav, div, section, main).tool-return-header {
+          --return-top: 21px;
+          --return-inset: 17px;
+          padding-inline-end: var(--return-mobile-padding, 17px);
+          padding-top: 82px;
+        }
+
+        .top-inner.tool-return-header { flex-wrap: wrap; }
+
+      }
+    }
+
+    @media print {
+      a.tool-return-link { display: none; }
+    }
+  </style>
+</head>
 <body>
   <div class="app-loader" id="appLoader" aria-labelledby="appLoaderTitle" aria-busy="true">
     <div class="app-loader-card">
@@ -220,9 +292,10 @@
     <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.6v.2h-4V21a1.7 1.7 0 00-1-1.6 1.7 1.7 0 00-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 00.3-1.9A1.7 1.7 0 003 14H2.8v-4H3a1.7 1.7 0 001.6-1 1.7 1.7 0 00-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 001.9.3A1.7 1.7 0 0010 3V2.8h4V3a1.7 1.7 0 001 1.6 1.7 1.7 0 001.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 00-.3 1.9 1.7 1.7 0 001.6 1h.2v4H21a1.7 1.7 0 00-1.6 1z"/></symbol>
   </defs></svg>
   <header class="topbar">
-    <div class="top-inner">
+    <div class="tool-return-header top-inner">
       <div class="brand"><div class="brand-mark"><svg class="icon lg"><use href="#i-doc"/></svg></div><div><h1>獎狀、感謝狀、聘書-PDF批次生成器</h1><p>名單整理、範本套印、分組輸出與成品複檢</p></div></div>
       <div class="privacy"><svg class="icon"><use href="#i-shield"/></svg>檔案只在本機瀏覽器中處理</div>
+      <a class="tool-return-link" href="https://sites.google.com/view/pkpk725/" target="_blank" rel="noopener noreferrer">回 榮生的小程式區</a>
     </div>
     <nav class="progress-strip workflow" aria-label="製作步驟"><a href="#templateSection">1 範本</a><a href="#dataSection">2 名單</a><a href="#variableSection">3 變數與樣式</a><a href="#outputSection">4 校稿與輸出</a></nav>
   </header>

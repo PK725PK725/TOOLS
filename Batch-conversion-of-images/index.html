@@ -389,12 +389,86 @@
   @media (max-width:640px){body{font-size:15px}.appShell{width:min(100% - 20px,1120px);padding:10px 0 28px}.appHeader,.flowCard{padding:18px;border-radius:17px}.brandRow{grid-template-columns:1fr}.brandMark{width:48px;height:48px}.headerActions{grid-column:auto;justify-content:flex-start}.headerActions .btn{width:100%}.summaryStrip{grid-template-columns:1fr 1fr}.summaryItem:last-child{grid-column:1/-1}.stepHeader{gap:10px}.stepTitle{font-size:23px}.choice .a{font-size:16px}.drop{padding:18px 14px}.actionRow{display:grid;width:100%;grid-template-columns:1fr}.actionRow .btn{width:100%}.compactControl{align-items:flex-start}.noticeBar{grid-template-columns:1fr}.sectionToolbar{flex-direction:column}.toolbarTags{justify-content:flex-start}.settingsEssentials{grid-template-columns:1fr}.settingPanel:last-child{grid-column:auto}.sizeChoices{grid-template-columns:1fr}.fieldGrid,.ratioHead,.ratioFields,.estimateGrid{grid-template-columns:1fr}.statusRow{align-items:flex-start;flex-direction:column}.convertActions{display:grid;width:100%;grid-template-columns:1fr}.convertActions .btn{width:100%}.resultGrid{grid-template-columns:1fr}.miniGrid{grid-template-columns:1fr}.fileList{max-height:360px}}
   @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
+  <style id="tool-return-style">
+    a.tool-return-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 10px 18px;
+      border: 1px solid #0d4fb3;
+      border-radius: 999px;
+      color: #fff;
+      background: linear-gradient(135deg, #1769e0, #0d4fb3);
+      text-decoration: none;
+      font-weight: 900;
+      white-space: nowrap;
+      box-shadow: 0 10px 22px rgba(23, 105, 224, .22);
+      box-sizing: border-box;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 16px;
+      line-height: 1.58;
+      letter-spacing: normal;
+    }
+
+    a.tool-return-link:focus-visible {
+      outline: 3px solid #4e97fc;
+      outline-offset: 3px;
+    }
+
+    @keyframes toolReturnPress {
+      0% { transform: scale(1); }
+      28% { transform: scale(1.08); }
+      62% { transform: scale(.985); }
+      100% { transform: scale(1); }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      a.tool-return-link:active {
+        animation: toolReturnPress .42s cubic-bezier(.2, 1.4, .35, 1);
+      }
+    }
+
+    @media screen {
+      :where(.tool-return-header) { position: relative; }
+
+      :is(header, nav, div, section, main).tool-return-header {
+        padding-inline-end: calc(var(--return-inset, 27px) + 190px);
+        min-height: calc(var(--return-top, 27px) + 61px);
+      }
+
+      .tool-return-header > a.tool-return-link {
+        position: absolute;
+        top: var(--return-top, 27px);
+        right: var(--return-inset, 27px);
+        z-index: 1;
+      }
+
+      .brandRow.tool-return-header { --return-top: 0px; --return-inset: 0px; }
+
+      @media (max-width: 900px) {
+        :is(header, nav, div, section, main).tool-return-header {
+          --return-top: 21px;
+          --return-inset: 17px;
+          padding-inline-end: var(--return-mobile-padding, 17px);
+          padding-top: 82px;
+        }
+
+        .brandRow.tool-return-header { padding-inline-end: 0; --return-inset: 0px; --return-top: 0px; padding-top: 61px; }
+
+      }
+    }
+
+    @media print {
+      a.tool-return-link { display: none; }
+    }
+  </style>
 </head>
 <body>
 <a class="skipLink" href="#mainContent">跳至主要內容</a>
 <div class="appShell">
   <header class="appHeader">
-    <div class="brandRow">
+    <div class="tool-return-header brandRow">
       <div class="brandMark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"></rect><circle cx="9" cy="10" r="2"></circle><path d="m5 17 4-4 3 3 2-2 5 5"></path></svg></div>
       <div>
         <div class="overline">Local image converter</div>
@@ -405,6 +479,7 @@
         <span class="privacyBadge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.8 2.8 8.2 7 10 4.2-1.8 7-5.2 7-10V6l-7-3Z"></path><path d="m9 12 2 2 4-4"></path></svg>不上傳雲端</span>
         <button class="btn secondary" id="standaloneBtn" type="button">開啟獨立模式</button>
       </div>
+      <a class="tool-return-link" href="https://sites.google.com/view/pkpk725/" target="_blank" rel="noopener noreferrer">回 榮生的小程式區</a>
     </div>
     <div class="summaryStrip" aria-label="目前轉換摘要">
       <div class="summaryItem"><span class="summaryLabel">檔案</span><span class="summaryValue" id="statCount">0 個檔案</span></div>
@@ -489,7 +564,7 @@
           <div class="detailsBody">
             <div class="ratioHead">
               <div class="field"><label for="ratioSelect">輸出比例</label><select id="ratioSelect"><option value="1:1">1:1</option><option value="16:9">16:9</option><option value="16:10">16:10</option><option value="21:9">21:9</option><option value="3:2">3:2</option><option value="4:3">4:3</option><option value="9:16">9:16</option><option value="3:4">3:4</option><option value="custom">自訂</option></select></div>
-              <div id="customRatioWrap" class="fieldGrid" style="display:none"><div class="field"><label for="ratioWInput">自訂比例寬</label><input id="ratioWInput" type="number" inputmode="numeric" min="1" max="10000" step="1" value="1"></div><div class="field"><label for="ratioHInput">自訂比例高</label><input id="ratioHInput" type="number" inputmode="numeric" min="1" max="10000" step="1" value="1"></div></div>
+              <div id="customRatioWrap" class="fieldGrid" style="display:none"><div class="field"><label for="ratioWInput">自訂比例寬</label><input id="ratioWInput" type="number" inputmode="decimal" min="0" max="10000" step="any" value="1"></div><div class="field"><label for="ratioHInput">自訂比例高</label><input id="ratioHInput" type="number" inputmode="decimal" min="0" max="10000" step="any" value="1"></div></div>
             </div>
             <div class="quickMetaBar"><div><div class="k">快速尺寸</div><div class="v">先選擇比例，再套用常用尺寸。</div></div><span class="tag">選用</span></div>
             <div class="presetPanel" id="presetPanel"></div>
@@ -718,19 +793,19 @@ UTIF.decode._decompress = function(img,ifds, data, off, len, cmpr, tgt, toff, fo
 	//console.log("compression", cmpr);
 	//var time = Date.now();
 	if(false) {}
-	else if(cmpr==1 || (len==tgt.length && cmpr!=32767)) for(var j=0; j<len; j++) tgt[toff+j] = data[off+j];
+	else if(cmpr==1) for(var j=0; j<len; j++) tgt[toff+j] = data[off+j];
 	else if(cmpr==3) UTIF.decode._decodeG3 (data, off, len, tgt, toff, img.width, fo);
 	else if(cmpr==4) UTIF.decode._decodeG4 (data, off, len, tgt, toff, img.width, fo);
 	else if(cmpr==5) UTIF.decode._decodeLZW(data, off, tgt, toff);
 	else if(cmpr==6) UTIF.decode._decodeOldJPEG(img, data, off, len, tgt, toff);
 	else if(cmpr==7) UTIF.decode._decodeNewJPEG(img, data, off, len, tgt, toff);
-	else if(cmpr==8) {  var src = new Uint8Array(data.buffer,off,len);  var bin = pako["inflate"](src);  for(var i=0; i<bin.length; i++) tgt[toff+i]=bin[i];  }
+	else if(cmpr==8 || cmpr==32946) {  var src = new Uint8Array(data.buffer,off,len);  var bin = pako["inflate"](src);  for(var i=0; i<bin.length; i++) tgt[toff+i]=bin[i];  }
 	else if(cmpr==32767) UTIF.decode._decodeARW(img, data, off, len, tgt, toff);
 	else if(cmpr==32773) UTIF.decode._decodePackBits(data, off, len, tgt, toff);
 	else if(cmpr==32809) UTIF.decode._decodeThunder (data, off, len, tgt, toff);
 	else if(cmpr==34713) //for(var j=0; j<len; j++) tgt[toff+j] = data[off+j];
 		UTIF.decode._decodeNikon   (img,ifds, data, off, len, tgt, toff);
-	else log("Unknown compression", cmpr);
+	else throw new Error("不支援的 TIFF 壓縮編碼（"+cmpr+"）。");
 	
 	//console.log(Date.now()-time);
 	
@@ -1597,7 +1672,7 @@ UTIF.toRGBA8 = function(out)
 			img[qi]=~~(C*K+0.5);  img[qi+1]=~~(M*K+0.5);  img[qi+2]=~~(Y*K+0.5);  img[qi+3]=255*(1-gotAlpha)+data[si+4]*gotAlpha;
 		}
 	}
-	else log("Unknown Photometric interpretation: "+intp);
+	else throw new Error("不支援的 TIFF 色彩格式（"+intp+"）。");
 	return img;
 }
 
@@ -2101,8 +2176,6 @@ var HeicTo = (() => {
       : roots.length ? `預定輸出：各來源資料夾 / Output / 本次批次資料夾（開始時確認寫入權限）`
       : '預定輸出：瀏覽器下載 ZIP；也可選擇輸出資料夾';
   }
-  const ORIGIN_HANDLE_ERROR = '目前未取得可寫入的原資料夾 handle。若是以「選擇圖片」匯入，瀏覽器無法自動建立原資料夾內的 Output；請改用「選擇資料夾」或拖曳整個資料夾，並確認原資料夾與 Output 的權限。';
-  const ORIGIN_HANDLE_FALLBACK = '已改為壓縮檔作為最後備援。';
   const IS_EMBEDDED = (() => { try { return window.top !== window.self; } catch (_) { return true; } })();
   let dropSuccessFixed = false;
   let dragDepth = 0;
@@ -2136,13 +2209,13 @@ var HeicTo = (() => {
       for(const key of ['resizeEnabled','compressionEnabled','recursiveImport']) if(typeof saved[key]==='boolean') state[key]=saved[key];
       for(const key of ['width','height']) if(Number.isInteger(saved[key])&&saved[key]>=1&&saved[key]<=MAX_CANVAS_EDGE) state[key]=saved[key];
       if(state.width*state.height>MAX_CANVAS_PIXELS){state.width=1980;state.height=1980;}
-      for(const key of ['customRatioW','customRatioH']) if(typeof saved[key]==='number'&&Number.isFinite(saved[key])&&saved[key]>=1&&saved[key]<=10000) state[key]=saved[key];
+      for(const key of ['customRatioW','customRatioH']) if(typeof saved[key]==='number'&&Number.isFinite(saved[key])&&saved[key]>0&&saved[key]<=10000) state[key]=saved[key];
       if(typeof saved.quality==='number'&&Number.isFinite(saved.quality)&&saved.quality>=1&&saved.quality<=100) state.quality=saved.quality;
       if(typeof saved.bgColor==='string'&&/^#[0-9a-f]{6}$/i.test(saved.bgColor)) state.bgColor=saved.bgColor;
     }catch(_){}
   };
   const scheduleSaveSettings = () => { clearTimeout(settingsSaveTimer); settingsSaveTimer=setTimeout(()=>{ try{ const saved={}; for(const key of ['outputFormat','resizeEnabled','resizeMode','ratio','customRatioW','customRatioH','width','height','compressionEnabled','quality','bgColor','recursiveImport']) saved[key]=state[key]; localStorage.setItem(SETTINGS_KEY,JSON.stringify(saved)); }catch(_){} },150); };
-  const finitePositive = value => Number.isFinite(Number(value)) && Number(value) > 0;
+  const validRatioPart = value => Number.isFinite(value) && value > 0 && value <= 10000;
   const ratioValues = () => { if (state.ratio === 'custom') return [Number(state.customRatioW), Number(state.customRatioH)]; const [w,h] = String(state.ratio).split(':').map(Number); return [w,h]; };
   const validateOutputSize = (w,h) => {
     const width=Number(w),height=Number(h);
@@ -2157,10 +2230,10 @@ var HeicTo = (() => {
     if(state.compressionEnabled&&(!Number.isFinite(state.quality)||state.quality<1||state.quality>100)) throw new Error('品質必須介於 1 到 100。');
     if(!state.resizeEnabled||state.resizeMode==='original') return;
     validateOutputSize(state.width,state.resizeMode==='autoWidth'?1:state.height);
-    if(state.resizeMode==='ratio'){const [rw,rh]=ratioValues();if(!finitePositive(rw)||!finitePositive(rh)) throw new Error('自訂比例的寬與高必須大於 0。');}
+    if(state.resizeMode==='ratio'){const [rw,rh]=ratioValues();if(!validRatioPart(rw)||!validRatioPart(rh)) throw new Error('自訂比例的寬與高必須大於 0，且不可超過 10000。');}
   };
-  const modeSummary = () => { if (!state.resizeEnabled) return '縮小：關閉'; switch(state.resizeMode){ case 'max': return '尺寸模式：最大寬高'; case 'original': return '尺寸模式：原尺寸輸出'; case 'autoWidth': return `尺寸模式：自動寬高（寬度 ${state.width}px）`; case 'fixed': return `尺寸模式：固定寬高（${state.width}×${state.height}）`; case 'ratio': return `尺寸模式：按比例縮放（${state.ratio==='custom' ? `${state.customRatioW}:${state.customRatioH}` : state.ratio}）`; default: return '尺寸模式：最大寬高'; } };
-  const targetForDims = (srcW, srcH) => { const source=validateOutputSize(srcW,srcH); if (!state.resizeEnabled || state.resizeMode==='original') return { w:source.width, h:source.height, ratioStr:ratioText(source.width,source.height) }; const bounds=validateOutputSize(state.width,state.resizeMode==='autoWidth'?1:state.height); if (state.resizeMode==='max'){ const scale=Math.min(bounds.width/source.width,bounds.height/source.height,1); const w=Math.max(1,Math.round(source.width*scale)), h=Math.max(1,Math.round(source.height*scale)); return {w,h,ratioStr:ratioText(w,h)}; } if (state.resizeMode==='autoWidth'){ const targetW=Math.min(bounds.width,source.width); const targetH=Math.max(1,Math.round(source.height*(targetW/source.width))); validateOutputSize(targetW,targetH); return {w:targetW,h:targetH,ratioStr:ratioText(targetW,targetH)}; } if (state.resizeMode==='fixed') return {w:bounds.width,h:bounds.height,ratioStr:ratioText(bounds.width,bounds.height)}; if (state.resizeMode==='ratio'){ const [rw,rh]=ratioValues(); if (!finitePositive(rw)||!finitePositive(rh)) throw new Error('自訂比例的寬與高必須大於 0。'); const maxW=Math.min(bounds.width,source.width), maxH=Math.min(bounds.height,source.height); const scale=Math.min(maxW/rw,maxH/rh); const w=Math.max(1,Math.round(rw*scale)), h=Math.max(1,Math.round(rh*scale)); validateOutputSize(w,h); return {w,h,ratioStr:ratioText(w,h)}; } return {w:source.width,h:source.height,ratioStr:ratioText(source.width,source.height)}; };
+  const modeSummary = () => { if (!state.resizeEnabled) return '縮小：關閉'; switch(state.resizeMode){ case 'max': return '尺寸模式：最大寬高'; case 'original': return '尺寸模式：原尺寸輸出'; case 'autoWidth': return `尺寸模式：自動寬高（寬度 ${state.width||'–'}px）`; case 'fixed': return `尺寸模式：固定寬高（${state.width}×${state.height}）`; case 'ratio': return `尺寸模式：按比例縮放（${state.ratio==='custom' ? `${state.customRatioW}:${state.customRatioH}` : state.ratio}）`; default: return '尺寸模式：最大寬高'; } };
+  const targetForDims = (srcW, srcH) => { const source=validateOutputSize(srcW,srcH); if (!state.resizeEnabled || state.resizeMode==='original') return { w:source.width, h:source.height, ratioStr:ratioText(source.width,source.height) }; const bounds=validateOutputSize(state.width,state.resizeMode==='autoWidth'?1:state.height); if (state.resizeMode==='max'){ const scale=Math.min(bounds.width/source.width,bounds.height/source.height,1); const w=Math.max(1,Math.round(source.width*scale)), h=Math.max(1,Math.round(source.height*scale)); return {w,h,ratioStr:ratioText(w,h)}; } if (state.resizeMode==='autoWidth'){ const targetW=Math.min(bounds.width,source.width); const targetH=Math.max(1,Math.round(source.height*(targetW/source.width))); validateOutputSize(targetW,targetH); return {w:targetW,h:targetH,ratioStr:ratioText(targetW,targetH)}; } if (state.resizeMode==='fixed') return {w:bounds.width,h:bounds.height,ratioStr:ratioText(bounds.width,bounds.height)}; if (state.resizeMode==='ratio'){ const [rw,rh]=ratioValues(); if (!validRatioPart(rw)||!validRatioPart(rh)) throw new Error('自訂比例的寬與高必須大於 0，且不可超過 10000。'); const maxW=Math.min(bounds.width,source.width), maxH=Math.min(bounds.height,source.height); const scale=Math.min(maxW/rw,maxH/rh); const w=Math.max(1,Math.round(rw*scale)), h=Math.max(1,Math.round(rh*scale)); validateOutputSize(w,h); return {w,h,ratioStr:ratioText(w,h)}; } return {w:source.width,h:source.height,ratioStr:ratioText(source.width,source.height)}; };
   async function readHeicDimensions(file){
     // 只讀取主影像的容器屬性；不讀取 mdat，也不解碼縮圖或完整像素。
     // pitm → ipma → ipco/ispe，並套用 irot。參考 libheif 的 box 解析格式。
@@ -2230,7 +2303,11 @@ var HeicTo = (() => {
     } catch (_) { return null; }
   }
 
-  async function loadImageInfo(file){ if(isHeic(file)) return await readHeicDimensions(file) || {width:null,height:null}; try{ if(typeof createImageBitmap==='function'){ const bmp=await createImageBitmap(file,{imageOrientation:'from-image'}); const info={width:bmp.width,height:bmp.height}; if(bmp.close) bmp.close(); return info; } }catch(_){} const url=URL.createObjectURL(file); try{ const img=await new Promise((resolve,reject)=>{ const el=new Image(); el.onload=()=>resolve(el); el.onerror=()=>reject(new Error('影像讀取失敗')); el.src=url; }); return {width:img.naturalWidth||img.width||null,height:img.naturalHeight||img.height||null}; }catch(_){ return {width:null,height:null}; }finally{ URL.revokeObjectURL(url); } }
+  async function loadImageInfo(file){ if(isHeic(file)) return await readHeicDimensions(file) || {width:null,height:null}; if(isTiff(file)&&window.UTIF){
+      try{ const {width,height}=await readTiffPage(file); return {width,height}; }
+      catch(_){ return {width:null,height:null}; }
+    }
+    try{ if(typeof createImageBitmap==='function'){ const bmp=await createImageBitmap(file,{imageOrientation:'from-image'}); const info={width:bmp.width,height:bmp.height}; if(bmp.close) bmp.close(); return info; } }catch(_){} const url=URL.createObjectURL(file); try{ const img=await new Promise((resolve,reject)=>{ const el=new Image(); el.onload=()=>resolve(el); el.onerror=()=>reject(new Error('影像讀取失敗')); el.src=url; }); return {width:img.naturalWidth||img.width||null,height:img.naturalHeight||img.height||null}; }catch(_){ return {width:null,height:null}; }finally{ URL.revokeObjectURL(url); } }
   function refreshTopStats(){ const total=state.items.reduce((n,i)=>n+(i.size||0),0); $('#statCount').textContent=`${state.items.length} 個檔案`; $('#statSize').textContent=humanFileSize(total); $('#statSetting').textContent=modeSummary(); $('#tagCount').textContent=`數量：${state.items.length}`; $('#tagSize').textContent=`總容量：${humanFileSize(total)}`; $('#tagOutput').textContent=state.outputHandle?`輸出：${state.outputHandle.name} / Output`:'輸出：來源資料夾內 Output 優先'; }
   function renderBanner(){ const box=$('#importBanner'); if (!box) return; if (!state.importBanner){ box.classList.add('hidden'); box.innerHTML=''; box.removeAttribute('role'); return; } const isError=state.importBannerKind==='error'; box.className=`noticeBar ${isError?'err':''}`; box.setAttribute('role',isError?'alert':'status'); box.innerHTML='<div style="display:flex;align-items:center;gap:12px;min-width:0"><div class="bannerIcon" aria-hidden="true"></div><div style="min-width:0"><div class="big" style="white-space:pre-line"></div><div style="font-size:12px;margin-top:4px;opacity:.92">檔案與權限狀態已更新。</div></div></div><div class="miniGrid" style="min-width:min(100%,320px)"><div class="miniStat"><div class="k">目前檔案</div><div class="v bannerCount"></div></div><div class="miniStat"><div class="k">輸出策略</div><div class="v bannerStrategy"></div></div></div>'; $('.bannerIcon',box).textContent=isError?'!':'✓'; $('.big',box).textContent=state.importBanner; $('.bannerCount',box).textContent=`${state.items.length} 個`; $('.bannerStrategy',box).textContent=state.folderWriteEnabled?'資料夾寫入優先':'壓縮檔'; }
   function setBanner(text, kind='success', visible=true){ state.importBanner = visible ? text : ''; state.importBannerKind = kind; renderBanner(); }
@@ -2242,7 +2319,7 @@ var HeicTo = (() => {
   function renderFiles(){ const box=$('#fileList'); if (!state.items.length){ box.innerHTML=`<div class="helpCard" style="grid-column:1/-1"><div style="font-weight:900;color:#fff">尚未加入圖片</div><div class="muted" style="margin-top:4px;font-size:13px;line-height:1.7">拖曳圖片或資料夾到上方，或使用選擇按鈕。</div></div>`; return; } box.innerHTML=''; state.items.forEach(item=>{ const row=document.createElement('div'); row.className='file'; row.innerHTML=`<div class="icon" aria-hidden="true"></div><div class="main"><div class="name"></div><div class="meta"><span class="pill" style="padding:5px 9px"></span><span class="pill" style="padding:5px 9px"></span></div><div class="path"></div></div><button type="button" class="iconBtn">✕</button>`; $('.icon',row).textContent=(item.ext||'IMG').slice(0,5).toUpperCase(); $('.name',row).textContent=item.name; $$('.pill',row)[0].textContent=`.${item.ext}`; $$('.pill',row)[1].textContent=humanFileSize(item.size); $('.path',row).textContent=item.displayPath || item.relativePath || item.name; const removeBtn=$('button',row); removeBtn.title=`移除 ${item.name}`; removeBtn.setAttribute('aria-label',`移除 ${item.name}`); removeBtn.onclick=()=>{ state.items = state.items.filter(x=>x.id!==item.id); dropSuccessFixed = false; setDropStatus('', ''); setBanner(state.items.length ? `已加入 ${state.items.length} 個檔案，隨時可開始轉換。` : '', 'success', !!state.items.length); renderAll(); }; box.appendChild(row); }); }
   function renderEstimateBox(){ const box=$('#estimateBox'); if(!box) return; const readyItems=state.items.filter(i=>Number.isFinite(i.width)&&Number.isFinite(i.height)&&i.width>0&&i.height>0); if(!state.items.length){ box.innerHTML='<div class="estimateCard"><div class="estimateTitle">尚未加入圖片</div><div class="estimateMeta">加入圖片後，這裡會顯示預估輸出結果。</div></div>'; return; } if(!readyItems.length){ box.innerHTML='<div class="estimateCard"><div class="estimateTitle">尚無法預估尺寸</div><div class="estimateMeta">HEIC／TIFF 等格式會在開始轉換時使用內建解碼器讀取；若檔案損毀，結果區會列出原因。</div></div>'; return; } try{ validateConversionSettings(); const groups=new Map(); for(const item of readyItems){ const key=`${item.width}x${item.height}`; if(!groups.has(key)) groups.set(key,[]); groups.get(key).push(item); } const entries=[...groups.entries()].slice(0,10); box.innerHTML=entries.map(([key,list],idx)=>{ const item=list[0],target=targetForDims(item.width,item.height); return `<div class="estimateCard"><div class="estimateHead"><div><div class="estimateTitle">尺寸${idx+1} — ${list.length} 張圖片</div><div class="estimateMeta">原始尺寸：${item.width}×${item.height}px</div></div><div class="tag">預估比例 ${target.ratioStr}</div></div><div class="estimateGrid"><div class="estimateItem"><div class="k">預估輸出圖片的比例</div><div class="v">${target.ratioStr}</div></div><div class="estimateItem"><div class="k">預估輸出圖片的寬度（px）</div><div class="v">${target.w}px</div></div><div class="estimateItem"><div class="k">預估輸出圖片的高度（px）</div><div class="v">${target.h}px</div></div></div></div>`; }).join(''); if(groups.size>10) box.insertAdjacentHTML('beforeend','<div class="estimateCard"><div class="estimateTitle">其餘尺寸已省略</div><div class="estimateMeta">目前只顯示前 10 組不同尺寸，避免畫面過長。</div></div>'); }catch(err){ box.innerHTML='<div class="estimateCard"><div class="estimateTitle">設定需要修正</div><div class="estimateMeta estimateError"></div></div>'; $('.estimateError',box).textContent=prettyError(err); } }
   function renderResult(){ const box=$('#resultBox'); if(!state.result){ box.className='result hidden'; box.innerHTML=''; box.removeAttribute('role'); return; } const r=state.result,hasIssues=r.failed||r.canceled||r.warnings?.length; box.className=`result ${hasIssues?'warn':''}`; box.setAttribute('role',hasIssues?'alert':'status'); const comparisonBytes=r.successfulBeforeBytes??r.beforeBytes; const delta=comparisonBytes>0?Math.round(((r.afterBytes/comparisonBytes)-1)*1000)/10:0; const sizeLabel=!r.succeeded?'無成功輸出，無法比較':delta<=0?`節省 ${Math.abs(delta)}%`:`增加 ${delta}%`; const title=r.canceled?'轉換已取消':!r.succeeded?'轉換失敗':r.failed?'轉換部分完成':'轉換完成'; box.innerHTML=`<div style="display:flex;align-items:center;gap:10px;font-weight:900"><span class="resultMark" aria-hidden="true">${hasIssues?'!':'✓'}</span><span>${title}</span></div><div class="resultGrid"><div class="resultBox"><div class="k">成功</div><div class="v">${r.succeeded} 張</div></div><div class="resultBox"><div class="k">失敗</div><div class="v">${r.failed} 張</div></div><div class="resultBox"><div class="k">未處理</div><div class="v">${r.skipped||0} 張</div></div><div class="resultBox"><div class="k">輸出位置</div><div class="v"><span class="resultOutputLocation" style="white-space:pre-line;overflow-wrap:anywhere"></span></div></div><div class="resultBox"><div class="k">已處理原始容量</div><div class="v">${humanFileSize(r.beforeBytes)}</div></div><div class="resultBox"><div class="k">成功輸出容量</div><div class="v">${humanFileSize(r.afterBytes)}</div></div></div><div class="resultBox" style="margin-top:12px"><div class="k">容量變化（成功項目）</div><div class="v">${sizeLabel}</div></div>`; $('.resultOutputLocation',box).textContent=r.outputSummary||'無'; const messages=[...(r.warnings||[]),...(r.errors||[])]; if(messages.length){ const list=document.createElement('div'); list.className='errorList'; messages.slice(0,20).forEach(message=>{ const item=document.createElement('div'); item.className='errorItem'; item.textContent=message; list.appendChild(item); }); if(messages.length>20){ const item=document.createElement('div'); item.className='errorItem'; item.textContent=`另有 ${messages.length-20} 筆訊息未顯示。`; list.appendChild(item); } box.appendChild(list); } }
-  function renderProgress(){ const pct=state.progress.total?Math.round((state.progress.done/state.progress.total)*100):0,name=state.progress.name||'尚未開始'; $('#progressFill').style.width=`${pct}%`; $('#progressCount').textContent=`${state.progress.done} / ${state.progress.total}`; $('#progressName').textContent=name; const progressBar=$('#progressFill')?.parentElement; if(progressBar){ progressBar.setAttribute('aria-valuenow',String(pct)); progressBar.setAttribute('aria-valuetext',`${state.progress.done} / ${state.progress.total}，${name}`); } const topFill=$('#progressFillTop'),topCount=$('#progressCountTop'),topName=$('#progressNameTop'); if(topFill) topFill.style.width=`${pct}%`; if(topCount) topCount.textContent=`${state.progress.done} / ${state.progress.total}`; if(topName) topName.textContent=name; $('#stateText').textContent=state.processing?(state.cancel?'正在完成目前檔案後取消':'轉換中'):state.result?(state.result.canceled?'已取消':!state.result.succeeded?'失敗':state.result.failed?'部分完成':'已完成'):'等待開始'; $('#startBtn').disabled=state.processing||state.importing||state.scanning||!state.items.length; $('#startBtnTop').disabled=state.processing||state.importing||state.scanning||!state.items.length; $('#cancelBtn').disabled=!state.processing||state.cancel;
+  function renderProgress(){ const pct=state.progress.total?Math.round((state.progress.done/state.progress.total)*100):0,name=state.progress.name||'尚未開始'; $('#progressFill').style.width=`${pct}%`; $('#progressCount').textContent=`${state.progress.done} / ${state.progress.total}`; $('#progressName').textContent=name; const progressBar=$('#progressFill')?.parentElement; if(progressBar){ progressBar.setAttribute('aria-valuenow',String(pct)); progressBar.setAttribute('aria-valuetext',`${state.progress.done} / ${state.progress.total}，${name}`); } const topFill=$('#progressFillTop'),topCount=$('#progressCountTop'),topName=$('#progressNameTop'); if(topFill) topFill.style.width=`${pct}%`; if(topCount) topCount.textContent=`${state.progress.done} / ${state.progress.total}`; if(topName) topName.textContent=name; $('#stateText').textContent=state.processing?(state.cancel?'正在完成目前檔案後取消':'轉換中'):state.result?(state.result.canceled?'已取消':!state.result.succeeded?'失敗':state.result.failed?'部分完成':'已完成'):'等待開始'; $('#startBtn').disabled=state.processing||state.importing||state.scanning||!state.items.length; $('#startBtnTop').disabled=state.processing||state.importing||state.scanning||!state.items.length; $('#cancelBtn').disabled=!state.processing||state.cancel||state.progress.done>=state.progress.total;
     const busy=state.processing||state.importing||state.scanning;
     for(const el of document.querySelectorAll('button,input,select')){
       if(['startBtn','startBtnTop','cancelBtn'].includes(el.id))continue;
@@ -2251,7 +2328,7 @@ var HeicTo = (() => {
     }
   }
   function renderSwitches(){ $('#folderSwitch')?.classList.toggle('on',state.folderWriteEnabled); $('#folderSwitch')?.setAttribute('aria-checked',String(!!state.folderWriteEnabled)); $('#resizeSwitch')?.classList.toggle('on',state.resizeEnabled); $('#resizeSwitch')?.setAttribute('aria-checked',String(!!state.resizeEnabled)); $('#qualitySwitch')?.classList.toggle('on',state.compressionEnabled); $('#qualitySwitch')?.setAttribute('aria-checked',String(!!state.compressionEnabled)); $('#recursiveSwitch')?.classList.toggle('on',state.recursiveImport); $('#recursiveSwitch')?.setAttribute('aria-checked',String(!!state.recursiveImport)); $('#standaloneSwitch')?.classList.toggle('on',!IS_EMBEDDED); $('#standaloneSwitch')?.setAttribute('aria-checked',String(!IS_EMBEDDED)); $('#qualityText').textContent=`${state.compressionEnabled?state.quality:100}%`; $('#qualityInput').disabled=!state.compressionEnabled; }
-  function renderInputs(){ $('#widthInput').value = state.width; $('#heightInput').value = state.height; $('#ratioSelect').value = state.ratio === 'custom' ? 'custom' : state.ratio; $('#ratioWInput').value = state.customRatioW; $('#ratioHInput').value = state.customRatioH; $('#bgColor').value = state.bgColor; $('#customRatioWrap').style.display = state.ratio === 'custom' ? 'grid' : 'none'; const original=!state.resizeEnabled||state.resizeMode==='original'; $('#widthInput').disabled=original||state.resizeMode==='autoHeight'; $('#heightInput').disabled=original||state.resizeMode==='autoWidth'; $('#ratioSelect').disabled=!state.resizeEnabled; $('#ratioWInput').disabled=!state.resizeEnabled||state.ratio!=='custom'; $('#ratioHInput').disabled=!state.resizeEnabled||state.ratio!=='custom'; }
+  function renderInputs(){ $('#widthInput').value = Number.isFinite(state.width) ? state.width : ''; $('#heightInput').value = Number.isFinite(state.height) ? state.height : ''; $('#ratioSelect').value = state.ratio === 'custom' ? 'custom' : state.ratio; $('#ratioWInput').value = Number.isFinite(state.customRatioW) ? state.customRatioW : ''; $('#ratioHInput').value = Number.isFinite(state.customRatioH) ? state.customRatioH : ''; $('#bgColor').value = state.bgColor; $('#customRatioWrap').style.display = state.ratio === 'custom' ? 'grid' : 'none'; const original=!state.resizeEnabled||state.resizeMode==='original'; $('#widthInput').disabled=original||state.resizeMode==='autoHeight'; $('#heightInput').disabled=original||state.resizeMode==='autoWidth'; $('#ratioSelect').disabled=!state.resizeEnabled; $('#ratioWInput').disabled=!state.resizeEnabled||state.ratio!=='custom'; $('#ratioHInput').disabled=!state.resizeEnabled||state.ratio!=='custom'; }
   function renderAll(){ renderStorageLocation(); refreshTopStats(); renderFormatChoices(); renderSizeModes(); renderRatioSelect(); renderQuickPresets(); renderQualityChips(); renderFiles(); renderEstimateBox(); renderResult(); renderSwitches(); renderInputs(); renderProgress(); renderBanner(); renderImportProgress(); scheduleSaveSettings(); }
   function setDropStatus(mode='', text=''){ const el=$('#dropStatus'); const drop=$('#dropZone'); if (!el || !drop) return; drop.classList.remove('drag','success'); el.classList.remove('drag','success'); if (!mode || !text){ el.textContent=text || '尚未加入圖片'; return; } if (mode==='drag'){ drop.classList.add('drag'); el.classList.add('drag'); } else if (mode==='success'){ drop.classList.add('success'); el.classList.add('success'); } el.textContent=text; }
   function flashDropSuccess(message){ dropSuccessFixed = true; setDropStatus('success', message || '已成功拖曳並加入檔案，現在可以直接開始轉換。'); }
@@ -2270,7 +2347,44 @@ var HeicTo = (() => {
       return {canvas,width:canvas.width,height:canvas.height};
     }finally{bitmap.close?.();}
   }
-  async function readTiffToCanvas(file){ try{ if(!self.UTIF) return await nativeCanvasFromFile(file); const ab=await file.arrayBuffer(); const ifds=UTIF.decode(ab); if(!ifds?.length) throw new Error('TIFF 不含可讀取的影像頁面。'); UTIF.decodeImage(ab,ifds[0]); const rgba=UTIF.toRGBA8(ifds[0]); const size=validateOutputSize(ifds[0].width,ifds[0].height); const canvas=document.createElement('canvas'); canvas.width=size.width; canvas.height=size.height; const ctx=canvas.getContext('2d'); if(!ctx) throw new Error('無法建立 Canvas 繪圖環境。'); const imgData=ctx.createImageData(size.width,size.height); imgData.data.set(rgba); ctx.putImageData(imgData,0,0); return {canvas,width:size.width,height:size.height}; }catch(err){ throw new Error(`TIFF 解碼失敗：${String(err?.message||err)}`); } }
+  async function readTiffPage(file){
+    const buffer=await file.arrayBuffer(),ifds=UTIF.decode(buffer),page=ifds?.[0];
+    if(!page) throw new Error('TIFF 不含可讀取的影像頁面。');
+    const rawWidth=page.t256?.[0],rawHeight=page.t257?.[0];
+    const tag=page.t274?.[0],orientation=Number.isInteger(tag)&&tag>=2&&tag<=8?tag:1;
+    return {buffer,ifds,page,rawWidth,rawHeight,orientation,
+      width:orientation>=5?rawHeight:rawWidth,height:orientation>=5?rawWidth:rawHeight};
+  }
+  async function readTiffToCanvas(file){
+    let raw;
+    try{
+      if(!window.UTIF) return await nativeCanvasFromFile(file);
+      const {buffer,ifds,page,rawWidth,rawHeight,orientation,width,height}=await readTiffPage(file);
+      validateOutputSize(rawWidth,rawHeight);
+      UTIF.decodeImage(buffer,page,ifds);
+      const rgba=UTIF.toRGBA8(page);
+      raw=document.createElement('canvas');raw.width=rawWidth;raw.height=rawHeight;
+      const ctx=raw.getContext('2d');
+      if(!ctx) throw new Error('無法建立 Canvas 繪圖環境。');
+      ctx.putImageData(new ImageData(new Uint8ClampedArray(rgba.buffer),rawWidth,rawHeight),0,0);
+      const transform=[
+        null,null,[-1,0,0,1,width,0],[-1,0,0,-1,width,height],[1,0,0,-1,0,height],
+        [0,1,1,0,0,0],[0,1,-1,0,width,0],[0,-1,-1,0,width,height],[0,-1,1,0,0,height]
+      ][orientation];
+      if(!transform){
+        const canvas=raw;
+        raw=null;
+        return {canvas,width,height};
+      }
+      const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+      const out=canvas.getContext('2d');
+      if(!out) throw new Error('無法建立 Canvas 繪圖環境。');
+      out.setTransform(...transform);
+      out.drawImage(raw,0,0);
+      return {canvas,width,height};
+    }catch(err){throw new Error('TIFF 解碼失敗：'+prettyError(err));}
+    finally{if(raw){raw.width=1;raw.height=1;}}
+  }
   async function readHeicToCanvas(file){
     // 原生支援時優先使用；其他瀏覽器使用內建解碼器，不依賴 CDN。
     try { return await nativeCanvasFromFile(file); } catch (_) {}
@@ -2293,11 +2407,19 @@ var HeicTo = (() => {
   async function canvasFromFile(file){ if(isTiff(file)) return readTiffToCanvas(file); if(isHeic(file)) return readHeicToCanvas(file); return nativeCanvasFromFile(file); }
   function drawContain(sourceCanvas,targetW,targetH,fill=null){ const size=validateOutputSize(targetW,targetH); const out=document.createElement('canvas'); out.width=size.width; out.height=size.height; const ctx=out.getContext('2d'); if(!ctx) throw new Error('無法建立 Canvas 繪圖環境。'); if(fill){ ctx.fillStyle=fill; ctx.fillRect(0,0,out.width,out.height); }else{ ctx.clearRect(0,0,out.width,out.height); } const scale=Math.min(out.width/sourceCanvas.width,out.height/sourceCanvas.height,1); const w=Math.max(1,Math.round(sourceCanvas.width*scale)),h=Math.max(1,Math.round(sourceCanvas.height*scale)); const x=Math.round((out.width-w)/2),y=Math.round((out.height-h)/2); ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high'; ctx.drawImage(sourceCanvas,x,y,w,h); return out; }
   function canvasToBlob(canvas,type='image/jpeg',quality=.7){ return new Promise((resolve,reject)=>canvas.toBlob(blob=>{ if(!blob) return reject(new Error('瀏覽器無法建立輸出圖片。')); if(blob.type&&blob.type!==type) return reject(new Error(`目前瀏覽器不支援輸出 ${type==='image/webp'?'WebP':'JPG'}。`)); resolve(blob); },type,quality)); }
-  async function collectSourceRoots(){
+  function collectSourceRoots(){
     if(state.outputHandle && handleIsDirectoryHandle(state.outputHandle)) return [state.outputHandle];
     return [...new Set(state.items.map(item=>item.rootHandle).filter(handleIsDirectoryHandle))];
   }
-  function uniqueArchivePath(path,used){ if(!used.has(path)){ used.add(path); return path; } const slash=path.lastIndexOf('/'),dir=slash>=0?path.slice(0,slash+1):'',name=slash>=0?path.slice(slash+1):path,dot=name.lastIndexOf('.'),base=dot>0?name.slice(0,dot):name,ext=dot>0?name.slice(dot):''; for(let n=2;n<=9999;n++){ const candidate=`${dir}${base} (${n})${ext}`; if(!used.has(candidate)){ used.add(candidate); return candidate; } } throw new Error('ZIP 內同名檔案過多。'); }
+  function uniqueArchivePath(path,used){
+    const slash=path.lastIndexOf('/'),dir=path.slice(0,slash+1),name=path.slice(slash+1),dot=name.lastIndexOf('.');
+    const base=dot>0?name.slice(0,dot):name,ext=dot>0?name.slice(dot):'';
+    for(let n=1;n<=9999;n++){
+      const candidate=n===1?path:dir+base+' ('+n+')'+ext,key=candidate.toLowerCase();
+      if(!used.has(key)){used.add(key);return candidate;}
+    }
+    throw new Error('ZIP 內同名檔案過多。');
+  }
   function preferredWritableRootForItem(item){
     return state.outputHandle || (handleIsDirectoryHandle(item?.rootHandle) ? item.rootHandle : null);
   }
@@ -2310,9 +2432,19 @@ var HeicTo = (() => {
     outputDirCache.set(root,directory);
     return directory;
   }
-  async function availableFileHandle(dir,fileName){ const dot=fileName.lastIndexOf('.'),base=dot>0?fileName.slice(0,dot):fileName,ext=dot>0?fileName.slice(dot):''; for(let n=1;n<=9999;n++){ const candidate=n===1?fileName:`${base} (${n})${ext}`; try{ await dir.getFileHandle(candidate); }catch(err){ if(err?.name==='NotFoundError') return {handle:await dir.getFileHandle(candidate,{create:true}),name:candidate}; throw err; } } throw new Error('同名輸出檔案過多，請清理 Output 資料夾後再試。'); }
+  async function availableFileHandle(dir,fileName){
+    const dot=fileName.lastIndexOf('.'),base=dot>0?fileName.slice(0,dot):fileName,ext=dot>0?fileName.slice(dot):'';
+    for(let n=1;n<=9999;n++){
+      const candidate=n===1?fileName:base+' ('+n+')'+ext;
+      try{await dir.getFileHandle(candidate);}
+      catch(err){
+        if(err?.name==='NotFoundError') return {handle:await dir.getFileHandle(candidate,{create:true}),name:candidate};
+        if(err?.name!=='TypeMismatchError') throw err;
+      }
+    }
+    throw new Error('同名輸出檔案過多，請清理 Output 資料夾後再試。');
+  }
   async function writeBlobToRoot(rootHandle,relPath,fileName,blob){ if(!rootHandle) throw new Error('缺少可寫入的資料夾權限。'); const outRoot=await getRootOutputDir(rootHandle); let dir=outRoot; const safeParts=String(relPath||'').replace(/\\/g,'/').split('/').filter(Boolean); if(safeParts.some(part=>part==='.'||part==='..')) throw new Error('來源子路徑不可包含 . 或 ..。'); for(const part of safeParts) dir=await dir.getDirectoryHandle(part,{create:true}); const target=await availableFileHandle(dir,fileName),writable=await target.handle.createWritable(); try{ await writable.write(blob); await writable.close(); }catch(err){ try{ if(typeof writable.abort==='function') await writable.abort(); }catch(_){} throw err; } return {fileName:target.name,path:safeParts.length?`${safeParts.join('/')}/${target.name}`:target.name}; }
-  async function preflightOriginalFolders(showPrompt=false){ const roots=await collectSourceRoots(); if(!roots.length){ if(showPrompt) setBanner(`${ORIGIN_HANDLE_ERROR}\n${ORIGIN_HANDLE_FALLBACK}`,'error',true); return []; } const readyRoots=[]; for(const root of roots){ const writable=await ensureWritableHandle(root); if(writable) readyRoots.push(writable); } if(!readyRoots.length){ if(showPrompt) setBanner(`${ORIGIN_HANDLE_ERROR}\n${ORIGIN_HANDLE_FALLBACK}\n已找到資料夾，但瀏覽器尚未授予寫入權限。`,'error',true); return []; } return readyRoots; }
   async function mapWithConcurrency(items,limit,mapper){ const results=new Array(items.length); let next=0; const workers=Array.from({length:Math.min(limit,items.length)},async()=>{ while(true){ const index=next++; if(index>=items.length) return; results[index]=await mapper(items[index],index); } }); await Promise.all(workers); return results; }
   async function addEntries(entries){
     if(state.processing || state.importing || state.scanning) return 0;
@@ -2346,7 +2478,7 @@ var HeicTo = (() => {
     finally{state.importing=false;renderAll();}
   }
   function selectedSourceWritableRoot(){ return state.outputHandle || null; }
-  async function makeZip(files){ const encoder=new TextEncoder(); const toBytes=s=>encoder.encode(s); const u16=n=>new Uint8Array([n & 255, n>>8 & 255]); const u32=n=>new Uint8Array([n & 255, n>>8 & 255, n>>16 & 255, n>>24 & 255]); const concat=(...parts)=>{ const len=parts.reduce((n,p)=>n+p.length,0); const out=new Uint8Array(len); let off=0; for (const p of parts){ out.set(p, off); off += p.length; } return out; }; const crc32=(data)=>{ let c=~0; for (const b of data){ c ^= b; for (let k=0;k<8;k++) c=(c>>>1) ^ (0xEDB88320 & -(c&1)); } return (~c) >>> 0; }; const dosDateTime=(d)=>{ const year=d.getFullYear(); const date=((year-1980)<<9) | ((d.getMonth()+1)<<5) | d.getDate(); const time=(d.getHours()<<11) | (d.getMinutes()<<5) | Math.floor(d.getSeconds()/2); return {date,time}; }; const localParts=[], centralParts=[]; let offset=0; const now=dosDateTime(new Date()); for (const f of files){ const nameBytes=toBytes(f.path); const data=new Uint8Array(await f.blob.arrayBuffer()); const crc=crc32(data); const localHeader = concat(u32(0x04034b50),u16(20),u16(0x0800),u16(0),u16(now.time),u16(now.date),u32(crc),u32(data.length),u32(data.length),u16(nameBytes.length),u16(0),nameBytes); localParts.push(localHeader,data); const centralHeader = concat(u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(0),u16(now.time),u16(now.date),u32(crc),u32(data.length),u32(data.length),u16(nameBytes.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(offset),nameBytes); centralParts.push(centralHeader); offset += localHeader.length + data.length; } const centralSize=centralParts.reduce((n,p)=>n+p.length,0); const centralOffset=localParts.reduce((n,p)=>n+p.length,0); const endRecord=concat(u32(0x06054b50),u16(0),u16(0),u16(files.length),u16(files.length),u32(centralSize),u32(centralOffset),u16(0)); return new Blob([...localParts, ...centralParts, endRecord], { type:'application/zip' }); }
+  async function makeZip(files){ const encoder=new TextEncoder(); const toBytes=s=>encoder.encode(s); const u16=n=>new Uint8Array([n & 255, n>>8 & 255]); const u32=n=>new Uint8Array([n & 255, n>>8 & 255, n>>16 & 255, n>>24 & 255]); const concat=(...parts)=>{ const len=parts.reduce((n,p)=>n+p.length,0); const out=new Uint8Array(len); let off=0; for (const p of parts){ out.set(p, off); off += p.length; } return out; }; const crc32=(data)=>{ let c=~0; for (const b of data){ c ^= b; for (let k=0;k<8;k++) c=(c>>>1) ^ (0xEDB88320 & -(c&1)); } return (~c) >>> 0; }; const dosDateTime=(d)=>{ const year=d.getFullYear(); const date=((year-1980)<<9) | ((d.getMonth()+1)<<5) | d.getDate(); const time=(d.getHours()<<11) | (d.getMinutes()<<5) | Math.floor(d.getSeconds()/2); return {date,time}; }; const localParts=[], centralParts=[]; let offset=0; const now=dosDateTime(new Date()); for (const f of files){ const nameBytes=toBytes(f.path); const data=new Uint8Array(await f.blob.arrayBuffer()); const crc=crc32(data); const localHeader = concat(u32(0x04034b50),u16(20),u16(0x0800),u16(0),u16(now.time),u16(now.date),u32(crc),u32(data.length),u32(data.length),u16(nameBytes.length),u16(0),nameBytes); localParts.push(localHeader,f.blob); const centralHeader = concat(u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(0),u16(now.time),u16(now.date),u32(crc),u32(data.length),u32(data.length),u16(nameBytes.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(offset),nameBytes); centralParts.push(centralHeader); offset += localHeader.length + data.length; } const centralSize=centralParts.reduce((n,p)=>n+p.length,0); const centralOffset=offset; const endRecord=concat(u32(0x06054b50),u16(0),u16(0),u16(files.length),u16(files.length),u32(centralSize),u32(centralOffset),u16(0)); return new Blob([...localParts, ...centralParts, endRecord], { type:'application/zip' }); }
   function downloadBlob(blob, filename){ const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500); }
   async function downloadZipBatches(files){
     const maxBytes=250*1024*1024,maxFiles=5000,batches=[];
@@ -2406,9 +2538,9 @@ var HeicTo = (() => {
     const errors=[],warnings=[],zipWrites=[],zipNames=[],usedZipPaths=new Set(),writableRootCache=new WeakMap(),outputLocations=new Set();
     try{
       if(state.folderWriteEnabled){
-        const roots=await collectSourceRoots(),ready=await preflightOriginalFolders(false);
-        for(const root of roots) writableRootCache.set(root,ready.includes(root)?root:null);
-        if(roots.length>ready.length) warnings.push('部分資料夾未取得寫入權限，對應圖片改以 ZIP 下載。');
+        const roots=collectSourceRoots();
+        for(const root of roots) writableRootCache.set(root,await ensureWritableHandle(root));
+        if(roots.some(root=>!writableRootCache.get(root))) warnings.push('部分資料夾未取得寫入權限，對應圖片改以 ZIP 下載。');
       }
       for(let i=0;i<state.items.length;i++){
         if(state.cancel) break;
@@ -2461,7 +2593,7 @@ var HeicTo = (() => {
     }finally{
       const locations=[...outputLocations];
       for(const name of zipNames) locations.push(`瀏覽器下載：${name}（ZIP 內：Output/）`);
-      const skipped=Math.max(0,state.items.length-processed),canceled=state.cancel;
+      const skipped=Math.max(0,state.items.length-processed),canceled=state.cancel&&skipped>0;
       const outputSummary=locations.join('\n')||'沒有成功輸出';
       state.result={succeeded,failed,skipped,canceled,beforeBytes,successfulBeforeBytes,afterBytes,errors,warnings,outputSummary};
       if(!succeeded) setBanner(canceled?'已取消，尚未產生成功輸出。':'轉換失敗，請查看結果區的錯誤原因。','error',true);
@@ -2496,7 +2628,69 @@ var HeicTo = (() => {
     document.addEventListener('click',e=>{if((state.importing||state.scanning||state.processing)&&e.target.closest('.switch')){e.preventDefault();e.stopImmediatePropagation();}},true);
     document.addEventListener('keydown',e=>{if((state.importing||state.scanning||state.processing)&&e.target.closest('.switch')){e.preventDefault();e.stopImmediatePropagation();}},true);
   }
-  function wireUI(){ $('#pickFilesBtn').onclick = () => $('#fileInput').click(); $('#pickFolderBtn').onclick = async () => { if(state.processing||state.importing||state.scanning)return; if ('showDirectoryPicker' in window){ try{ const handle = await canonicalSourceRoot(await window.showDirectoryPicker({ mode:'readwrite' })); beginImportScan(); const files = await traverseHandle(handle, handle, '', state.recursiveImport); state.scanning=false; await addEntries(files); const ready = await preflightOriginalFolders(true); if (ready.length) setBanner('已成功加入資料夾。已先自動開啟並確認原資料夾權限；開始轉換時會優先輸出至原資料夾內的 Output 資料夾。', 'success', true); } catch(err){ if (err?.name === 'AbortError') return; if (err?.name === 'SecurityError' || err?.name === 'NotAllowedError') { setBanner('目前嵌入環境可能擋住資料夾權限視窗，請改按「開啟獨立模式」。', 'error', true); } else { setBanner(prettyError(err), 'error', true); } } finally {state.scanning=false;renderAll();} } else { setBanner('目前瀏覽器不支援資料夾權限功能，請改按「開啟獨立模式」。', 'error', true); } }; $('#pickOutputBtn').onclick = () => requestWritableFolder('輸出資料夾'); $('#standaloneBtn').onclick = () => openStandaloneMode(); $('#standaloneBtn2').onclick = () => openStandaloneMode(); $('#startBtn').onclick = processAll; $('#startBtnTop').onclick = processAll; $('#cancelBtn').onclick = () => { state.cancel = true; setBanner('正在取消...', 'error', true); renderProgress(); }; $('#clearBtn').onclick = () => { if (state.processing||state.importing||state.scanning) return; state.importProgress={done:0,total:0,name:''};state.progress={done:0,total:0,name:''}; state.items=[]; state.outputHandle=null; state.result=null; dropSuccessFixed=false; setDropStatus('', ''); setBanner('', 'success', false); renderAll(); }; $('#fileInput').onchange = async e => { const files = [...(e.target.files || [])].filter(file => isFolderInputPathAllowed(file.webkitRelativePath || file.name)).map(file => ({ file, relativePath:file.webkitRelativePath || file.name, displayPath:file.webkitRelativePath || file.name, rootHandle:null, rootName:'' })); await addEntries(files); if (files.length && !files.some(f=>f.rootHandle)) setBanner('已加入圖片檔。提醒：若是單純圖片檔選擇器匯入，瀏覽器通常無法自動取得原資料夾 handle；請改用「選擇資料夾」或拖曳資料夾，才能自動建立原資料夾內的 Output，並請確認原資料夾和 Output 資料夾權限。', 'error', true); e.target.value=''; }; $('#folderInput').onchange = async e => { const files = [...(e.target.files || [])].filter(file => isFolderInputPathAllowed(file.webkitRelativePath || file.name)).map(file => ({ file, relativePath:file.webkitRelativePath || file.name, displayPath:file.webkitRelativePath || file.name, rootHandle:null, rootName:'' })); await addEntries(files); if (files.length && !files.some(f=>f.rootHandle)) setBanner('已加入圖片檔。提醒：若是單純圖片檔選擇器匯入，瀏覽器通常無法自動取得原資料夾 handle；請確認原資料夾路徑是否正確，並改用「拖曳整個資料夾」或「選擇資料夾」，才能自動建立原資料夾內的 Output，並請確認原資料夾和 Output 資料夾權限。', 'error', true); e.target.value=''; }; $('#bgColor').onchange = e => { state.bgColor = e.target.value; renderAll(); }; const recursiveSwitch = $('#recursiveSwitch'); if (recursiveSwitch){ const syncRecursive = () => { state.recursiveImport = !state.recursiveImport; renderAll(); }; recursiveSwitch.onclick = syncRecursive; recursiveSwitch.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); syncRecursive(); } }; } const standaloneSwitch = $('#standaloneSwitch'); if (standaloneSwitch){ const triggerStandalone = () => openStandaloneMode(); standaloneSwitch.onclick = triggerStandalone; standaloneSwitch.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); triggerStandalone(); } }; } $('#qualityInput').oninput = e => { state.quality = Number(e.target.value); renderAll(); }; $('#widthInput').oninput = e => { state.width = Number(e.target.value || 0); renderAll(); }; $('#heightInput').oninput = e => { state.height = Number(e.target.value || 0); renderAll(); }; $('#ratioSelect').onchange = e => { state.ratio = e.target.value; state.quickTouched = true; renderAll(); }; $('#ratioWInput').oninput = e => { state.customRatioW = Number(e.target.value || 1); renderAll(); }; $('#ratioHInput').oninput = e => { state.customRatioH = Number(e.target.value || 1); renderAll(); }; $('#resizeSwitch').onclick = () => { state.resizeEnabled = !state.resizeEnabled; renderAll(); }; $('#qualitySwitch').onclick = () => { state.compressionEnabled = !state.compressionEnabled; renderAll(); }; const drop = $('#dropZone'); const dropStatus = $('#dropStatus'); const prevent = e => { if (!e) return; if (e.cancelable) e.preventDefault(); e.stopPropagation(); if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy'; }; const showDragState = (text) => { if (!drop || !dropStatus) return; dropSuccessFixed = false; drop.classList.add('drag'); drop.classList.remove('success'); dropStatus.classList.add('drag'); dropStatus.classList.remove('success'); dropStatus.textContent = text || '放開即可加入圖片或資料夾'; }; const resetDragState = () => { dragDepth = 0; if (!drop || !dropStatus) return; drop.classList.remove('drag'); dropStatus.classList.remove('drag'); if (dropSuccessFixed){ drop.classList.add('success'); dropStatus.classList.add('success'); return; } if (!drop.classList.contains('success')) dropStatus.textContent = '拖曳圖片或資料夾進來後，這裡會變色並顯示成功提示。'; }; ['dragenter'].forEach(evt => { drop.addEventListener(evt, e => { prevent(e); dragDepth += 1; showDragState('放開即可加入圖片或資料夾'); }, false); }); ['dragover'].forEach(evt => { drop.addEventListener(evt, e => { prevent(e); showDragState('放開即可加入圖片或資料夾'); }, false); }); ['dragleave'].forEach(evt => { drop.addEventListener(evt, e => { prevent(e); dragDepth = Math.max(0, dragDepth - 1); if (dragDepth === 0) resetDragState(); }, false); }); drop.addEventListener('drop', async e=>{
+  function wireUI(){
+    $('#pickFilesBtn').onclick=()=>$('#fileInput').click();
+    $('#pickFolderBtn').onclick=async()=>{
+      if(state.processing||state.importing||state.scanning) return;
+      const input=$('#folderInput');
+      if(typeof window.showDirectoryPicker!=='function'){input.click();return;}
+      try{
+        const handle=await window.showDirectoryPicker({mode:'readwrite'});
+        beginImportScan();
+        const root=await canonicalSourceRoot(handle);
+        const files=await traverseHandle(root,root,'',state.recursiveImport);
+        state.scanning=false;
+        await addEntries(files);
+      }catch(err){
+        if(!state.scanning&&['SecurityError','NotAllowedError'].includes(err?.name)){
+          input.click();
+        }else if(err?.name!=='AbortError'){
+          setDropStatus('','資料夾讀取失敗，請重新選取。');
+          setBanner(prettyError(err),'error',true);
+        }
+      }finally{state.scanning=false;renderAll();}
+    };
+    $('#pickOutputBtn').onclick=()=>requestWritableFolder('輸出資料夾');
+    $('#standaloneBtn').onclick=openStandaloneMode;
+    $('#standaloneBtn2').onclick=openStandaloneMode;
+    $('#startBtn').onclick=processAll;
+    $('#startBtnTop').onclick=processAll;
+    $('#cancelBtn').onclick=()=>{
+      state.cancel=true;setBanner('正在取消…','error',true);renderProgress();
+    };
+    $('#clearBtn').onclick=()=>{
+      if(state.processing||state.importing||state.scanning) return;
+      state.importProgress={done:0,total:0,name:''};
+      state.progress={done:0,total:0,name:''};
+      state.items=[];state.outputHandle=null;state.result=null;
+      dropSuccessFixed=false;setDropStatus();setBanner('','success',false);renderAll();
+    };
+    const onPickFiles=async e=>{
+      const input=e.target;
+      if(!input.files.length) return;
+      try{
+        const files=[...input.files].filter(file=>isFolderInputPathAllowed(file.webkitRelativePath||file.name));
+        await addEntries(files);
+      }catch(err){setBanner(prettyError(err),'error',true);}
+      finally{input.value='';}
+    };
+    $('#fileInput').onchange=onPickFiles;
+    $('#folderInput').onchange=onPickFiles;
+    $('#bgColor').onchange=e=>{state.bgColor=e.target.value;renderAll();};
+    const recursiveSwitch=$('#recursiveSwitch');
+    recursiveSwitch.onclick=()=>{state.recursiveImport=!state.recursiveImport;renderAll();};
+    $('#standaloneSwitch').onclick=openStandaloneMode;
+    $('#qualityInput').oninput=e=>{state.quality=Number(e.target.value);renderAll();};
+    for(const [id,key] of [['widthInput','width'],['heightInput','height'],['ratioWInput','customRatioW'],['ratioHInput','customRatioH']]){
+      $('#'+id).oninput=e=>{
+        state[key]=e.target.valueAsNumber;
+        refreshTopStats();renderEstimateBox();scheduleSaveSettings();
+      };
+    }
+    $('#resizeSwitch').onclick=()=>{state.resizeEnabled=!state.resizeEnabled;renderAll();};
+    $('#qualitySwitch').onclick=()=>{state.compressionEnabled=!state.compressionEnabled;renderAll();};
+    const drop = $('#dropZone');
+    const dropStatus = $('#dropStatus'); const prevent = e => { if (!e) return; if (e.cancelable) e.preventDefault(); e.stopPropagation(); if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy'; }; const showDragState = (text) => { if (!drop || !dropStatus) return; dropSuccessFixed = false; drop.classList.add('drag'); drop.classList.remove('success'); dropStatus.classList.add('drag'); dropStatus.classList.remove('success'); dropStatus.textContent = text || '放開即可加入圖片或資料夾'; }; const resetDragState = () => { dragDepth = 0; if (!drop || !dropStatus) return; drop.classList.remove('drag'); dropStatus.classList.remove('drag'); if (dropSuccessFixed){ drop.classList.add('success'); dropStatus.classList.add('success'); return; } if (!drop.classList.contains('success')) dropStatus.textContent = '拖曳圖片或資料夾進來後，這裡會變色並顯示成功提示。'; }; ['dragenter'].forEach(evt => { drop.addEventListener(evt, e => { prevent(e); dragDepth += 1; showDragState('放開即可加入圖片或資料夾'); }, false); }); ['dragover'].forEach(evt => { drop.addEventListener(evt, e => { prevent(e); showDragState('放開即可加入圖片或資料夾'); }, false); }); ['dragleave'].forEach(evt => { drop.addEventListener(evt, e => { prevent(e); dragDepth = Math.max(0, dragDepth - 1); if (dragDepth === 0) resetDragState(); }, false); }); drop.addEventListener('drop', async e=>{
       prevent(e);if(state.processing||state.importing||state.scanning)return;
       dragDepth=0;drop.classList.remove('drag');beginImportScan();
       try{const files=await getDroppedFiles(e.dataTransfer);state.scanning=false;await addEntries(files);}
@@ -2546,9 +2740,9 @@ var HeicTo = (() => {
   }
   async function traverseHandle(handle,rootHandle,path='',recursive=true){ if(handle.kind==='file'){ const file=await handle.getFile(); return [{file,relativePath:path?`${path}/${file.name}`:file.name,displayPath:path?`${path}/${file.name}`:file.name,rootHandle,rootName:rootHandle?rootHandle.name:''}]; } if(handle.kind==='directory'){ const out=[]; for await(const [name,child] of handle.entries()){ if(child.kind==='directory'&&name.toLowerCase()==='output') continue; if(child.kind==='directory'&&!recursive) continue; const childPath=child.kind==='directory'?(path?`${path}/${name}`:name):path; out.push(...await traverseHandle(child,rootHandle,childPath,recursive)); } return out; } return []; }
   async function traverseEntry(entry,path='',rootHandle=null,recursive=true){ if(entry.isFile){ return await new Promise((resolve,reject)=>entry.file(file=>resolve([{file,relativePath:path?`${path}/${file.name}`:file.name,displayPath:path?`${path}/${file.name}`:file.name,rootHandle,rootName:rootHandle?rootHandle.name:''}]),reject)); } if(entry.isDirectory){ const reader=entry.createReader(),all=[]; while(true){ const batch=await new Promise((resolve,reject)=>reader.readEntries(resolve,reject)); if(!batch.length) break; all.push(...batch); } const nested=await Promise.all(all.flatMap(child=>{ if(child.isDirectory&&child.name.toLowerCase()==='output') return []; if(child.isDirectory&&!recursive) return []; const childPath=child.isDirectory?(path?`${path}/${child.name}`:child.name):path; return [traverseEntry(child,childPath,rootHandle,recursive)]; })); return nested.flat(); } return []; }
-  function installAccessibleControls(){ ['resizeSwitch','qualitySwitch'].forEach(id=>{ const control=$(`#${id}`); if(!control) return; control.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); control.click(); } }; }); const ratio=$('#ratioSelect'); if(ratio){ ratio.onchange=e=>{ state.ratio=e.target.value; state.quickTouched=true; state.resizeMode='ratio'; renderAll(); }; } }
-  function installFolderPickerFallback(){ if(!('showDirectoryPicker' in window)){ $('#pickFolderBtn').onclick=()=>$('#folderInput').click(); } }
-  function boot(){ guardImportControls(); loadSavedSettings(); wireUI(); installAccessibleControls(); installFolderPickerFallback(); renderAll(); if(IS_EMBEDDED){ setBanner('目前位於嵌入環境；若權限視窗沒有正常跳出，請按「開啟獨立模式」後再重新授權資料夾。','error',true); } console.log('Image batch converter loaded'); }
+  function installAccessibleControls(){ ['resizeSwitch','qualitySwitch','recursiveSwitch','standaloneSwitch'].forEach(id=>{ const control=$(`#${id}`); if(!control) return; control.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); control.click(); } }; }); const ratio=$('#ratioSelect'); if(ratio){ ratio.onchange=e=>{ state.ratio=e.target.value; state.quickTouched=true; state.resizeMode='ratio'; renderAll(); }; } }
+
+  function boot(){ guardImportControls(); loadSavedSettings(); wireUI(); installAccessibleControls(); renderAll(); if(IS_EMBEDDED){ setBanner('目前位於嵌入環境；若權限視窗沒有正常跳出，請按「開啟獨立模式」後再重新授權資料夾。','error',true); } console.log('Image batch converter loaded'); }
   boot();
 })();
 </script>

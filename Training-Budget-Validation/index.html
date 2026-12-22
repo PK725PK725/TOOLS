@@ -24,7 +24,80 @@ html[data-startup-state="loading"] body> :not(#startup-loader):not(script):not(n
 @keyframes startup-shine{to{transform:translateX(100%)}}
 @media(max-width:480px){#startup-loader{padding:18px}.startup-card{padding:28px 22px;border-radius:20px}#startup-percent{font-size:44px}}
 @media(prefers-reduced-motion:reduce){#startup-loader{transition:none}#startup-fill:after,#startup-track:after{animation:none;display:none}}
-</style></head>
+</style>  <style id="tool-return-style">
+    a.tool-return-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 10px 18px;
+      border: 1px solid #0d4fb3;
+      border-radius: 999px;
+      color: #fff;
+      background: linear-gradient(135deg, #1769e0, #0d4fb3);
+      text-decoration: none;
+      font-weight: 900;
+      white-space: nowrap;
+      box-shadow: 0 10px 22px rgba(23, 105, 224, .22);
+      box-sizing: border-box;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 16px;
+      line-height: 1.58;
+      letter-spacing: normal;
+    }
+
+    a.tool-return-link:focus-visible {
+      outline: 3px solid #4e97fc;
+      outline-offset: 3px;
+    }
+
+    @keyframes toolReturnPress {
+      0% { transform: scale(1); }
+      28% { transform: scale(1.08); }
+      62% { transform: scale(.985); }
+      100% { transform: scale(1); }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      a.tool-return-link:active {
+        animation: toolReturnPress .42s cubic-bezier(.2, 1.4, .35, 1);
+      }
+    }
+
+    @media screen {
+      :where(.tool-return-header) { position: relative; }
+
+      :is(header, nav, div, section, main).tool-return-header {
+        padding-inline-end: calc(var(--return-inset, 27px) + 190px);
+        min-height: calc(var(--return-top, 27px) + 61px);
+      }
+
+      .tool-return-header > a.tool-return-link {
+        position: absolute;
+        top: var(--return-top, 27px);
+        right: var(--return-inset, 27px);
+        z-index: 1;
+      }
+
+      .simple-header.tool-return-header { --return-inset: max(27px, calc((100% - 1200px) / 2)); flex-wrap: wrap; }
+      .simple-header.tool-return-header .brand { min-width: 0; flex-shrink: 1; }
+
+      @media (max-width: 1090px) {
+        :is(header, nav, div, section, main).tool-return-header {
+          --return-top: 21px;
+          --return-inset: 17px;
+          padding-inline-end: var(--return-mobile-padding, 17px);
+          padding-top: 82px;
+        }
+
+      }
+    }
+
+    @media print {
+      a.tool-return-link { display: none; }
+    }
+  </style>
+</head>
 <body>
 <section id="startup-loader" aria-labelledby="startup-title">
  <div class="startup-card">
@@ -90,7 +163,7 @@ html[data-startup-state="loading"] body> :not(#startup-loader):not(script):not(n
 <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4m6-6-6 6 6 6"/></symbol>
 <symbol id="i-alert" viewBox="0 0 24 24"><path d="m12 3 10 18H2zM12 9v5M12 17h.01"/></symbol>
 <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h12l4 4v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a2 2 0 0 1 2-2zM7 3v6h10V3M7 21v-8h10v8"/></symbol></defs></svg>
-<div class="app-shell"><div class="workspace"><header class="simple-header"><a class="brand" href="#" data-action="dashboard"><span class="brand-mark"><svg><use href="#i-shield"/></svg></span><span class="brand-title">研習經費批次計算、檢核器</span></a><nav class="top-nav"><button class="nav-btn active" data-action="dashboard">檢核經費 <span id="nav-count">0</span></button><button class="nav-btn" data-action="new">建立經費</button><button class="nav-btn" data-action="guide">使用說明</button></nav><details class="advanced-controls header-more"><summary>更多</summary><div class="actions"><button class="btn" data-action="queue">整批問題清單</button><button class="btn" data-action="rules">經費規範</button><button class="btn" data-action="backup">下載備份</button><button class="btn" data-action="restore">還原備份</button><button class="btn" data-action="licenses">套件與字型授權</button></div></details></header><header class="topbar"><div class="breadcrumb"><strong id="breadcrumb-current">檢核經費</strong></div><div class="top-actions"><span class="offline"><i></i>離線本機處理</span><span id="save-state" class="muted small">尚無草稿</span><span class="muted small">--03 · PaddleOCR Small 整頁複查 · 規則<span id="rule-version">0.10</span> · <span>更新日期：<time datetime="2026-12-21T12:33+08:00">2026/12/21-1233</time></span></span></div></header>
+<div class="app-shell"><div class="workspace"><header class="tool-return-header simple-header"><a class="brand" href="#" data-action="dashboard"><span class="brand-mark"><svg><use href="#i-shield"/></svg></span><span class="brand-title">研習經費批次計算、檢核器</span></a><nav class="top-nav"><button class="nav-btn active" data-action="dashboard">檢核經費 <span id="nav-count">0</span></button><button class="nav-btn" data-action="new">建立經費</button><button class="nav-btn" data-action="guide">使用說明</button></nav><details class="advanced-controls header-more"><summary>更多</summary><div class="actions"><button class="btn" data-action="queue">整批問題清單</button><button class="btn" data-action="rules">經費規範</button><button class="btn" data-action="backup">下載備份</button><button class="btn" data-action="restore">還原備份</button><button class="btn" data-action="licenses">套件與字型授權</button></div></details><a class="tool-return-link" href="https://sites.google.com/view/pkpk725/" target="_blank" rel="noopener noreferrer">回 榮生的小程式區</a></header><header class="topbar"><div class="breadcrumb"><strong id="breadcrumb-current">檢核經費</strong></div><div class="top-actions"><span class="offline"><i></i>離線本機處理</span><span id="save-state" class="muted small">尚無草稿</span><span class="muted small">--03 · PaddleOCR Small 整頁複查 · 規則<span id="rule-version">0.10</span> · <span>更新日期：<time datetime="2026-12-21T12:33+08:00">2026/12/21-1233</time></span></span></div></header>
 <main id="main" tabindex="-1"></main></div></div>
 <div id="progress" class="progress-panel" hidden><div class="progress-title"><span id="progress-label">正在處理</span><button class="btn ghost compact" data-action="cancel">取消後續</button></div><progress id="progress-bar" max="100" value="0"></progress><div id="progress-detail" class="small muted"></div></div>
 <div id="toast" class="toast" role="status" hidden></div>
