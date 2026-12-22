@@ -1237,7 +1237,7 @@ body.el-projecting{overflow:hidden}
 <details class="formula"><summary><svg class="ico"><use href="#i-info"/></svg>計時公式與注意事項</summary><div id="timer-formula" class="formula-content"></div></details></div></div>
 </section>
 </main>
-<p class="subnote" style="text-align:center;margin-top:25px">所有運算在此裝置完成。需要保留名單與活動紀錄時，可使用「資料備份」。<br>修改日期：115/12/18-1815</p>
+<p class="subnote" style="text-align:center;margin-top:25px">所有運算在此裝置完成。需要保留名單與活動紀錄時，可使用「資料備份」。<br>修改日期：115/12/22-1214</p>
 </div>
 <dialog id="templates-dialog" aria-labelledby="templates-title"><div class="dialog-head"><h2 id="templates-title">載入範本</h2><button class="btn ghost" data-close-dialog aria-label="關閉範本"><svg class="ico"><use href="#i-close"/></svg></button></div><div class="dialog-body"><p class="hint" style="margin:0 0 16px">只填入目前工具的設定，不會自動開始。其他工具的資料會保留。</p><div class="template-grid" id="template-options"></div></div></dialog>
 <dialog id="g-numbered-dialog" aria-labelledby="g-numbered-title" style="width:min(520px,calc(100vw - 28px));margin:auto"><form id="g-numbered-form" novalidate>
@@ -1551,7 +1551,7 @@ const ToolCore = (() => {
     });
   }
   function timeInput(c,mode) {
-    if(mode==='watch')return {duration:0,plan:[],goal:0};
+    if(mode==='watch'||(mode==='up'&&!c.goal))return {duration:0,plan:[],goal:0};
     if(mode==='down'&&c.sequence){
       if(!Array.isArray(c.stages)||!c.stages.length||c.stages.length>20)fail('請設定 1～20 個階段。','t-sequence');
       const cycles=integer(c.cycles,1,20,'循環次數','t-cycles');
@@ -1909,7 +1909,7 @@ function wheelText(){return state.wheel.records.map(r=>'第 '+r.number+' 次｜'
 function groupSummary(s,c){return s.N+' 人，'+(c.method==='capacity'?'每組最多 '+s.amount+' 人，':'')+'分成 '+s.k+' 組；'+s.r+' 組 '+(s.q+1)+' 人、'+(s.k-s.r)+' 組 '+s.q+' 人。'+(c.leader?'各組隨機選組長。':'')+'組內'+({draw:'隨機分配順序',original:'依原名單排序',name:'依姓名排序'}[c.order])+'。';}
 function updateGroupResultOptions(key){const r=state.group.result;if(!r)return;try{
  const c=state.group.config,teams=C.updateGroupPresentation(r.teams,c,key),N=teams.reduce((n,t)=>n+t.members.length,0),k=teams.length;
- r.teams=teams;r.summary=groupSummary({N,k,q:Math.floor(N/k),r:N%k},{...c,method:'groups'});renderGroupResult();persistSoon();
+ r.teams=teams;if(!r.manual)r.summary=groupSummary({N,k,q:Math.floor(N/k),r:N%k},{...c,method:'groups'});renderGroupResult();persistSoon();
  announce(key==='leader'?(c.leader?'已為每組選出一位組長。':'已取消各組組長標記。'):'已更新組內顯示順序，分組成員不變。');
  }catch(e){error('group',e);}}
 function setGroupGenerateDisabled(disabled){$$('[data-group-generate]').forEach(button=>button.disabled=disabled);}
@@ -1983,7 +1983,7 @@ async function timerMain(){if(timerTransition)return;const task=currentTask(),mo
  timerTransition=true;try{const other=activeTask();if(other&&other[1]!==task)C.fail('請先暫停其他計時任務。');
  if(state.timer.sound)await unlockAudio();
  if(mode!==state.timer.mode||task!==currentTask())return;
- if(task.status==='idle'||task.status==='done'){const spec=C.timeInput(currentTimeConfig(),mode);Object.assign(task,idleTask(),clone(spec),{status:'running',started:Date.now()});}
+ if(task.status==='idle'||task.status==='done'){const spec=C.timeInput(currentTimeConfig(),mode);state.timer.tasks[mode]={...idleTask(),...spec,status:'running',started:Date.now()};}
  else{task.started=Date.now();task.status='running';}
  soundStop();renderStageEditor();syncTimer();mark('timer');announce(clockNames[mode]+'已開始。');
  }catch(e){error('timer',e);}finally{timerTransition=false;}}
@@ -2031,7 +2031,7 @@ function addTime(delta){
  if(state.timer.mode!=='down')return;const t=currentTask(),c=currentTimeConfig();try{
  if(t.status==='done')C.fail('計時已結束，請重新開始或重設。');
  if(t.status==='idle'){const next=clone(c);if(next.sequence){const s=next.stages[0],n=Number(s.min)*60+Number(s.sec)+delta;if(n<1)C.fail('減時後至少保留 1 秒。');s.min=String(Math.floor(n/60));s.sec=String(n%60);}else{const s=C.timeInput(next,'down').duration/1000+delta;if(s<1)C.fail('減時後至少保留 1 秒。');next.hours=String(Math.floor(s/3600));next.minutes=String(Math.floor(s%3600/60));next.seconds=String(s%60);}C.timeInput(next,'down');Object.assign(c,next);writeTimerForm();}
- else{const E=C.elapsed(t),s=C.stageAt(t.plan,E);if(!s||s.remaining+delta*1000<1000)C.fail('減時後，本階段至少要保留 1 秒。');const limit=t.plan.length>1?604800000:3599999000;if(t.duration+delta*1000>limit)C.fail('加時後會超出計時上限。');t.plan[s.index].ms+=delta*1000;t.duration+=delta*1000;}
+ else{const E=C.elapsed(t),s=C.stageAt(t.plan,E);if(!s||s.remaining+delta*1000<1000)C.fail('減時後，本階段至少要保留 1 秒。');const limit=c.sequence?604800000:3599999000;if(t.duration+delta*1000>limit)C.fail('加時後會超出計時上限。');t.plan[s.index].ms+=delta*1000;t.duration+=delta*1000;}
  syncTimer();mark('timer');
  }catch(e){error('timer',e);}}
 function recordLap(){const t=currentTask();if(state.timer.mode!=='watch'||!['running','paused'].includes(t.status)||t.laps.length>=500)return;const E=C.elapsed(t);if(E<=(t.laps.at(-1)||0)){toast('尚未經過新的時間，請稍後再記錄。');return;}t.laps.push(E);renderLaps();updateTimer();persistSoon();announce('已記錄第 '+t.laps.length+' 段。');}
@@ -2039,7 +2039,14 @@ function lapRows(){const laps=state.timer.tasks.watch.laps;return laps.map((tota
 function lapText(){return lapRows().map(row=>'第 '+row[0]+' 段｜本段 '+row[1]+'｜總計 '+row[2]).join('\n');}
 function renderLaps(){const rows=lapRows(),visible=state.timer.mode==='watch'&&rows.length;$('lap-results').hidden=!visible;if(!visible)return;const table=h('table',{class:'lap-table'},h('thead',{},h('tr',{},h('th',{},'分段'),h('th',{},'本段時間'),h('th',{},'總經過時間')))),body=h('tbody');rows.slice().reverse().forEach(row=>body.append(h('tr',{},...row.map(v=>h('td',{},v)))));table.append(body);$('lap-results').replaceChildren(table);}
 function snapshot(){
- const data=clone(state);for(const [mode,t]of Object.entries(data.timer.tasks)){if(t.status==='running'){t.base=C.elapsed(state.timer.tasks[mode]);t.status='paused';t.started=0;}}
+ const data=clone(state),now=Date.now();
+ for(const [mode,t]of Object.entries(data.timer.tasks)){
+  if(t.status!=='running')continue;
+  t.base=C.elapsed(state.timer.tasks[mode],now);
+  t.started=0;
+  if(mode==='down'&&t.base>=t.duration){t.base=t.duration;t.status='done';t.notified=true;}
+  else t.status='paused';
+ }
  return {format:'activity-studio',version:1,exportedAt:new Date().toISOString(),data};
 }
 /* 匯入先建立一份全新、白名單化的資料；全部通過才取代目前資料，避免部分套用。 */
@@ -2054,7 +2061,7 @@ function validateSnapshot(input){
  const one=(v,values)=>{if(!values.includes(v))throw new Error('備份包含不支援的選項。');return v;};
  const cfg=(mod,raw)=>{if(!raw||typeof raw!=='object')throw new Error('缺少工具設定。');const out={};for(const [key,value]of Object.entries(defaults[mod]))out[key]=raw[key]===undefined?value:typeof value==='boolean'?bool(raw[key]):text(raw[key],key==='names'?105000:key==='exclude'?40000:key==='specified'?100000:key==='ranges'?5000:key==='teamnames'?21000:24);
   if(mod==='random'){one(out.source,['range','specified']);one(out.sort,['draw','asc','desc']);one(out.pad,['0','2','3','4','6']);if(out.source==='specified'||out.doubleZero||(out.min.trim()&&out.max.trim()&&out.count.trim()))C.numberSpec(out);else{const precision=C.integer(out.digits,0,3,'精度');if(out.min.trim())C.scaled(out.min,precision,'最小值');if(out.max.trim())C.scaled(out.max,precision,'最大值');if(out.count.trim())C.integer(out.count,1,100,'數量');if(C.scaled(out.step,precision,'步長')<=0)throw new Error('步長必須為正數。');out.exclude.trim().split(/[\s,，、;；]+/).filter(Boolean).forEach(v=>C.scaled(v,precision,'排除項目'));}}
-  if(mod==='wheel'){C.names(out.names,100);C.integer(out.count,1,20,'抽取數量');one(out.seconds,['2','4','6']);}
+  if(mod==='wheel'){C.names(out.names,100);if(d.enhanced?.wheel?.awardEnabled!==true)C.integer(out.count,1,20,'抽取數量');one(out.seconds,['2','4','6']);}
   if(mod==='group'){C.names(out.names,500);C.names(out.teamnames,999);one(out.method,['groups','capacity','numbered']);one(out.order,['draw','original','name']);C.integer(out.amount,1,out.method==='capacity'?999:100,'分組數量');C.integer(out.total,1,999,'自訂總人數');if(out.method==='numbered'||out.names.trim())C.groupSpec(out);}
   return out;};
  const history=(raw,max)=>list(raw,max).map(e=>({at:num(e.at,0,8640000000000000),summary:text(e.summary,50000),text:text(e.text,220000)}));
@@ -2080,7 +2087,7 @@ function validateSnapshot(input){
  else if(out.wheel.result)throw new Error('轉盤本輪列表缺少最新結果。');
  out.group.history=history(d.group.history,10);out.group.result=null;if(d.group.result){const r=d.group.result,memberIds=new Set(),indices=new Set();const teams=list(r.teams,999).map(t=>{const members=list(t.members,999).map(p=>{const i=int(p.index,0,998),pid=id(p.id);if(memberIds.has(pid)||indices.has(i))throw new Error('分組結果含重複成員。');memberIds.add(pid);indices.add(i);return {id:pid,name:text(p.name,200),index:i};});if(!members.length)throw new Error('分組結果不可包含空組。');const leaderId=t.leaderId===null?null:id(t.leaderId);if(leaderId&&!members.some(p=>p.id===leaderId))throw new Error('組長不屬於該組。');const drawOrder=t.drawOrder===undefined?members.map(p=>p.id):list(t.drawOrder,999).map(id);if(drawOrder.length!==members.length||new Set(drawOrder).size!==members.length||drawOrder.some(pid=>!members.some(p=>p.id===pid)))throw new Error("分組原始順序與成員不一致。");return {name:text(t.name,200),members,leaderId,drawOrder};});if(!teams.length||memberIds.size>999)throw new Error('分組結果數量不正確。');out.group.result={...head(r),teams};}
  for(const mode of ['down','up','watch']){
-  const raw=d.timer.configs[mode];if(!raw)throw new Error('缺少計時設定。');const c={hours:text(raw.hours,3),minutes:text(raw.minutes,2),seconds:text(raw.seconds,2),goal:bool(raw.goal),sequence:bool(raw.sequence),cycles:text(raw.cycles,2),stages:list(raw.stages,20).map(s=>({name:text(s.name,50),min:text(s.min,4),sec:text(s.sec,2)}))};C.timeInput(c,mode);C.integer(c.hours,0,999,'小時');C.integer(c.minutes,0,59,'分鐘');C.integer(c.seconds,0,59,'秒');out.timer.configs[mode]=c;
+  const raw=d.timer.configs[mode];if(!raw)throw new Error('缺少計時設定。');const c={hours:text(raw.hours,3),minutes:text(raw.minutes,2),seconds:text(raw.seconds,2),goal:bool(raw.goal),sequence:bool(raw.sequence),cycles:text(raw.cycles,2),stages:list(raw.stages,20).map(s=>({name:text(s.name,50),min:text(s.min,4),sec:text(s.sec,2)}))};C.timeInput(c,mode);out.timer.configs[mode]=c;
   const t=d.timer.tasks[mode],status=one(t.status,['idle','paused','done']);const plan=list(t.plan,400).map(s=>({name:text(s.name,50),ms:int(s.ms,1,3599999000),cycle:int(s.cycle,1,20)}));const duration=int(t.duration,0,3599999000),base=num(t.base,0,315360000000),goal=int(t.goal,0,3599999000),cycles=int(t.cycles,1,20),laps=list(t.laps,500).map(v=>num(v,0,base));
   if(laps.some((v,i)=>i&&v<=laps[i-1]))throw new Error('分段紀錄必須依時間遞增。');if(mode==='down'&&status!=='idle'&&(!plan.length||plan.reduce((n,s)=>n+s.ms,0)!==duration||base>duration))throw new Error('倒數階段與總時長不一致。');if(status==='done'&&(mode!=='down'||base!==duration))throw new Error('完成狀態不正確。');
   out.timer.tasks[mode]={status,base,started:0,duration,goal,plan,cycles,laps,notified:bool(t.notified),lastStage:int(t.lastStage,0,400)};
@@ -2294,7 +2301,7 @@ function wheelExtrasUI(){const a=document.querySelector('[data-advanced-area="wh
 function renderCandidateManager(){const m=state.wheel,x=X().wheel,ids=new Set(m.entries.map(e=>e.id));x.disabled=x.disabled.filter(id=>ids.has(id));$('candidate-manager').replaceChildren(...m.entries.map((e,i)=>h('label',{class:'candidate-row',title:'勾選參與；取消暫停。已抽中移除的候選仍維持移除。'},h('input',{type:'checkbox',checked:!x.disabled.includes(e.id),disabled:!!wheelRun,'aria-label':e.name+'參與抽取',onchange:event=>{if(wheelRun)return;if(event.target.checked)x.disabled=x.disabled.filter(id=>id!==e.id);else x.disabled.push(e.id);wheelView=null;mark('wheel');syncWheel();renderWeights();}}),h('span',{},e.name),h('small',{},x.disabled.includes(e.id)?'暫停':m.removed.includes(e.id)?'本輪已移除':'參與'))));$('candidate-summary').textContent='原始 '+m.entries.length+' 筆；暫停 '+x.disabled.length+' 筆；目前可抽 '+eligible().length+' 筆。';}
 eligible=function(){return state.wheel.entries.filter(e=>!state.wheel.removed.includes(e.id)&&!X().wheel.disabled.includes(e.id));};
 function renderPrizeEditor(){const x=X().wheel;$('award-enabled').checked=x.awardEnabled;$('award-repeat').checked=x.repeatPrize;$('prize-editor').replaceChildren(...x.prizes.map((p,i)=>{const name=xfield('獎項名稱','prize-name-'+i,{value:p.name,maxLength:60,title:'依畫面由上到下抽取，可直接修改獎項名稱。'}),main=xfield('正取人數','prize-main-'+i,{type:'number',min:1,max:20,value:p.main,title:'每個獎項正取 1～20 位。'}),reserve=xfield('候補人數','prize-reserve-'+i,{type:'number',min:0,max:20,value:p.reserve,title:'候補 0～20 位；0 表示不抽候補。'});[[name,'name'],[main,'main'],[reserve,'reserve']].forEach(([f,key])=>f.el.addEventListener('input',()=>{if(wheelRun)return;p[key]=f.el.value;mark('wheel');syncWheel();}));return h('div',{class:'prize-row'},name.box,main.box,reserve.box,xbutton('移除','移除此獎項設定；不會更動已完成活動。',()=>{if(wheelRun||x.prizes.length===1)return;x.prizes.splice(i,1);renderPrizeEditor();mark('wheel');syncWheel();},{disabled:x.prizes.length===1}));}));}
-wheelContext=function(){const m=state.wheel,p=C.names(m.config.names,100),items=eligible();if(!p.lines.length)C.fail('請輸入至少一個選項。','w-names');m.entries.forEach(e=>C.integer(e.weight,1,1000,'權重'));if(!items.length)C.fail('沒有可抽候選，請恢復已移除者或重新啟用暫停選項。');let count=C.integer(m.config.count,1,20,'抽取數量','w-count'),plan=null;if(X().wheel.awardEnabled){if(X().wheel.events.length>=30)C.fail('已保留 30 場活動，請下載並清空活動紀錄後再抽。');plan=C.awardPlan(items,X().wheel.prizes,X().wheel.repeatPrize,()=>0);count=plan.length;}else if(m.config.remove&&count>items.length)C.fail('目前只有 '+items.length+' 筆可抽候選，請減少抽取數量。','w-count');return {m,p,items,count,total:items.reduce((n,e)=>n+e.weight,0),plan};};
+wheelContext=function(){const m=state.wheel,p=C.names(m.config.names,100),items=eligible();if(!p.lines.length)C.fail('請輸入至少一個選項。','w-names');m.entries.forEach(e=>C.integer(e.weight,1,1000,'權重'));if(!items.length)C.fail('沒有可抽候選，請恢復已移除者或重新啟用暫停選項。');const awardEnabled=X().wheel.awardEnabled;let count=awardEnabled?0:C.integer(m.config.count,1,20,'抽取數量','w-count'),plan=null;if(awardEnabled){if(X().wheel.events.length>=30)C.fail('已保留 30 場活動，請下載並清空活動紀錄後再抽。');plan=C.awardPlan(items,X().wheel.prizes,X().wheel.repeatPrize,()=>0);count=plan.length;}else if(m.config.remove&&count>items.length)C.fail('目前只有 '+items.length+' 筆可抽候選，請減少抽取數量。','w-count');return {m,p,items,count,total:items.reduce((n,e)=>n+e.weight,0),plan};};
 syncWheel=function(show){originalSyncWheel(show);renderCandidateManager();const x=X().wheel;$('award-enabled').checked=x.awardEnabled;$('award-repeat').checked=x.repeatPrize;$('w-count').disabled=!!wheelRun||x.awardEnabled;$$('#prize-editor input,#prize-editor button,#prize-add,#award-repeat').forEach(e=>e.disabled=!!wheelRun||!x.awardEnabled||(e.textContent==='移除'&&x.prizes.length===1));try{const c=wheelContext();$('prize-preview').textContent=x.awardEnabled?'本次活動：'+x.prizes.length+' 個獎項，共抽 '+c.count+' 位（含候補）。'+(x.repeatPrize?'不同獎項可重複。':'不同獎項也不重複。'):'目前為一般轉盤模式；勾選上方選項才使用獎項設定。';if(x.awardEnabled)$('wheel-rules').textContent='活動模式：依獎項順序，先正取、再候補，共 '+c.count+' 位。'+(x.repeatPrize?'跨獎項可重複。':'跨獎項不重複。')+(state.wheel.config.remove?'完成後將所有抽中者（含候補）移出本輪。':'活動完成後保留候選；本場各獎項內仍不重複。');}catch(e){$('prize-preview').textContent=e.message;}refreshSteppers();};
 startWheel=async function(){if(wheelRun)return;try{if(state.wheel.records.length>=WHEEL_RECORD_LIMIT)C.fail('抽取紀錄已滿，請先下載並清除。');const x=wheelContext();if(state.wheel.config.sound)await unlockAudio();if(wheelRun)return;const check=wheelContext(),award=X().wheel.awardEnabled,steps=award?C.awardPlan(check.items,X().wheel.prizes,X().wheel.repeatPrize):C.wheelDraw(check.items,check.count,state.wheel.config.remove);clearUndo();dirty.wheel=true;wheelRun={id:uid(),steps,index:0,results:[],remove:state.wheel.config.remove,seconds:Number(state.wheel.config.seconds),skip:false,finished:false,award,prizes:clone(X().wheel.prizes)};lockWheel(true);syncWheel();runWheelStep();}catch(e){error('wheel',e);}};
 finishWheel=function(){const run=wheelRun;if(!run||run.finished)return;if(run.award){const at=Date.now(),event={id:run.id,at,repeat:X().wheel.repeatPrize,slots:run.results.map((r,i)=>({...clone(r),slotId:run.id+'_'+i,status:'active',fillsRank:null})),log:[{at,text:'活動完成：'+run.prizes.map(p=>p.name+' 正取 '+p.main+'、候補 '+p.reserve).join('；')}]};X().wheel.events.unshift(event);}originalFinishWheel();renderAwardEvents();};
@@ -2311,7 +2318,7 @@ function groupExtrasUI(){const box=featureBox('手動移動／交換成員','分
 }
 let pendingGroupAdjustment=null;
 function openGroupAdjustment(id){const r=state.group.result;if(!r)return;const from=r.teams.findIndex(t=>t.members.some(p=>p.id===id)),p=r.teams[from].members.find(p=>p.id===id);pendingGroupAdjustment={id,result:r};$('adjust-name').textContent=p.name+'（'+groupTeamTitle(r.teams[from],from)+'）';const mode=xfield('調整方式','adjust-mode',{tag:'select'});mode.el.append(h('option',{value:'swap'},'交換兩人成員'),h('option',{value:'move'},'移動到另一組'));const target=xfield('目標組別','adjust-target',{tag:'select'});r.teams.forEach((t,i)=>{if(i!==from)target.el.append(h('option',{value:i},groupTeamTitle(t,i)+'（'+t.members.length+' 人）'));});const partner=xfield('交換對象','adjust-partner',{tag:'select'});const update=()=>{partner.box.hidden=mode.el.value!=='swap';partner.el.replaceChildren(...(r.teams[Number(target.el.value)]?.members||[]).map(p=>h('option',{value:p.id},p.name)));};mode.el.addEventListener('change',update);target.el.addEventListener('change',update);$('adjust-form').replaceChildren(mode.box,target.box,partner.box);$('adjust-error').textContent='';update();showDialog('group-adjust-dialog');}
-function applyGroupAdjustment(){const pending=pendingGroupAdjustment;if(!pending||state.group.result!==pending.result){$('adjust-error').textContent='分組結果已變更，請關閉後重新選擇成員。';return;}try{const r=state.group.result,old=clone(r),c=state.group.config;const teams=C.adjustTeams(r.teams,pending.id,Number($('adjust-target').value),$('adjust-mode').value==='swap'?$('adjust-partner').value:null,c.method==='capacity'?C.integer(c.amount,1,999,'每組人數上限'):null,c.leader,c.order);r.teams=teams;r.manual=true;r.summary='已手動調整；'+teams.reduce((n,t)=>n+t.members.length,0)+' 人、'+teams.length+' 組；各組人數 '+teams.map(t=>t.members.length).join('、')+'。';renderGroupResult();addHistory('group',r.summary,groupText());mark('group');$('group-adjust-dialog').close();toast('已調整成員，所有結果已同步更新。',()=>{if(state.group.result!==r)return;state.group.result=old;renderGroupResult();persistSoon();});}catch(e){$('adjust-error').textContent=e.message;}}
+function applyGroupAdjustment(){const pending=pendingGroupAdjustment;if(!pending||state.group.result!==pending.result){$('adjust-error').textContent='分組結果已變更，請關閉後重新選擇成員。';return;}try{const r=state.group.result,old=clone(r),history=state.group.history.slice(),c=state.group.config;const teams=C.adjustTeams(r.teams,pending.id,Number($('adjust-target').value),$('adjust-mode').value==='swap'?$('adjust-partner').value:null,c.method==='capacity'?C.integer(c.amount,1,999,'每組人數上限'):null,c.leader,c.order);r.teams=teams;r.manual=true;r.summary='已手動調整；'+teams.reduce((n,t)=>n+t.members.length,0)+' 人、'+teams.length+' 組；各組人數 '+teams.map(t=>t.members.length).join('、')+'。';renderGroupResult();addHistory('group',r.summary,groupText());mark('group');$('group-adjust-dialog').close();toast('已調整成員，所有結果已同步更新。',()=>{if(state.group.result!==r)return;state.group.result=old;state.group.history=history;renderGroupResult();renderHistory('group');persistSoon();});}catch(e){$('adjust-error').textContent=e.message;}}
 renderGroupResult=function(){originalRenderGroup();if(!$('g-manual'))return;$('g-manual').checked=X().group.manual;const r=state.group.result;if(!r)return;if(state.advanced.group&&X().group.manual){document.querySelectorAll('#group-result .team ol').forEach((ol,i)=>{[...ol.children].forEach((li,j)=>li.append(xbutton('調整','移動或交換「'+r.teams[i].members[j].name+'」；結果同步更新。',()=>openGroupAdjustment(r.teams[i].members[j].id),{class:'btn ghost member-adjust',disabled:r.teams.length<2})));});}if(r.manual)$('group-result').append(h('p',{class:'manual-notice'},'此結果已手動調整；人數與成員以目前各組卡片為準。'));};
 
 function timerExtrasUI(){const a=document.querySelector('[data-advanced-area="timer"]'),display=featureBox('投影畫面自訂文字','設定活動標題、任務說明與時間到訊息；全螢幕同樣顯示。','勾選後，標題顯示於時間上方，任務說明顯示於時間下方。倒數完成時改顯示結束訊息；正向計時達標時也顯示結束訊息。留空的文字不顯示，時間數字仍保持最大。文字可在計時中即時修改。');display.append(xcheck('顯示自訂活動文字','t-display-enabled','勾選後使用下方文字；取消則回到原本計時說明。',()=>{X().timer.display=$('t-display-enabled').checked;mark('timer');updateTimer();}));for(const [key,label,max,placeholder]of [['title','活動標題',80,'例如：第三單元・小組討論'],['instruction','任務說明',300,'例如：請整理出 3 個重點'],['ending','時間到／達標訊息',200,'例如：請各組代表準備分享']]){const f=xfield(label,'t-custom-'+key,{tag:key==='title'?'input':'textarea',rows:2,maxLength:max,placeholder,title:label+'；可於計時中修改，留空則不顯示。'});f.el.addEventListener('input',()=>{X().timer[key]=f.el.value;mark('timer');updateTimer();});display.append(f.box);}a.append(display);
@@ -4311,6 +4318,8 @@ function save(data,name,type){
   link.href=URL.createObjectURL(new Blob([data],{type}));link.download=name;
   document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
 }
+const rosterNameHeader=/^(?:候選人)?姓名$/;
+const rosterVoteHeader=/^(?:得票數?|票數)$/;
 async function readRows(file,k){
   if(file.size>16*1024*1024)throw Error('請使用 16 MB 以內的名單檔案');
   const buffer=await file.arrayBuffer();
@@ -4319,8 +4328,10 @@ async function readRows(file,k){
     let text;
     try{text=new TextDecoder('utf-8',{fatal:true}).decode(buffer)}catch{text=new TextDecoder('big5').decode(buffer)}
     return text.split(/\r\n?|\n/).map(line=>{
-      const m=line.match(/^"((?:[^"]|"")*)"\s*[,，\t]\s*"?([0-9０-９]+票?|得票數|票數)"?$/);
-      return m?m[1].replaceAll('""','"')+' '+m[2]:line;
+      const m=line.trim().match(/^("(?:[^"]|"")*"|[^"\t,，]+)\s*[,，\t]\s*(?:"([0-9０-９]+\s*票?|得票數?|票數)"|([0-9０-９]+\s*票?|得票數?|票數))$/);
+      if(!m)return line;
+      const name=m[1].trim();
+      return (name.startsWith('"')?name.slice(1,-1).replaceAll('""','"'):name)+' '+(m[2]??m[3]);
     }).join('\n');
   }
   const zip=await JSZip.loadAsync(buffer);
@@ -4348,8 +4359,9 @@ async function readRows(file,k){
     }
     return cols;
   });
-  const hdr=rows.findIndex(a=>a.includes('姓名')&&a.some(v=>/^(得票數?|票數)$/.test(v)));
-  const nc=hdr<0?0:rows[hdr].indexOf('姓名'),vc=hdr<0?1:rows[hdr].findIndex(v=>/^(得票數?|票數)$/.test(v));
+  const isHeader=(pattern,v)=>pattern.test(v?.trim()??'');
+  const hdr=rows.findIndex(a=>a.some(v=>isHeader(rosterNameHeader,v))&&a.some(v=>isHeader(rosterVoteHeader,v)));
+  const nc=hdr<0?0:rows[hdr].findIndex(v=>isHeader(rosterNameHeader,v)),vc=hdr<0?1:rows[hdr].findIndex(v=>isHeader(rosterVoteHeader,v));
   return rows.slice(hdr+1).filter(a=>a[nc]||a[vc]).map(a=>[a[nc],a[vc]].join(' ').trim()).join('\n');
 }
 const reportRoles=(roles,showChairs)=>(showChairs?roles:roles.filter(role=>!isChairRole(role))).join('、');
