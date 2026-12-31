@@ -1094,6 +1094,21 @@
     .yellow-label{ color:#fde047 !important; font-weight:900; }
     .compact-note{ margin-top:8px; color:var(--muted); font-size:12px; line-height:1.5; }
     .similarity-guide{ margin-top:8px; color:#fde047; font-size:12px; font-weight:800; line-height:1.7; }
+    .preset-btn[data-similarity-preset]{ font-size:15px; font-weight:800; color:#f1f5f9; }
+    .preset-btn[data-similarity-preset] small{ font-size:12px; font-weight:600; }
+    .preset-btn[data-similarity-preset][aria-pressed="true"]{
+      color:#082f49; background:#bae6fd; border-color:#e0f2fe;
+    }
+    .similarity-result{
+      display:flex; align-items:center; justify-content:space-between; gap:8px;
+      margin:8px 0; padding:8px 12px; border:1px solid #38bdf8; border-radius:10px;
+      background:#123753; color:#e0f2fe; font-size:13px; font-weight:800;
+    }
+    .similarity-result output{
+      padding:3px 12px; border-radius:7px; background:#7dd3fc; color:#082f49;
+      font-size:17px; font-weight:900; white-space:nowrap;
+    }
+    .similarity-result output[data-trend="less"]{ background:#fde047; color:#422006; }
     .export-complete{ position:fixed; z-index:1200; inset:0; display:grid; place-items:center; width:100%; height:100%; max-width:none; max-height:none; margin:0; border:0; padding:20px; overflow:auto; background:rgba(2,8,23,.58); backdrop-filter:blur(6px); }
     .export-complete::backdrop{ background:transparent; }
     .export-complete[hidden]{ display:none; }
@@ -1746,6 +1761,10 @@
                   <button type="button" class="preset-btn" data-similarity-preset="85" aria-pressed="true">平衡<br><small>建議使用</small></button>
                   <button type="button" class="preset-btn" data-similarity-preset="75">精簡<br><small>合併較多</small></button>
                 </div>
+                <div class="similarity-result">
+                  <span>輸出傾向</span>
+                  <output id="similarityOutput" for="similarity">輸出較多</output>
+                </div>
                 <details open>
                   <summary>微調相似度</summary>
                 <div class="range-row">
@@ -1774,7 +1793,7 @@
           <div class="field stage-export stage-conditional">
             <div class="toggle-row">
               <div class="mode">
-                <label class="yellow-label">批次縮小圖片 <span class="small-muted">長寬限制在 1980 像素內</span></label>
+                <label class="yellow-label">批次縮小圖片 <span class="small-muted">長邊上限依輸出方案</span></label>
                 <div class="help">保留清晰度同時降低檔案大小，適合大量活動照。</div>
               </div>
               <label class="switch">
@@ -1790,8 +1809,9 @@
               <input id="quality" class="range" type="range" min="30" max="95" value="90" step="1" />
               <output id="qualityValue">90%</output>
             </div>
-            <div class="help">數值越低，檔案越小；若是一般活動照片，70% 通常足夠平衡品質與容量。<br></div>
-            <div class="help" style="color:#ffff00">一般照片留存建議選擇90%，網路上傳照片建議選擇70%。</div>
+            <label>自訂長邊像素 <input id="maxSide" type="number" min="320" max="12000" value="1980"></label>
+            <div class="help">數值越低，檔案越小；若是一般活動照片，75% 通常足夠平衡品質與容量。<br></div>
+            <div class="help" style="color:#ffff00">一般照片留存建議選擇90%，網路上傳照片建議選擇75%。</div>
           </div>
 
 
@@ -2022,11 +2042,11 @@
     outputStatus: $('outputStatus'),
     similarity: $('similarity'),
     similarityValue: $('similarityValue'),
+    similarityOutput: $('similarityOutput'),
     convertJpg: $('convertJpg'),
     resizeToggle: $('resizeToggle'),
     quality: $('quality'),
     qualityValue: $('qualityValue'),
-    quarantineToggle: $('quarantineToggle'),
     analyzeBtn: $('analyzeBtn'),
     cancelAnalyzeBtn: $('cancelAnalyzeBtn'),
     exportBtn: $('exportBtn'),
@@ -2715,6 +2735,9 @@
     state.cancelRequested = false;
     state.lastFocused = null;
     setReviewAdvanced(false);
+    els.quality.value = 90; els.qualityValue.textContent = '90%'; $('maxSide').value = 1980;
+    els.similarity.value = els.similarity.defaultValue; els.similarity.dispatchEvent(new Event('input'));
+    undoStack.length = 0;
     selectExportPreset('archive');
     els.sourceFolderInput.value = '';
     if (els.sourceRecursiveToggle) els.sourceRecursiveToggle.checked = false;
@@ -3219,7 +3242,7 @@
     const dhW = 9, dhH = 8;
     const dhCanvas = makeCanvas(dhW, dhH);
     const dhCtx = dhCanvas.getContext('2d', { willReadFrequently: true });
-    dhCtx.drawImage(img, 0, 0, dhW, dhH);
+    dhCtx.drawImage(canvas, 0, 0, dhW, dhH);
     const dh = dhCtx.getImageData(0, 0, dhW, dhH).data;
     for (let y = 0; y < dhH; y++) {
       for (let x = 0; x < dhW - 1; x++) {
@@ -3236,7 +3259,7 @@
     const ahW = 8, ahH = 8;
     const ahCanvas = makeCanvas(ahW, ahH);
     const ahCtx = ahCanvas.getContext('2d', { willReadFrequently: true });
-    ahCtx.drawImage(img, 0, 0, ahW, ahH);
+    ahCtx.drawImage(canvas, 0, 0, ahW, ahH);
     const ah = ahCtx.getImageData(0, 0, ahW, ahH).data;
     const ahGray = [];
     let ahMean = 0;
@@ -3282,6 +3305,7 @@
       aHash,
       layout,
       fileSize,
+      thumb: canvas.toDataURL('image/jpeg', 0.75),
     };
   }
 
@@ -3517,7 +3541,7 @@
       group.samples.sort(compareKeepPriority);
 
       group.systemSelectedId = group.samples[0].id;
-      group.selectedId = group.systemSelectedId;
+      group.selectedId = group.prevId || group.systemSelectedId;
 
       group.samples.forEach(img => {
         img.groupId = group.id;
@@ -3588,6 +3612,7 @@
       <div class="preview-row"><span>群組</span><b>${group ? group.label : '-'}</b></div>
     `;
     state.selectedPreview = image.id;
+    if (window.event?.type === 'click') els.previewHero.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 
   function escapeHtml(str) {
@@ -3626,6 +3651,7 @@
               <button class="btn small good" type="button" data-low-action="keep">仍要保留</button>
               <button class="btn small secondary" type="button" data-low-action="skip">維持不輸出</button>
               <button class="btn small secondary" type="button" data-low-action="next">下一張</button>
+              <button class="btn small secondary" type="button" data-low-action="prev">上一張</button>
             </div>
           </div>
         </div>
@@ -3635,13 +3661,17 @@
         const action = button.dataset.lowAction;
         if (action === 'preview') return renderPreview(img, state.groups.find(group => group.id === img.groupId));
         if (state.importing || state.analyzing || state.exporting) return;
+        if (action === 'keep' || action === 'skip') undoStack.push({ img, manual: img.manual, reviewed: img.blurReviewed, userKeep: img.userKeep });
+        if (action === 'prev') { state.blurPage = (state.blurPage - 1 + items.length) % items.length; return renderLowClarityQueue(); }
         if (action === 'keep') {
+          img.userKeep = true;
           img.manual = true;
           img.blurReviewed = true;
           setToast('已加入匯出清單。', 'info', 1400);
         }
         if (action === 'skip') {
           img.manual = false;
+          img.userKeep = false;
           img.blurReviewed = true;
           setToast('維持不輸出。', 'info', 1200);
         }
@@ -3747,7 +3777,7 @@
         <div class="thumb-strip">
           ${group.samples.map((img, i) => `
             <button type="button" class="mini-thumb ${img.id === selected.id ? 'active' : ''}" data-thumb="${img.id}" aria-label="選擇第 ${i + 1} 張照片 ${escapeHtml(img.name)}" aria-pressed="${img.id === selected.id}">
-              <img src="${img.url}" alt="${escapeHtml(img.name)}" loading="lazy" decoding="async">
+              <img src="${img.metrics.thumb || img.url}" alt="${escapeHtml(img.name)}" loading="lazy" decoding="async">
               <div class="thumb-badge ${img.id === sys.id ? 'system' : ''}" style="transform:scale(.9); top:6px; left:6px; ${img.id===selected.id ? 'box-shadow: 0 0 0 2px rgba(98,224,255,.9)' : ''}">
                 ${i+1}
               </div>
@@ -3764,7 +3794,7 @@
             group.canceled = false;
             group.selectedId = img.id;
             group.samples.forEach(x => x.keep = (x.id === img.id));
-            group.samples.forEach(x => x.manual = (x.id === img.id));
+            group.samples.forEach(x => x.manual = x.id === img.id || !!x.userKeep);
             markExportChanged();
             computeStats();
             renderGroups();
@@ -3779,7 +3809,7 @@
         group.canceled = false;
         group.selectedId = selected.id;
         group.samples.forEach(x => x.keep = (x.id === selected.id));
-        group.samples.forEach(x => x.manual = (x.id === selected.id));
+        group.samples.forEach(x => x.manual = x.id === selected.id || !!x.userKeep);
         markExportChanged();
         computeStats();
         renderGroups();
@@ -3791,15 +3821,15 @@
       card.querySelector('[data-action="cancel"]').addEventListener('click', () => {
         if (state.importing || state.analyzing || state.exporting) return;
         group.canceled = !group.canceled;
+        if (group.canceled) group.prevId = group.selectedId;
         if (group.canceled) {
           group.samples.forEach(x => { x.keep = true; });
           group.selectedId = null;
         } else {
           group.selectedId = group.systemSelectedId;
           group.samples.forEach(x => {
-            x.keep = x.id === group.systemSelectedId;
-            x.manual = false;
-            x.blurReviewed = false;
+            x.keep = x.id === group.selectedId;
+            x.manual = !!x.userKeep || (x.keep && x.manual);
           });
         }
         markExportChanged();
@@ -3807,7 +3837,7 @@
         renderGroups();
         renderPreview(group.samples[0], group);
         updateStats();
-        setToast(group.canceled ? '已取消相似群組；疑似模糊照片仍維持預設不輸出。' : '已恢復群組分辨。', 'info', 2000);
+        setToast(group.canceled ? '已取消相似群組；疑似模糊照片仍維持預設不輸出。' : '已恢復群組分群。', 'info', 2000);
       });
       els.groups.appendChild(card);
     }
@@ -3906,6 +3936,7 @@
       return { blob: file.slice(0, file.size, sourceMime), fileName: file.name, preservedOriginal: true };
     }
     let drawable, objectUrl = null;
+    const isJpg = sourceMime === 'image/jpeg';
     try {
       try { drawable = await createImageBitmap(file); }
       catch {
@@ -3916,6 +3947,7 @@
       const srcW = drawable.naturalWidth || drawable.width;
       const srcH = drawable.naturalHeight || drawable.height;
       if (!srcW || !srcH) throw new Error('圖片尺寸無效。');
+      if (opts.keepSmall && isJpg && Math.max(srcW, srcH) <= opts.maxSide) return { blob: file.slice(0, file.size, sourceMime), fileName: file.name, preservedOriginal: true };
       const ratio = resize ? Math.min(1, Math.max(1, opts.maxSide || 1980) / Math.max(srcW, srcH)) : 1;
       const targetW = Math.max(1, Math.round(srcW * ratio));
       const targetH = Math.max(1, Math.round(srcH * ratio));
@@ -3937,7 +3969,7 @@
       // Canvas 不支援要求的格式時會回退成 PNG，副檔名須以實際編碼為準。
       const fileName = !convertJpg && blob.type === sourceMime && mimeByExt[ext] === blob.type
         ? file.name : `${file.name.replace(/\.[^.]+$/, '') || 'photo'}.${extension}`;
-      return { blob, fileName };
+      return { blob: isJpg && blob.type === 'image/jpeg' ? await withExif(file, blob) : blob, fileName };
     } finally {
       drawable?.close?.();
       if (objectUrl) URL.revokeObjectURL(objectUrl);
@@ -4112,14 +4144,14 @@
   }
 
   function getExportOptions() {
-    if (state.exportPreset === 'archive') return { convertJpg: true, resize: true, quality: 0.9, maxSide: 2560 };
-    if (state.exportPreset === 'share') return { convertJpg: true, resize: true, quality: 0.75, maxSide: 1920 };
+    if (state.exportPreset === 'archive') return { convertJpg: true, resize: true, quality: 0.9, maxSide: 2560, keepSmall: true };
+    if (state.exportPreset === 'share') return { convertJpg: true, resize: true, quality: 0.75, maxSide: 1920, keepSmall: true };
     if (state.exportPreset === 'custom') {
       return {
         convertJpg: !!els.convertJpg.checked,
         resize: !!els.resizeToggle.checked,
         quality: Number(els.quality.value) / 100,
-        maxSide: 1980
+        maxSide: Math.min(12000, Math.max(320, Number($('maxSide').value) || 1980))
       };
     }
     return { convertJpg: false, resize: false, quality: 0.95, maxSide: 0 };
@@ -4149,6 +4181,9 @@
     setToast('開始匯出不同的照片。', 'loading', 1200);
 
     const opts = getExportOptions();
+    const failed = [];
+    state.cancelExport = false;
+    cancelExportBtn.hidden = false;
 
     const exportItems = [];
     const usedPaths = new Set();
@@ -4182,18 +4217,23 @@
         state.outputLocation = `${baseDir.name}／Output／${state.outputFolderName}`;
 
         for (const img of exportItems) {
-          const { blob, fileName } = await transformImage(img.file, opts);
-          await writeFileInDir(outputDir, uniqueExportPath(img, fileName, usedPaths, folderMappings), blob);
-          written++;
-          setProgress((written / Math.max(1, totalToWrite)) * 100, `匯出不同的照片… ${written} / ${totalToWrite}`);
+          if (state.cancelExport) break;
+          try {
+            const { blob, fileName } = await transformImage(img.file, opts);
+            await writeFileInDir(outputDir, uniqueExportPath(img, fileName, usedPaths, folderMappings), blob);
+            written++;
+          } catch (e) { failed.push(`${img.name}（${prettyError(e)}）`); }
+          setProgress((written / Math.max(1, totalToWrite)) * 100, `匯出不同的照片… ${written + failed.length} / ${totalToWrite}`);
           await new Promise(r => setTimeout(r, 0));
         }
 
-        state.logs.push({ at: new Date(), action: 'export', detail: '完成匯出不同的照片' });
+        await writeFileInDir(outputDir, ['匯出清單.csv'], csvBlob(failed));
+        if (state.cancelExport) throw new Error('使用者取消匯出');
         state.exportCompleted = true;
         els.exportState.textContent = '已匯出';
         els.noticeBox.className = 'notice';
         els.noticeBox.innerHTML = `${iconSvg('check', 16)} 匯出完成。已輸出 ${written} 張照片至 Output／${escapeHtml(state.outputFolderName)}，並保留原本的子資料夾結構。`;
+        if (failed.length) { els.noticeBox.className = 'notice warn'; els.noticeBox.textContent += ` 另有 ${failed.length} 張失敗：${failed.join('、')}`; }
         setProgress(100, '匯出完成');
         setToast('匯出完成。', 'info', 1800);
         showExportComplete(`已完成 ${written} 張照片輸出。照片已寫入來源資料夾內的 Output，並保留子資料夾結構。`, state.outputLocation, written);
@@ -4218,11 +4258,17 @@
       const fallbackItems = exportItems.slice();
       const zipEntries = [];
       for (const img of fallbackItems) {
-        const { blob, fileName } = await transformImage(img.file, opts);
-        zipEntries.push({ name: `${label}/${state.outputFolderName}/${uniqueExportPath(img, fileName, usedPaths, folderMappings).join('/')}`, blob });
-        setProgress((zipEntries.length / fallbackItems.length) * 90, `準備 ZIP… ${zipEntries.length} / ${fallbackItems.length}`);
+        if (state.cancelExport) throw new Error('使用者取消匯出');
+        try {
+          const { blob, fileName } = await transformImage(img.file, opts);
+          zipEntries.push({ name: `${label}/${state.outputFolderName}/${uniqueExportPath(img, fileName, usedPaths, folderMappings).join('/')}`, blob });
+        } catch (e) { failed.push(`${img.name}（${prettyError(e)}）`); }
+        setProgress(((zipEntries.length + failed.length) / fallbackItems.length) * 90, `準備 ZIP… ${zipEntries.length} / ${fallbackItems.length}`);
         await new Promise(resolve => setTimeout(resolve, 0));
       }
+      if (!zipEntries.length) throw new Error('所有照片都轉換失敗：' + failed.join('、'));
+      const okCount = zipEntries.length;
+      zipEntries.push({ name: `${label}/${state.outputFolderName}/匯出清單.csv`, blob: csvBlob(failed) });
       const zipBlob = await buildZipBlob(zipEntries);
       const stamp = timestampLabel();
       const zipName = `${label}_${stamp}.zip`;
@@ -4233,10 +4279,10 @@
       state.exportCompleted = true;
       els.exportState.textContent = '已下載 zip';
       els.noticeBox.className = 'notice';
-      els.noticeBox.textContent = `ZIP 已建立並啟動下載，內含 ${fallbackItems.length} 張照片。請確認瀏覽器下載完成。`;
+      els.noticeBox.textContent = `ZIP 已建立並啟動下載，內含 ${okCount} 張照片，失敗 ${failed.length} 張（詳見匯出清單.csv）。請確認瀏覽器下載完成。`;
       setProgress(100, 'ZIP 已建立，已啟動下載');
       setToast('ZIP 已建立，請確認瀏覽器下載狀態。', 'info', 2200);
-      showExportComplete(`已完成 ${fallbackItems.length} 張照片處理，ZIP 已建立並啟動下載。實際儲存位置依瀏覽器設定；請確認下載完成後再解壓縮。`, state.outputLocation, fallbackItems.length, true);
+      showExportComplete(`已完成 ${okCount} 張照片處理，ZIP 已建立並啟動下載。實際儲存位置依瀏覽器設定；請確認下載完成後再解壓縮。`, state.outputLocation, okCount, true);
     } catch (err) {
       console.error(err);
       setProgress(0, `匯出中止，已寫入 ${written} 張`);
@@ -4244,6 +4290,7 @@
       els.noticeBox.className = 'notice warn';
       els.noticeBox.textContent = `匯出中止：${prettyError(err)}。${state.outputDirHandle ? `已寫入 ${written} 張，位置：${state.outputLocation}；可能含有未完成的檔案，請檢查後重新匯出。` : '尚未完成輸出，請確認來源資料夾權限或可用空間。'}`;
     } finally {
+      cancelExportBtn.hidden = true;
       state.exporting = false;
       updateStats();
       renderGroups();
@@ -4438,16 +4485,6 @@
     return new Blob([...localParts, ...centralParts, eocd], { type: 'application/zip' });
   }
 
-  async function downloadZipFallback(items, opts, label = 'Output') {
-    const exportFiles = [];
-    for (const img of items) {
-      const { blob, fileName } = await transformImage(img.file, opts);
-      exportFiles.push({ name: `${label}/${fileName}`, blob });
-    }
-    const zipBlob = await buildZipBlob(exportFiles);
-    const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-    downloadBlob(`${label}_${stamp}.zip`, zipBlob);
-  }
 
   // Events
   const refreshSourceHint = () => {
@@ -4654,13 +4691,23 @@
     });
   }
 
+  const similarityPresets = [...document.querySelectorAll('[data-similarity-preset]')];
   els.similarity.addEventListener('input', () => {
-    els.similarityValue.textContent = els.similarity.value + '%';
+    const value = els.similarity.valueAsNumber;
+    els.similarityValue.textContent = value + '%';
+    const outputsLess = value < Number(els.similarity.defaultValue);
+    const outputTrend = outputsLess ? '輸出較少' : '輸出較多';
+    if (els.similarityOutput.value !== outputTrend) els.similarityOutput.value = outputTrend;
+    els.similarityOutput.dataset.trend = outputsLess ? 'less' : 'more';
     const min = Number(els.similarity.min);
     const max = Number(els.similarity.max);
-    const progress = ((Number(els.similarity.value) - min) / (max - min)) * 100;
+    const progress = ((value - min) / (max - min)) * 100;
     els.similarity.style.setProperty('--similarity-progress', `${progress}%`);
-    document.querySelectorAll('[data-similarity-preset]').forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.similarityPreset) === Number(els.similarity.value))));
+    const distanceFromValue = button => Math.abs(Number(button.dataset.similarityPreset) - value);
+    const nearestPreset = similarityPresets.reduce((nearest, button) =>
+      distanceFromValue(button) < distanceFromValue(nearest) ? button : nearest
+    );
+    similarityPresets.forEach(button => button.setAttribute('aria-pressed', String(button === nearestPreset)));
     if (state.sourceLoaded) {
       state.analysisDirty = Number(els.similarity.value) !== state.lastAnalyzedSimilarity;
       if (state.analysisDirty) {
@@ -4677,7 +4724,7 @@
   els.quality.addEventListener('input', () => {
     els.qualityValue.textContent = els.quality.value + '%';
   });
-  document.querySelectorAll('[data-similarity-preset]').forEach(button => {
+  similarityPresets.forEach(button => {
     button.addEventListener('click', () => {
       els.similarity.value = button.dataset.similarityPreset;
       els.similarity.dispatchEvent(new Event('input'));
@@ -4695,6 +4742,12 @@
       share: '轉成 JPG 75%，長邊最多 1920 像素，適合網路分享。',
       custom: '依下方格式、縮圖與品質設定輸出；動畫 GIF 一律保留原檔。'
     }[preset];
+    const o = getExportOptions();
+    if (preset !== 'custom') {
+      els.convertJpg.checked = o.convertJpg;
+      els.resizeToggle.checked = o.resize;
+      if (o.convertJpg) { els.quality.value = Math.round(o.quality * 100); els.qualityValue.textContent = els.quality.value + '%'; }
+    }
     const hintEl = $('exportPresetHint');
     if (hintEl) hintEl.textContent = hint;
     updateStats();
@@ -4729,6 +4782,82 @@
       closeExportComplete();
     }
   });
+
+  const undoStack = [];
+  const mkBtn = (text, onClick) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn small secondary'; b.textContent = text;
+    b.addEventListener('click', onClick);
+    return b;
+  };
+  const busy = () => state.importing || state.analyzing || state.exporting;
+  els.lowClarityQueue.before(mkBtn('↶ 復原上一個模糊覆核決定', () => {
+    if (busy()) return;
+    let d = undoStack.pop();
+    while (d && !state.images.includes(d.img)) d = undoStack.pop();
+    if (!d) return setToast('沒有可復原的決定。', 'info', 1400);
+    Object.assign(d.img, { manual: d.manual, blurReviewed: d.reviewed, userKeep: d.userKeep });
+    markExportChanged(); computeStats(); renderGroups(); updateStats();
+  }));
+  const cancelExportBtn = mkBtn('取消匯出', () => { state.cancelExport = true; });
+  cancelExportBtn.hidden = true;
+  document.querySelector('.export-progress').appendChild(cancelExportBtn);
+  const simHelp = mkBtn('相似度說明', () => openHelpDialog('similarity'));
+  els.similarity.closest('.field')?.appendChild(simHelp);
+
+  function csvBlob(failed) {
+    const cell = v => '"' + String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""') + '"';
+    const rows = [['檔名', '路徑', '覆核結果'], ...state.images.map(i => [i.name, i.path, shouldExportImage(i) ? '列入匯出' : '不輸出']), ...failed.map(f => [f, '', '轉換失敗'])];
+    return new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' });
+  }
+
+  async function withExif(file, blob) {
+    try {
+      const buf = await file.slice(0, 262144).arrayBuffer();
+      const v = new DataView(buf);
+      for (let p = 2; p + 10 < v.byteLength && v.getUint8(p) === 0xFF;) {
+        const marker = v.getUint8(p + 1), len = v.getUint16(p + 2);
+        if (marker === 0xDA) break;
+        if (marker === 0xE1 && v.getUint32(p + 4) === 0x45786966) {
+          const seg = buf.slice(p, p + 2 + len), d = new DataView(seg);
+          const le = d.getUint16(10) === 0x4949, ifd = 10 + d.getUint32(14, le);
+          for (let k = 0, n = d.getUint16(ifd, le); k < n; k++) {
+            const e = ifd + 2 + k * 12;
+            if (d.getUint16(e, le) === 0x0112) d.setUint16(e + 8, 1, le);
+          }
+          return new Blob([blob.slice(0, 2), seg, blob.slice(2)], { type: blob.type });
+        }
+        p += 2 + len;
+      }
+    } catch (e) { console.warn(e); }
+    return blob;
+  }
+
+  // 點擊預覽圖放大檢查對焦
+  const zoom = document.createElement('div');
+  zoom.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#000e;overflow:auto;display:none;cursor:zoom-out';
+  const zoomImg = document.createElement('img');
+  zoom.appendChild(zoomImg); document.body.appendChild(zoom);
+  let zoomIndex = 0, full = false;
+  const showZoom = () => {
+    zoomImg.src = state.images[zoomIndex].url;
+    zoomImg.style.cssText = full ? 'max-width:none;cursor:zoom-out' : 'width:100%;height:100%;object-fit:contain;cursor:zoom-in';
+    zoom.style.display = 'block';
+  };
+  els.previewHero.addEventListener('click', () => {
+    zoomIndex = state.images.findIndex(i => i.id === state.selectedPreview);
+    if (zoomIndex >= 0) { full = false; showZoom(); }
+  });
+  zoom.addEventListener('click', e => {
+    if (e.target === zoomImg && !full) { full = true; showZoom(); } else zoom.style.display = 'none';
+  });
+  document.addEventListener('keydown', e => {
+    if (zoom.style.display === 'none') return;
+    if (e.key === 'Escape') zoom.style.display = 'none';
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (step) { e.preventDefault(); zoomIndex = (zoomIndex + step + state.images.length) % state.images.length; showZoom(); }
+  });
+  $('maxSide').addEventListener('change', () => { markExportChanged(); selectExportPreset('custom'); });
 
   els.analyzeBtn.addEventListener('click', analyze);
   els.cancelAnalyzeBtn?.addEventListener('click', () => {
